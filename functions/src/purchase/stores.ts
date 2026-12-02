@@ -1,6 +1,6 @@
 import * as crypto from "crypto";
 import * as https from "https";
-import { JWT } from "google-auth-library";
+import { GoogleAuth } from "google-auth-library";
 import { Product } from "./products";
 import { AppleTransaction, decodeAppleTransaction } from "./appleVerifier";
 import { StoreRefusal } from "./refusal";
@@ -48,11 +48,10 @@ export async function verifyGooglePlay(
   productId: string,
   product: Product,
   purchaseToken: string,
-  serviceAccountJson: string,
 ): Promise<VerifiedPurchase> {
   if (!purchaseToken) throw new StoreRefusal("missing_token");
   const ledgerId = androidLedgerId(purchaseToken);
-  const accessToken = await googleAccessToken(serviceAccountJson);
+  const accessToken = await googleAccessToken();
   const base =
     `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${ANDROID_PACKAGE_NAME}/purchases`;
 
@@ -127,16 +126,18 @@ async function playGet(url: string, accessToken: string): Promise<Record<string,
   throw new Error(`Play API answered ${status}: ${body.slice(0, 300)}`);
 }
 
-async function googleAccessToken(serviceAccountJson: string): Promise<string> {
-  const serviceAccount = JSON.parse(serviceAccountJson) as { client_email: string; private_key: string };
-  const client = new JWT({
-    email: serviceAccount.client_email,
-    key: serviceAccount.private_key,
-    scopes: ["https://www.googleapis.com/auth/androidpublisher"],
-  });
-  const tokens = await client.authorize();
-  if (!tokens.access_token) throw new Error("Failed to obtain a Google access token.");
-  return tokens.access_token;
+/**
+ * The functions' own runtime service account (Application Default Credentials),
+ * so there is no key file to store or leak. That account must be invited in the
+ * Play Console for this app with "View financial data" and "Manage orders and
+ * subscriptions".
+ */
+const playAuth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/androidpublisher"] });
+
+async function googleAccessToken(): Promise<string> {
+  const token = await playAuth.getAccessToken();
+  if (!token) throw new Error("Failed to obtain a Google access token.");
+  return token;
 }
 
 function httpsGet(url: string, headers: Record<string, string>): Promise<{ status: number; body: string }> {

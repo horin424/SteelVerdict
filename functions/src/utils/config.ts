@@ -5,8 +5,8 @@ import { defineSecret, defineString } from "firebase-functions/params";
 export const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
 export const CLAUDE_API_KEY = defineSecret("CLAUDE_API_KEY");
 
-// Google Play: service account for checking purchases
-export const GOOGLE_PLAY_SERVICE_ACCOUNT = defineSecret("GOOGLE_PLAY_SERVICE_ACCOUNT");
+// Google Play purchases are checked as the functions' own service account
+// (no key file); see purchase/stores.ts.
 
 // App Store: values every signed transaction is checked against. Not secret;
 // set them in functions/.env. APPLE_APP_ID is the App Apple ID (App Store

@@ -1,5 +1,4 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
-import { GOOGLE_PLAY_SERVICE_ACCOUNT } from "../utils/config";
 import { productFor } from "./products";
 import { purchaseAccountId } from "./accountId";
 import { StoreRefusal, VerifiedPurchase, verifyApple, verifyGooglePlay } from "./stores";
@@ -33,12 +32,12 @@ interface ValidatePurchaseRequest {
  * granted?, tier?, amount? }. When the store can't be reached the call fails
  * with "unavailable": the app keeps the purchase open and tries again.
  *
- * Setup: the GOOGLE_PLAY_SERVICE_ACCOUNT secret (Play); APPLE_BUNDLE_ID and
- * APPLE_APP_ID (plain params) and Apple's root certificates in functions/certs
- * (App Store).
+ * Setup: Play — the functions' runtime service account invited in the Play
+ * Console for this app ("View financial data", "Manage orders and
+ * subscriptions"); no key file. App Store — APPLE_BUNDLE_ID and APPLE_APP_ID
+ * (plain params) and Apple's root certificates in functions/certs.
  */
 export const validatePurchase = onCall(
-  { secrets: [GOOGLE_PLAY_SERVICE_ACCOUNT] },
   async (request): Promise<ClaimResult> => {
     if (!request.auth) {
       throw new HttpsError("unauthenticated", "Authentication required.");
@@ -57,8 +56,7 @@ export const validatePurchase = onCall(
     let verified: VerifiedPurchase;
     try {
       verified = data.platform === "android"
-        ? await verifyGooglePlay(
-          data.productId, product, String(data.purchaseToken ?? ""), GOOGLE_PLAY_SERVICE_ACCOUNT.value())
+        ? await verifyGooglePlay(data.productId, product, String(data.purchaseToken ?? ""))
         : await verifyApple(String(data.receiptData ?? ""), product);
     } catch (err) {
       if (err instanceof StoreRefusal) {
