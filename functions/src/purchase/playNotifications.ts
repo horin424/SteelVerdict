@@ -64,7 +64,9 @@ export function ticketsAfterRefund(current: number, granted: number): number {
   return Math.max(0, c - Math.max(0, g));
 }
 
-export const playNotifications = onMessagePublished({ topic: "play-billing", retry: true }, async (event) => {
+// The region is set on purpose: firebase-tools 15 puts a Pub/Sub function without one in us-east1, and every other
+// function of this project runs in us-central1.
+export const playNotifications = onMessagePublished({ topic: "play-billing", region: "us-central1", retry: true }, async (event) => {
   let body: unknown;
   try {
     body = event.data.message.json;
