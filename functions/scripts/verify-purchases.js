@@ -16,10 +16,6 @@
 process.env.FIRESTORE_EMULATOR_HOST = process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8080";
 process.env.FIREBASE_AUTH_EMULATOR_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST || "127.0.0.1:9099";
 process.env.GCLOUD_PROJECT = "demo-steelverdict";
-process.env.GOOGLE_PLAY_SERVICE_ACCOUNT = JSON.stringify({
-  client_email: "verify@demo-steelverdict.iam.gserviceaccount.com",
-  private_key: "not-used-the-token-request-is-stubbed",
-});
 process.env.APPLE_BUNDLE_ID = "app.steelverdict.game";
 
 const { EventEmitter } = require("node:events");
@@ -28,8 +24,9 @@ admin.initializeApp({ projectId: "demo-steelverdict" });
 const ft = require("firebase-functions-test")({ projectId: "demo-steelverdict" });
 
 // ------------------------------------------------------------ Google Play
-// The access token request and the Play API's HTTPS calls are answered here.
-require("google-auth-library").JWT.prototype.authorize = async () => ({ access_token: "test-token" });
+// The access token (the functions' own account, Application Default Credentials)
+// and the Play API's HTTPS calls are answered here.
+require("google-auth-library").GoogleAuth.prototype.getAccessToken = async () => "test-token";
 const play = new Map(); // purchase token -> answer body, or a status number
 const httpsModule = require("https");
 httpsModule.get = (url, options, callback) => {
@@ -314,6 +311,86 @@ async function makeUser(uid, { guest = false } = {}) {
   const ledger = await db.collection("purchases").get();
   // 10 purchases reached the ledger; the refused ones (forged, foreign, refunded) left no row.
   check("one ledger row per purchase", ledger.size, 10);
+
+  // ------------------------------------------------ Google Play notices (A5c)
+  console.log("\nGoogle Play notices (playNotifications)");
+  const { playNotifications } = require("../lib/purchase/playNotifications");
+  const { androidLedgerId } = require("../lib/purchase/stores");
+  const wrappedNotice = ft.wrap(playNotifications);
+  const notice = (json) => wrappedNotice({
+    data: { message: { json, data: Buffer.from(JSON.stringify(json)).toString("base64"), messageId: "1", publishTime: new Date().toISOString() } },
+  });
+  const PKG = "app.steelverdict.game";
+  const subNotice = (purchaseToken, subscriptionId, notificationType) =>
+    notice({ packageName: PKG, subscriptionNotification: { version: "1.0", notificationType, purchaseToken, subscriptionId } });
+  const voided = (purchaseToken) =>
+    notice({ packageName: PKG, voidedPurchaseNotification: { purchaseToken, orderId: `GPA.${purchaseToken}` } });
+  const row = async (token) => (await db.collection("purchases").doc(androidLedgerId(token)).get()).data();
+  await makeUser("dave");
+  await makeUser("erin");
+
+  playSubscription("rtdn-sub-1", "strategy_game_sub_500_monthly", "dave");
+  await android("dave", "strategy_game_sub_500_monthly", "rtdn-sub-1");
+  check("dave: Commander after buying", (await user("dave")).subscriptionTier, "sub500");
+  const renewedTo = Date.now() + 60 * DAY;
+  playSubscription("rtdn-sub-1", "strategy_game_sub_500_monthly", "dave", {
+    lineItems: [{ productId: "strategy_game_sub_500_monthly", expiryTime: new Date(renewedTo).toISOString() }],
+  });
+  await subNotice("rtdn-sub-1", "strategy_game_sub_500_monthly", 2);
+  check("a renewal notice: the row's end moves to the new period",
+    pick(await row("rtdn-sub-1"), "state", "expiresAt", "lastNotificationType"),
+    { state: "active", expiresAt: renewedTo, lastNotificationType: 2 });
+  check("dave: still Commander", (await user("dave")).subscriptionTier, "sub500");
+  playSubscription("rtdn-sub-1", "strategy_game_sub_500_monthly", "dave", {
+    subscriptionState: "SUBSCRIPTION_STATE_EXPIRED",
+    lineItems: [{ productId: "strategy_game_sub_500_monthly", expiryTime: past() }],
+  });
+  await subNotice("rtdn-sub-1", "strategy_game_sub_500_monthly", 13);
+  check("an expiry notice: the row is expired", (await row("rtdn-sub-1")).state, "expired");
+  check("dave: back to free", (await user("dave")).subscriptionTier, "free");
+
+  playSubscription("rtdn-unclaimed", "strategy_game_sub_500_monthly", "dave");
+  await subNotice("rtdn-unclaimed", "strategy_game_sub_500_monthly", 4);
+  check("a notice for a purchase the app hasn't claimed yet: no row is made", await row("rtdn-unclaimed"), undefined);
+  playSubscription("rtdn-gone", "strategy_game_sub_500_monthly", "dave");
+  await android("dave", "strategy_game_sub_500_monthly", "rtdn-gone");
+  play.set("rtdn-gone", 404);
+  await subNotice("rtdn-gone", "strategy_game_sub_500_monthly", 2);
+  check("a claimed token Play no longer knows: the notice is dropped, the row unchanged",
+    (await row("rtdn-gone")).state, "active");
+  playSubscription("rtdn-gone", "strategy_game_sub_500_monthly", "dave", {
+    subscriptionState: "SUBSCRIPTION_STATE_EXPIRED",
+    lineItems: [{ productId: "strategy_game_sub_500_monthly", expiryTime: past() }],
+  });
+  await subNotice("rtdn-gone", "strategy_game_sub_500_monthly", 13);
+  check("dave: free again once that one expires too", (await user("dave")).subscriptionTier, "free");
+
+  playProduct("rtdn-tix-1", "strategy_game_tickets_10", "dave");
+  await android("dave", "strategy_game_tickets_10", "rtdn-tix-1");
+  await db.collection("users").doc("dave").update({ ticketCount: 5 });
+  await voided("rtdn-tix-1");
+  check("a refunded 10-ticket pack with 5 left: 0 tickets (D2)", (await user("dave")).ticketCount, 0);
+  check("the pack's row is refunded", (await row("rtdn-tix-1")).state, "refunded");
+  await db.collection("users").doc("dave").update({ ticketCount: 7 });
+  await voided("rtdn-tix-1");
+  check("the same refund notice again: nothing more taken", (await user("dave")).ticketCount, 7);
+
+  playProduct("rtdn-pack-1", "strategy_game_scenario_pack_1", "dave");
+  await android("dave", "strategy_game_scenario_pack_1", "rtdn-pack-1");
+  check("dave: the scenario pack is unlocked", (await user("dave")).scenarioPack1Unlocked, true);
+  await voided("rtdn-pack-1");
+  check("a refunded scenario pack: locked again", (await user("dave")).scenarioPack1Unlocked, false);
+
+  playSubscription("rtdn-sub-2", "strategy_game_sub_1000_monthly", "erin");
+  await android("erin", "strategy_game_sub_1000_monthly", "rtdn-sub-2");
+  check("erin: General after buying", (await user("erin")).subscriptionTier, "sub1000");
+  await voided("rtdn-sub-2");
+  check("a refunded subscription: the row is refunded", (await row("rtdn-sub-2")).state, "refunded");
+  check("erin: back to free", (await user("erin")).subscriptionTier, "free");
+
+  await notice({ packageName: PKG, testNotification: { version: "1.0" } });
+  await notice({ packageName: "jp.other.app", voidedPurchaseNotification: { purchaseToken: "rtdn-sub-2" } });
+  check("Play's test notice and another app's notice: nothing changes", (await user("erin")).subscriptionTier, "free");
 
   ft.cleanup();
   console.log(fail ? `\n${fail} check(s) FAILED\n` : "\nall checks passed\n");
