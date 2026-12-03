@@ -20,7 +20,6 @@ class WorldSettingSelectionScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final locale = ref.watch(localeProvider).languageCode;
-    final gameConfig = ref.watch(gameConfigProvider);
     final configLoaded = ref.watch(gameConfigLoadedProvider);
 
     // Until the config arrives, gameConfigProvider serves a fallback holding one
@@ -36,8 +35,10 @@ class WorldSettingSelectionScreen extends ConsumerWidget {
       );
     }
 
-    final worldviews = gameConfig.worldviews.isNotEmpty
-        ? gameConfig.worldviews
+    // Only worlds with a scenario (visible_worlds.dart).
+    final shown = ref.watch(availableWorldviewsProvider);
+    final worldviews = shown.isNotEmpty
+        ? shown
         : {
             WorldviewModel.defaultWorldview().worldviewKey:
                 WorldviewModel.defaultWorldview(),

@@ -3,6 +3,8 @@ import '../../services/battle_api/battle_api_service.dart';
 import '../../models/worldview_model.dart';
 import '../../services/game_config/game_config_providers.dart';
 import '../auth/auth_providers.dart';
+import '../world_setting/visible_worlds.dart';
+import '../world_setting/world_setting_providers.dart';
 
 // selectedWorldviewKeyProvider moved to world_setting_providers.dart so that
 // auth_providers.dart can use it without an import cycle. Re-exported here so
@@ -18,12 +20,24 @@ final selectedModelProvider = StateProvider<ModelChoice>(
   (ref) => ModelChoice.gemini,
 );
 
-// Available worldviews from Firestore game config
+// The worldviews players can pick: those with at least one scenario
+// (visible_worlds.dart). Admin screens read gameConfigProvider for all of them.
 final availableWorldviewsProvider = Provider<Map<String, WorldviewModel>>((
   ref,
 ) {
   final config = ref.watch(gameConfigProvider);
-  return config.worldviews;
+  return playableWorldviews(config);
+});
+
+/// The world to move the selection to when the selected one is not shown, or
+/// null. Stays null until the real config has arrived: the loading fallback
+/// holds a single world and would move every player to it.
+final worldviewFallbackKeyProvider = Provider<String?>((ref) {
+  if (!ref.watch(gameConfigLoadedProvider)) return null;
+  return worldviewFallbackKey(
+    ref.watch(availableWorldviewsProvider),
+    ref.watch(selectedWorldviewKeyProvider),
+  );
 });
 
 // Mode availability (based on subscription)

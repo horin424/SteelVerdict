@@ -30,6 +30,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(soundServiceProvider).playBgm('bgm_home.mp3');
     });
+    // A world picked before version 1 hid it (or one that lost its scenarios)
+    // would keep the player in a world no list shows. Move the selection to a
+    // shown world once the real config is in; that world's race stays saved.
+    ref.listenManual<String?>(worldviewFallbackKeyProvider, (_, key) {
+      if (key == null) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(selectedWorldviewKeyProvider.notifier).select(key);
+        }
+      });
+    }, fireImmediately: true);
   }
 
   @override
