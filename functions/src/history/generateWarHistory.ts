@@ -25,6 +25,21 @@ interface GenerateWarHistoryRequest {
 const WAR_HISTORY_TICKET_COST = 3;
 
 /**
+ * The app shows the chronicle as plain text, so a markdown heading the AI
+ * writes anyway shows its "#": the client saw "# 初出撃戦闘記録 〜暁の翼対無法者飛行隊"
+ * as the first line (3 Dec 2026). The marks go and the heading's words stay.
+ * Only a run of # (or full-width ＃) at the start of a line, and a closing run
+ * ("## Title ##"), are removed; a # inside a sentence is kept. Line ends are
+ * left as they are.
+ */
+export function stripHeadingMarks(text: string): string {
+  return text.replace(
+    /^[ \t\u3000]*[#\uFF03]+[ \t\u3000]*(.*?)(?:[ \t\u3000]+[#\uFF03]+)?[ \t\u3000]*$/gm,
+    "$1",
+  );
+}
+
+/**
  * generateWarHistory — creates a ~3000-char official war history narrative.
  * Uses the battle's worldview for tone; never falls back to fantasy when a
  * key is provided.
@@ -126,6 +141,8 @@ Write the full chronicle now (approximately 3000 characters):`;
         throw new HttpsError("internal", "Failed to generate war history. Please try again.");
       }
 
+      // Before the empty check: a reply that was only a heading counts as empty.
+      chronicleText = stripHeadingMarks(chronicleText ?? "");
       if (!chronicleText || !chronicleText.trim()) {
         throw new HttpsError("internal", "Empty chronicle generated. Please try again.");
       }

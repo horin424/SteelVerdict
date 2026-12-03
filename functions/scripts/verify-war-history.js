@@ -8,6 +8,9 @@
  * Firestore, Auth and the AI are stubbed, so this runs with no emulator, no credentials and no network.
  * The callable is driven through firebase-functions-test, end to end.
  *
+ * Also (3 Dec 2026): the chronicle comes back without markdown heading marks; the client saw a "#" on
+ * its first line.
+ *
  * Run: npm run verify:warhistory
  */
 process.env.GCLOUD_PROJECT = "demo-steelverdict";
@@ -51,7 +54,7 @@ prompt.assemblePrompt = async () => "";
 // chronicle is within them.
 require("../lib/limits/reserveAiCall").reserveAiCall = async () => {};
 
-const { generateWarHistory } = require("../lib/history/generateWarHistory");
+const { generateWarHistory, stripHeadingMarks } = require("../lib/history/generateWarHistory");
 const wrapped = ft.wrap(generateWarHistory);
 
 const VALID = {
@@ -135,6 +138,29 @@ async function call(data) {
   reset(0, "sub3000");
   r = await call(VALID);
   check("Warlord (sub3000) -> free, written", [r.code, docs.u1.ticketCount, r.result?.ticketsConsumed], ["ok", 0, 0]);
+
+  // The client (3 Dec 2026): the chronicle's first line showed a markdown "#".
+  reset(10);
+  aiResult = "# 初出撃戦闘記録 〜暁の翼対無法者飛行隊\n\n雲海を背景に、航空戦が始まった。";
+  r = await call(VALID);
+  check("a '# title' first line -> the # goes, the title stays", r.result?.chronicleText,
+    "初出撃戦闘記録 〜暁の翼対無法者飛行隊\n\n雲海を背景に、航空戦が始まった。");
+
+  reset(10);
+  aiResult = "#";
+  r = await call(VALID);
+  check("only a '#' -> counts as empty: internal, the 3 tickets given back", [r.code, docs.u1.ticketCount], ["internal", 10]);
+
+  for (const [label, input, expected] of [
+    ["a heading further down, with a closing run", "本文。\n## 第二章 ##\n続き。", "本文。\n第二章\n続き。"],
+    ["no space after the mark", "#タイトル\n本文。", "タイトル\n本文。"],
+    ["full-width ＃ after an indent", "　＃ 見出し\n本文。", "見出し\n本文。"],
+    ["CRLF line ends are kept", "# Title\r\nBody", "Title\r\nBody"],
+    ["a # inside a line is kept", "雲海の上で。\n第3小隊 #2 が前進した。C#も。", "雲海の上で。\n第3小隊 #2 が前進した。C#も。"],
+    ["text without headings is unchanged", "一行目。\n\n二行目。", "一行目。\n\n二行目。"],
+  ]) {
+    check(`stripHeadingMarks: ${label}`, stripHeadingMarks(input), expected);
+  }
 
   // Last: the config read here is then cached for 5 minutes.
   reset(10);
