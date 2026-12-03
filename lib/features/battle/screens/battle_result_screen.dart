@@ -35,7 +35,10 @@ class _BattleResultScreenState extends ConsumerState<BattleResultScreen> {
     });
   }
 
-  Color _outcomeColor(String outcome) {
+  // Tabletop has no winner, only an estimated win rate (winRate); the server
+  // still sends the outcome "draw" for older app builds.
+  Color _outcomeColor(String outcome, int? winRate) {
+    if (winRate != null) return AppColors.goldAccent;
     switch (outcome.toLowerCase()) {
       case 'win':
       case 'victory':
@@ -50,7 +53,8 @@ class _BattleResultScreenState extends ConsumerState<BattleResultScreen> {
     }
   }
 
-  String _outcomeLabel(String outcome, AppLocalizations l10n, int? survivalDays) {
+  String _outcomeLabel(String outcome, AppLocalizations l10n, int? survivalDays, int? winRate) {
+    if (winRate != null) return l10n.battleWinRate(winRate);
     switch (outcome.toLowerCase()) {
       case 'win':
       case 'victory':
@@ -65,7 +69,9 @@ class _BattleResultScreenState extends ConsumerState<BattleResultScreen> {
     }
   }
 
-  IconData _outcomeIcon(String outcome) {
+  IconData _outcomeIcon(String outcome, int? winRate) {
+    // The Tabletop mode's own icon (game mode screen).
+    if (winRate != null) return Icons.grid_on_outlined;
     switch (outcome.toLowerCase()) {
       case 'win':
       case 'victory':
@@ -87,9 +93,13 @@ class _BattleResultScreenState extends ConsumerState<BattleResultScreen> {
     final reportText = widget.resultData?['reportText'] as String? ?? l10n.battleNoReport;
     final shortSummary = widget.resultData?['shortSummary'] as String? ?? '';
     final survivalDays = (widget.resultData?['survivalDays'] as num?)?.toInt();
+    final winRate = (widget.resultData?['winRate'] as num?)?.toInt();
     final aiText = (widget.resultData?['reportText'] as String? ?? '').trim();
+    // Tabletop's summary and report are only its win-rate line, already the
+    // label: the mode's description is shown instead, and no report.
+    final subtitle = winRate != null ? l10n.gameModeTabletopDesc : shortSummary;
 
-    final outcomeColor = _outcomeColor(outcome);
+    final outcomeColor = _outcomeColor(outcome, winRate);
 
     return Scaffold(
       backgroundColor: AppColors.darkBackground,
@@ -136,25 +146,25 @@ class _BattleResultScreenState extends ConsumerState<BattleResultScreen> {
               child: Column(
                 children: [
                   Icon(
-                    _outcomeIcon(outcome),
+                    _outcomeIcon(outcome, winRate),
                     color: outcomeColor,
                     size: 56,
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    _outcomeLabel(outcome, l10n, survivalDays),
+                    _outcomeLabel(outcome, l10n, survivalDays, winRate),
                     style: AppTextStyles.displaySmall.copyWith(
                       color: outcomeColor,
-                      letterSpacing: outcome == 'survival' ? 1 : 4,
+                      letterSpacing: outcome == 'survival' || winRate != null ? 1 : 4,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  if (shortSummary.isNotEmpty) ...[
+                  if (subtitle.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
-                        shortSummary,
+                        subtitle,
                         style: AppTextStyles.bodySmall,
                         textAlign: TextAlign.center,
                       ),
@@ -165,10 +175,12 @@ class _BattleResultScreenState extends ConsumerState<BattleResultScreen> {
             ),
             const SizedBox(height: 24),
 
-            Text(l10n.battleReport, style: AppTextStyles.headlineSmall),
-            const SizedBox(height: 8),
-            BattleReportDisplay(reportText: reportText),
-            const SizedBox(height: 24),
+            if (winRate == null) ...[
+              Text(l10n.battleReport, style: AppTextStyles.headlineSmall),
+              const SizedBox(height: 8),
+              BattleReportDisplay(reportText: reportText),
+              const SizedBox(height: 24),
+            ],
 
             Row(
               children: [

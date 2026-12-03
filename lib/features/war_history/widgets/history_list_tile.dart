@@ -21,6 +21,9 @@ class HistoryListTile extends ConsumerWidget {
   });
 
   String _outcomeLabel(BattleOutcome outcome, AppLocalizations l10n) {
+    // Tabletop: the estimated win rate, not its stored outcome "draw".
+    final winRate = record.winRate;
+    if (winRate != null) return l10n.battleWinRate(winRate);
     switch (outcome) {
       case BattleOutcome.win: return l10n.battleResultVictory;
       case BattleOutcome.loss: return l10n.battleResultDefeat;
@@ -41,6 +44,7 @@ class HistoryListTile extends ConsumerWidget {
   }
 
   Color _outcomeColor(BattleOutcome outcome) {
+    if (record.winRate != null) return AppColors.goldAccent;
     switch (outcome) {
       case BattleOutcome.win:
         return AppColors.victoryGreen;

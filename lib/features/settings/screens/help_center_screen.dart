@@ -191,7 +191,7 @@ class _EnContent extends StatelessWidget {
             const _Body('The standard battle experience with a full report.'),
             const _SubTitle('Tabletop'),
             const _Body(
-              'A fast simulation mode that focuses on estimated win rate.',
+              'The AI estimates your win rate from 10 simulated battles.',
             ),
             const _SubTitle('Epic'),
             const _Body(
@@ -278,7 +278,7 @@ class _JaContent extends StatelessWidget {
             const _SubTitle('ノーマル'),
             const _Body('標準的な戦闘体験と詳細なレポートが表示されます。'),
             const _SubTitle('テーブルトップ'),
-            const _Body('詳細な内訳付きの高度な戦術分析です。'),
+            const _Body('10回の模擬戦からAIが勝率を予測するモードです。'),
             const _SubTitle('エピック'),
             const _Body('利用可能な場合は Claude を使用し、より劇的な戦闘レポートを生成します。'),
             const _SubTitle('練習'),

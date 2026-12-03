@@ -412,7 +412,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gameModeNormalDesc => 'AI審判による標準バトル（フルレポート）。';
 
   @override
-  String get gameModeTabletopDesc => '詳細な内訳付きの高度な戦術分析。';
+  String get gameModeTabletopDesc => '10回の模擬戦からAIが勝率を予測。';
 
   @override
   String get gameModeEpicDesc => 'キャンペーン形式のナラティブバトル。';
@@ -505,6 +505,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String battleSurvivedDays(int days) {
     return '$days日間生存';
+  }
+
+  @override
+  String battleWinRate(int rate) {
+    return '推定勝率 $rate%';
   }
 
   @override

@@ -58,6 +58,8 @@ class BattleResponse {
   final int ticketsConsumed;
   final String? worldviewKey;
   final int? survivalDays;
+  /// Tabletop only: the estimated win rate, 0–100 (its outcome stays "draw").
+  final int? winRate;
   final Map<String, dynamic>? extraData;
 
   const BattleResponse({
@@ -67,6 +69,7 @@ class BattleResponse {
     required this.ticketsConsumed,
     this.worldviewKey,
     this.survivalDays,
+    this.winRate,
     this.extraData,
   });
 
@@ -78,6 +81,7 @@ class BattleResponse {
       ticketsConsumed: json['ticketsConsumed'] as int? ?? 1,
       worldviewKey: json['worldviewKey'] as String?,
       survivalDays: (json['survivalDays'] as num?)?.toInt(),
+      winRate: (json['winRate'] as num?)?.toInt(),
       extraData: json['extraData'] as Map<String, dynamic>?,
     );
   }

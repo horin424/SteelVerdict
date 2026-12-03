@@ -276,6 +276,7 @@ class BattleController extends StateNotifier<BattleControllerState> {
             ? worldviewKey
             : (response.worldviewKey ?? ''),
         survivalDays: response.survivalDays,
+        winRate: response.winRate,
       );
 
       final storageService = _ref.read(hiveStorageServiceProvider);

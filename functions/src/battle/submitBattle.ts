@@ -10,7 +10,7 @@ import { configuredModel } from "../ai/models";
 import { callGemini, callClaude } from "../utils/ai";
 import { assemblePrompt, formatBattleUserMessage, fetchRemoteConfigData } from "../utils/prompt";
 import { deductTickets, addTickets, getUser, ensureUserDoc } from "../utils/firestore";
-import { parseOutcome, stripResultMarkers } from "../utils/outcome";
+import { ParsedOutcome, parseOutcome, parseWinRate, stripResultMarkers } from "../utils/outcome";
 import { containsInappropriateContent } from "../utils/contentFilter";
 import { checkRaceStats } from "../utils/race";
 import { readAiLimits } from "../limits/aiLimits";
@@ -204,9 +204,15 @@ export const submitBattle = onCall(
       throw new HttpsError("internal", "AI returned an empty report. Please try again.");
     }
 
-    const parsed = parseOutcome(reportText);
+    // Tabletop gives an estimated win rate, not a winner. Its outcome stays "draw" so app
+    // builds from before winRate (1.0.0+5) keep working; newer ones show winRate instead.
+    const isTabletop = gameMode === "tabletop";
+    const winRate = isTabletop ? parseWinRate(reportText) : null;
+    const parsed: ParsedOutcome | null = isTabletop
+      ? (winRate === null ? null : { outcome: "draw" })
+      : parseOutcome(reportText);
     if (!parsed) {
-      console.error("Failed to parse battle outcome. Raw (truncated):",
+      console.error(`Failed to parse the ${isTabletop ? "win rate" : "battle outcome"}. Raw (truncated):`,
         reportText.substring(0, 500));
       await refundTickets(uid, cost, isDevUser);
       throw new HttpsError(
@@ -215,11 +221,12 @@ export const submitBattle = onCall(
       );
     }
 
-    // Strip structured markers from all player-facing text.
-    const cleanedReport = stripResultMarkers(reportText);
-    const displayReport = gameMode === "tabletop"
-      ? cleanedReport.substring(0, 80)
-      : cleanedReport;
+    // Strip structured markers from all player-facing text. Tabletop shows only its win
+    // rate, in a line written here: the AI may tell a story around the number, and the
+    // old 80-character cut stopped that story mid-sentence (3 Dec 2026).
+    const displayReport = winRate !== null
+      ? winRateLine(winRate, data.locale)
+      : stripResultMarkers(reportText);
 
     if (!displayReport) {
       console.error("Report empty after stripping markers");
@@ -227,7 +234,7 @@ export const submitBattle = onCall(
       throw new HttpsError("internal", "AI returned an empty report. Please try again.");
     }
 
-    const shortSummary = extractShortSummary(displayReport, gameMode);
+    const shortSummary = winRate !== null ? displayReport : extractShortSummary(displayReport);
 
     // Awaited: Cloud Functions may freeze work still running after the
     // response is sent, which is how wins went uncounted. Both helpers catch
@@ -243,9 +250,15 @@ export const submitBattle = onCall(
       ...(parsed.survivalDays !== undefined
         ? { survivalDays: parsed.survivalDays }
         : {}),
+      ...(winRate !== null ? { winRate } : {}),
     };
   },
 );
+
+/** Tabletop's answer as the player sees it: the estimated win rate, in the player's language. */
+export function winRateLine(rate: number, locale?: string): string {
+  return locale === "ja" ? `推定勝率：${rate}%` : `Estimated win rate: ${rate}%`;
+}
 
 async function refundTickets(uid: string, cost: number, isDevUser: boolean) {
   if (cost > 0 && !isDevUser) {
@@ -258,7 +271,7 @@ async function refundTickets(uid: string, cost: number, isDevUser: boolean) {
   }
 }
 
-export function extractShortSummary(report: string, gameMode: string): string {
+export function extractShortSummary(report: string): string {
   // The report is markdown, but the result card shows the summary as plain
   // text: it read "# BATTLE REPORT ## ..." with literal ** (B22). So heading
   // lines and rules are skipped, list marks and emphasis marks removed, and
@@ -271,9 +284,6 @@ export function extractShortSummary(report: string, gameMode: string): string {
     .replace(/\*+|`/g, "")
     .replace(/\s+/g, " ")
     .trim();
-  if (gameMode === "tabletop") {
-    return text.substring(0, 60);
-  }
   // First sentence, trimmed to 120 characters on a word boundary.
   //
   // This used to cut at exactly 120 characters, which lands mid-word: the

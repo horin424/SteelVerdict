@@ -44,9 +44,8 @@ check("lines are joined with a space, not kept as breaks",
 check("plain text is unchanged",
   extractShortSummary("Victory at dawn. The enemy fled.", "normal"),
   "Victory at dawn");
-check("tabletop: 60 characters of the plain text",
-  extractShortSummary("# Tabletop\n" + "x".repeat(100), "tabletop"),
-  "x".repeat(60));
+// Tabletop has no summary of its own since 3 Dec 2026: its summary is its win-rate line
+// (verify-tabletop.js).
 const long = "word ".repeat(40).trim() + ".";
 const cut = extractShortSummary(long, "normal");
 check("a long sentence still ends on a whole word", cut.endsWith("word…"), true);

@@ -9,7 +9,8 @@
  * The callable is driven through firebase-functions-test, end to end.
  *
  * Also (3 Dec 2026): the chronicle comes back without markdown heading marks; the client saw a "#" on
- * its first line.
+ * its first line. And a tabletop record's chronicle is told as a war game with its win rate, not as
+ * a stalemate.
  *
  * Run: npm run verify:warhistory
  */
@@ -43,9 +44,11 @@ const prompt = require("../lib/utils/prompt");
 let aiResult = "";
 let aiCalls = 0;
 let aiModel = null;
-ai.callClaude = async (_key, _system, _user, model) => {
+let aiUser = "";
+ai.callClaude = async (_key, _system, user, model) => {
   aiCalls++;
   aiModel = model;
+  aiUser = user;
   if (aiResult instanceof Error) throw aiResult;
   return aiResult;
 };
@@ -161,6 +164,26 @@ async function call(data) {
   ]) {
     check(`stripHeadingMarks: ${label}`, stripHeadingMarks(input), expected);
   }
+
+  // テーブルトップ (3 Dec 2026): a tabletop record has an estimated win rate and the outcome "draw";
+  // its chronicle must not tell of a stalemate.
+  const outcomeLine = () => aiUser.split("\n").find((l) => l.startsWith("Outcome: "));
+  reset(10);
+  await call({ ...VALID, outcome: "draw", winRate: 70 });
+  check("a tabletop record (draw + winRate 70) -> told as a war game at 70%, not a stalemate", outcomeLine(),
+    "Outcome: NOT FOUGHT: a tabletop war game put the commander's chance of victory at 70%");
+  for (const [label, winRate] of [["150", 150], ["-5", -5], ["70.5", 70.5], ["the text \"70\"", "70"]]) {
+    reset(10);
+    await call({ ...VALID, outcome: "draw", winRate });
+    check(`winRate ${label} is not a win rate -> STALEMATE as before`, outcomeLine(), "Outcome: STALEMATE");
+  }
+  reset(10);
+  await call({ ...VALID, outcome: "draw", winRate: 0 });
+  check("winRate 0 is a win rate", outcomeLine(),
+    "Outcome: NOT FOUGHT: a tabletop war game put the commander's chance of victory at 0%");
+  reset(10);
+  await call(VALID);
+  check("no winRate (a normal win) -> VICTORY as before", outcomeLine(), "Outcome: VICTORY");
 
   // Last: the config read here is then cached for 5 minutes.
   reset(10);

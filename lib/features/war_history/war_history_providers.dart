@@ -117,6 +117,8 @@ class WarHistoryController extends StateNotifier<WarHistoryControllerState> {
         'worldviewKey': worldviewKey,
         'locale': locale,
         if (record.survivalDays != null) 'survivalDays': record.survivalDays,
+        // Tabletop: told as a war game at this win rate, not as a stalemate.
+        if (record.winRate != null) 'winRate': record.winRate,
       });
 
       final data = Map<String, dynamic>.from(result.data as Map);

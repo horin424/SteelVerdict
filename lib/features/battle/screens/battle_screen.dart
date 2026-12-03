@@ -143,6 +143,7 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
           // Sent with a report of the AI output (the 「報告」 button), for context.
           'strategy': strategy,
           if (result.survivalDays != null) 'survivalDays': result.survivalDays,
+          if (result.winRate != null) 'winRate': result.winRate,
           if (result.worldviewKey != null) 'worldviewKey': result.worldviewKey,
         },
       );

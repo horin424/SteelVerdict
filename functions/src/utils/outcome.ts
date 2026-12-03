@@ -113,10 +113,45 @@ export function parseOutcome(text: string): ParsedOutcome | null {
   return null;
 }
 
+/**
+ * Tabletop's marker (prompt.ts OUTPUT_CONTRACT_TABLETOP): [[RESULT:WINRATE|rate=70]].
+ * Not a RESULT_MARKER: "WIN" there must be followed by "]]".
+ */
+const WIN_RATE_MARKER =
+  /\[\[\s*RESULT\s*:\s*WIN[ _-]?RATE\s*[|,]\s*rate\s*=\s*([0-9０-９]{1,3}(?:[.．][0-9０-９]+)?)\s*[%％]?\s*\]\]/gi;
+
+// The win rate written out, for an answer without the marker: 「勝率：70%」, "Win rate: 70%".
+const WIN_RATE_TEXT =
+  /(?:勝率|win\s*rate|chance\s+of\s+(?:victory|winning))[^0-9０-９\n]{0,12}([0-9０-９]{1,3}(?:[.．][0-9０-９]+)?)\s*[%％]/gi;
+
+/** The value of the last match of `re` in `text` as a whole percent, or null if none or not 0–100. */
+function lastPercent(re: RegExp, text: string): number | null {
+  let raw: string | null = null;
+  re.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) raw = m[1];
+  if (raw === null) return null;
+  // Full-width digits and point, as a Japanese answer may write them.
+  const ascii = raw.replace(/[０-９．]/g, (c) => (c === "．" ? "." : String(c.charCodeAt(0) - 0xff10)));
+  const n = Number(ascii);
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? Math.round(n) : null;
+}
+
+/**
+ * Tabletop's estimated win rate as a whole percent (0–100), or null when the answer gives none:
+ * the last marker, else the last "勝率 … N%" / "win rate … N%" in the text. Null is a parsing
+ * error for the caller (refund + retry), like parseOutcome's.
+ */
+export function parseWinRate(text: string): number | null {
+  if (!text) return null;
+  return lastPercent(WIN_RATE_MARKER, text) ?? lastPercent(WIN_RATE_TEXT, text);
+}
+
 /** Remove structured result markers from player-facing report text. */
 export function stripResultMarkers(text: string): string {
   return text
     .replace(new RegExp(RESULT_MARKER.source, "gi"), "")
+    .replace(WIN_RATE_MARKER, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }

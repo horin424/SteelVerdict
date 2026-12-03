@@ -875,7 +875,7 @@ abstract class AppLocalizations {
   /// Tabletop mode description
   ///
   /// In en, this message translates to:
-  /// **'Enhanced tactical analysis with detailed breakdown.'**
+  /// **'The AI estimates your win rate from 10 simulated battles.'**
   String get gameModeTabletopDesc;
 
   /// Epic mode description
@@ -1045,6 +1045,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Survived {days} days'**
   String battleSurvivedDays(int days);
+
+  /// Tabletop result label: the AI's estimated win rate (0-100), shown instead of Draw
+  ///
+  /// In en, this message translates to:
+  /// **'Win rate {rate}%'**
+  String battleWinRate(int rate);
 
   /// Save battle to history button
   ///

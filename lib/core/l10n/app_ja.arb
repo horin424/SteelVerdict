@@ -138,7 +138,7 @@
   "gameModePractice": "練習",
   "gameModePracticeDesc": "無料で戦略をテスト。レポートは保存されません。",
   "gameModeNormalDesc": "AI審判による標準バトル（フルレポート）。",
-  "gameModeTabletopDesc": "詳細な内訳付きの高度な戦術分析。",
+  "gameModeTabletopDesc": "10回の模擬戦からAIが勝率を予測。",
   "gameModeEpicDesc": "キャンペーン形式のナラティブバトル。",
   "gameModeEpicRequires": "司令官サブスクリプション以上が必要",
   "gameModeBossDesc": "伝説の敵と戦う。超高難易度。",
@@ -171,6 +171,12 @@
   "@battleSurvivedDays": {
     "placeholders": {
       "days": { "type": "int" }
+    }
+  },
+  "battleWinRate": "推定勝率 {rate}%",
+  "@battleWinRate": {
+    "placeholders": {
+      "rate": { "type": "int" }
     }
   },
   "battleSaveToHistory": "戦史に保存",

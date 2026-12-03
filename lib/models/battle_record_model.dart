@@ -118,6 +118,11 @@ class BattleRecordModel extends HiveObject {
   @HiveField(11)
   final int? survivalDays;
 
+  /// Tabletop only: the estimated win rate, 0–100. Its outcome stays "draw";
+  /// records from before 3 Dec 2026 have none and still show 引き分け.
+  @HiveField(12)
+  final int? winRate;
+
   BattleRecordModel({
     required this.id,
     required this.scenarioId,
@@ -131,6 +136,7 @@ class BattleRecordModel extends HiveObject {
     required this.scenarioTitle,
     this.worldviewKey = '',
     this.survivalDays,
+    this.winRate,
   });
 
   GameMode get gameModeEnum => GameMode.fromString(gameMode);
@@ -154,6 +160,7 @@ class BattleRecordModel extends HiveObject {
       scenarioTitle: json['scenarioTitle'] as String? ?? '',
       worldviewKey: json['worldviewKey'] as String? ?? '',
       survivalDays: (json['survivalDays'] as num?)?.toInt(),
+      winRate: (json['winRate'] as num?)?.toInt(),
     );
   }
 
@@ -171,6 +178,7 @@ class BattleRecordModel extends HiveObject {
       'scenarioTitle': scenarioTitle,
       'worldviewKey': worldviewKey,
       if (survivalDays != null) 'survivalDays': survivalDays,
+      if (winRate != null) 'winRate': winRate,
     };
   }
 
@@ -187,6 +195,7 @@ class BattleRecordModel extends HiveObject {
     String? scenarioTitle,
     String? worldviewKey,
     int? survivalDays,
+    int? winRate,
   }) {
     return BattleRecordModel(
       id: id ?? this.id,
@@ -201,6 +210,7 @@ class BattleRecordModel extends HiveObject {
       scenarioTitle: scenarioTitle ?? this.scenarioTitle,
       worldviewKey: worldviewKey ?? this.worldviewKey,
       survivalDays: survivalDays ?? this.survivalDays,
+      winRate: winRate ?? this.winRate,
     );
   }
 }

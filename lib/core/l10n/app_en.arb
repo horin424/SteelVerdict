@@ -406,7 +406,7 @@
   "gameModeNormalDesc": "Standard AI-judged battle with full report.",
   "@gameModeNormalDesc": { "description": "Normal mode description" },
 
-  "gameModeTabletopDesc": "Enhanced tactical analysis with detailed breakdown.",
+  "gameModeTabletopDesc": "The AI estimates your win rate from 10 simulated battles.",
   "@gameModeTabletopDesc": { "description": "Tabletop mode description" },
 
   "gameModeEpicDesc": "Full campaign-style narrative battle.",
@@ -504,6 +504,14 @@
     "description": "Survival-mode primary result label",
     "placeholders": {
       "days": { "type": "int" }
+    }
+  },
+
+  "battleWinRate": "Win rate {rate}%",
+  "@battleWinRate": {
+    "description": "Tabletop result label: the AI's estimated win rate (0-100), shown instead of Draw",
+    "placeholders": {
+      "rate": { "type": "int" }
     }
   },
 

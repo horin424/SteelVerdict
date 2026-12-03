@@ -150,8 +150,9 @@ const answer = (text) => async () => {
   if (aiFails) throw new Error("stubbed AI failure");
   return text;
 };
-aiModule.callGemini = answer("The ridge held until dawn.\n[[RESULT:VICTORY]]");
-aiModule.callClaude = answer("The ridge held until dawn.\n[[RESULT:VICTORY]]");
+// One answer for every mode: tabletop reads the win rate (verify-tabletop.js), the others the marker.
+aiModule.callGemini = answer("The ridge held until dawn. Win rate: 70%\n[[RESULT:VICTORY]]");
+aiModule.callClaude = answer("The ridge held until dawn. Win rate: 70%\n[[RESULT:VICTORY]]");
 
 const limitsModule = require("../lib/limits/reserveAiCall");
 let reserved = [];

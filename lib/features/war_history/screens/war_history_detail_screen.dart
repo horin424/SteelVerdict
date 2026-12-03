@@ -52,6 +52,9 @@ class _WarHistoryDetailScreenState
   }
 
   String _outcomeFullLabel(BattleOutcome outcome, AppLocalizations l10n) {
+    // Tabletop: the estimated win rate, not its stored outcome "draw".
+    final winRate = _record?.winRate;
+    if (winRate != null) return l10n.battleWinRate(winRate);
     switch (outcome) {
       case BattleOutcome.win:
         return l10n.battleVictoryFull;
@@ -65,6 +68,7 @@ class _WarHistoryDetailScreenState
   }
 
   Color _bannerFg(BattleOutcome outcome) {
+    if (_record?.winRate != null) return AppColors.goldAccent;
     switch (outcome) {
       case BattleOutcome.win:
         return AppColors.victoryGreen;
@@ -264,13 +268,21 @@ class _WarHistoryDetailScreenState
             ),
             const SizedBox(height: 16),
 
-            // AI Report
-            Text(
-              AppLocalizations.of(context)!.warHistoryBattleReport,
-              style: AppTextStyles.headlineSmall,
-            ),
-            const SizedBox(height: 8),
-            BattleReportDisplay(reportText: record.aiReport),
+            // AI Report. Tabletop's is only its win-rate line, already the
+            // banner: the mode's description instead.
+            if (record.winRate == null) ...[
+              Text(
+                AppLocalizations.of(context)!.warHistoryBattleReport,
+                style: AppTextStyles.headlineSmall,
+              ),
+              const SizedBox(height: 8),
+              BattleReportDisplay(reportText: record.aiReport),
+            ] else
+              Text(
+                AppLocalizations.of(context)!.gameModeTabletopDesc,
+                style: AppTextStyles.bodySmall,
+                textAlign: TextAlign.center,
+              ),
             const SizedBox(height: 24),
 
             // War Chronicle section

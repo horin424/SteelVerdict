@@ -20,6 +20,8 @@ interface GenerateWarHistoryRequest {
   worldviewKey?: string;
   locale?: string;
   survivalDays?: number;
+  /** A tabletop record's estimated win rate (0–100); its outcome is "draw" for old app builds. */
+  winRate?: number;
 }
 
 const WAR_HISTORY_TICKET_COST = 3;
@@ -75,12 +77,17 @@ export const generateWarHistory = onCall(
         .map(([k, v]) => `${k}: ${v}`)
         .join(", ");
 
+      // A tabletop record has no winner, only an estimate: without this its chronicle told of a
+      // stalemate while the record showed the win rate.
+      const winRate = data.winRate;
+      const isWinRate = typeof winRate === "number" && Number.isInteger(winRate) && winRate >= 0 && winRate <= 100;
       const outcomeWord =
-        data.outcome === "win" ? "VICTORY"
-          : data.outcome === "loss" ? "DEFEAT"
-            : data.outcome === "survival"
-              ? `SURVIVAL (${data.survivalDays ?? "?"} days)`
-              : "STALEMATE";
+        isWinRate ? `NOT FOUGHT: a tabletop war game put the commander's chance of victory at ${winRate}%`
+          : data.outcome === "win" ? "VICTORY"
+            : data.outcome === "loss" ? "DEFEAT"
+              : data.outcome === "survival"
+                ? `SURVIVAL (${data.survivalDays ?? "?"} days)`
+                : "STALEMATE";
 
       const worldviewKey = data.worldviewKey || "1830_fantasy";
       const scenarioId = data.scenarioId || "chronicle";

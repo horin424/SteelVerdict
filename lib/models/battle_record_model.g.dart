@@ -26,13 +26,14 @@ class BattleRecordModelAdapter extends TypeAdapter<BattleRecordModel> {
       scenarioTitle: fields[9] as String? ?? '',
       worldviewKey: fields[10] as String? ?? '',
       survivalDays: fields[11] as int?,
+      winRate: fields[12] as int?,
     );
   }
 
   @override
   void write(BinaryWriter writer, BattleRecordModel obj) {
     writer
-      ..writeByte(12)
+      ..writeByte(13)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -56,7 +57,9 @@ class BattleRecordModelAdapter extends TypeAdapter<BattleRecordModel> {
       ..writeByte(10)
       ..write(obj.worldviewKey)
       ..writeByte(11)
-      ..write(obj.survivalDays);
+      ..write(obj.survivalDays)
+      ..writeByte(12)
+      ..write(obj.winRate);
   }
 
   @override

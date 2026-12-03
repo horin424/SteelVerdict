@@ -423,7 +423,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameModeTabletopDesc =>
-      'Enhanced tactical analysis with detailed breakdown.';
+      'The AI estimates your win rate from 10 simulated battles.';
 
   @override
   String get gameModeEpicDesc => 'Full campaign-style narrative battle.';
@@ -517,6 +517,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String battleSurvivedDays(int days) {
     return 'Survived $days days';
+  }
+
+  @override
+  String battleWinRate(int rate) {
+    return 'Win rate $rate%';
   }
 
   @override
