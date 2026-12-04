@@ -42,6 +42,24 @@ export function stripHeadingMarks(text: string): string {
 }
 
 /**
+ * The other markdown marks show as well (3–4 Dec 2026, a 最後の日 chronicle): a "---" line and
+ * "**生存日数: 1日**" with its asterisks; the client asked to remove both. A separator line (3 or
+ * more of the same -, * or _, spaces allowed between, alone on its line) goes with its line end.
+ * Runs of two or more asterisks ("**", "***") go wherever they are; the words between them stay.
+ * A single "*", list lines and dashes inside a sentence (――, —, --, ---) are kept. Then a run of
+ * blank lines is cut to one blank line, and blank lines at the very start and end go. Line ends
+ * are kept as they are (CRLF stays CRLF).
+ */
+export function stripMarkdownMarks(text: string): string {
+  return text
+    .replace(/^[ \t\u3000]*([-*_])(?:[ \t\u3000]*\1){2,}[ \t\u3000]*(?:\r?\n|$)/gm, "")
+    .replace(/\*{2,}/g, "")
+    .replace(/(\r?\n)(?:[ \t\u3000]*\r?\n){2,}/g, "$1$1")
+    .replace(/^(?:[ \t\u3000]*\r?\n)+/, "")
+    .replace(/(?:\r?\n[ \t\u3000]*)+$/, "");
+}
+
+/**
  * generateWarHistory — creates a ~3000-char official war history narrative.
  * Uses the battle's worldview for tone; never falls back to fantasy when a
  * key is provided.
@@ -148,8 +166,8 @@ Write the full chronicle now (approximately 3000 characters):`;
         throw new HttpsError("internal", "Failed to generate war history. Please try again.");
       }
 
-      // Before the empty check: a reply that was only a heading counts as empty.
-      chronicleText = stripHeadingMarks(chronicleText ?? "");
+      // Before the empty check: a reply that was only a heading or marks counts as empty.
+      chronicleText = stripMarkdownMarks(stripHeadingMarks(chronicleText ?? ""));
       if (!chronicleText || !chronicleText.trim()) {
         throw new HttpsError("internal", "Empty chronicle generated. Please try again.");
       }

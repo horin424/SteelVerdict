@@ -12,6 +12,9 @@
  * its first line. And a tabletop record's chronicle is told as a war game with its win rate, not as
  * a stalemate.
  *
+ * Also (4 Dec 2026): "---" separator lines and "**" marks go too; a 最後の日 chronicle ended with
+ * "---" and "**生存日数: 1日**", and the client asked to remove both.
+ *
  * Run: npm run verify:warhistory
  */
 process.env.GCLOUD_PROJECT = "demo-steelverdict";
@@ -57,7 +60,7 @@ prompt.assemblePrompt = async () => "";
 // chronicle is within them.
 require("../lib/limits/reserveAiCall").reserveAiCall = async () => {};
 
-const { generateWarHistory, stripHeadingMarks } = require("../lib/history/generateWarHistory");
+const { generateWarHistory, stripHeadingMarks, stripMarkdownMarks } = require("../lib/history/generateWarHistory");
 const wrapped = ft.wrap(generateWarHistory);
 
 const VALID = {
@@ -163,6 +166,43 @@ async function call(data) {
     ["text without headings is unchanged", "一行目。\n\n二行目。", "一行目。\n\n二行目。"],
   ]) {
     check(`stripHeadingMarks: ${label}`, stripHeadingMarks(input), expected);
+  }
+
+  // The client (4 Dec 2026): a 最後の日 chronicle ended with a "---" line and "**" around its lines.
+  reset(10);
+  aiResult = "この夜は人類の衰退の第一章が記録された瞬間であった。\n\n---\n\n**生存日数: 1日**\n\n" +
+    "**最終遺言: スーパーの冷たい床に横たわる彼は、懐中電灯を握りしめたまま、動かなくなった。**";
+  r = await call(VALID);
+  check("the client's chronicle end -> the --- line and the ** go, the words stay, 3 tickets taken",
+    [r.code, docs.u1.ticketCount, r.result?.chronicleText],
+    ["ok", 7, "この夜は人類の衰退の第一章が記録された瞬間であった。\n\n生存日数: 1日\n\n" +
+      "最終遺言: スーパーの冷たい床に横たわる彼は、懐中電灯を握りしめたまま、動かなくなった。"]);
+
+  reset(10);
+  aiResult = "# **記録** #\n\n本文。";
+  r = await call(VALID);
+  check("a bold heading -> both kinds of marks go", r.result?.chronicleText, "記録\n\n本文。");
+
+  reset(10);
+  aiResult = "---\n\n****\n";
+  r = await call(VALID);
+  check("only marks -> counts as empty: internal, the 3 tickets given back", [r.code, docs.u1.ticketCount], ["internal", 10]);
+
+  const kept = "侵入者――他の生存者――が来た。\n5 * 3 の陣形。\n- 第一陣\n左翼 -- 右翼 — 中央、彼は---走った。";
+  for (const [label, input, expected] of [
+    ["a --- line between paragraphs -> one blank line stays", "前半。\n\n---\n\n後半。", "前半。\n\n後半。"],
+    ["***, * * *, ___ and longer --- lines, spaces around too",
+      "一。\n***\n二。\n* * *\n三。\n___\n四。\n  - - - -  \n五。\n----------\n六。", "一。\n二。\n三。\n四。\n五。\n六。"],
+    ["a --- under a title (a markdown heading) -> the title stays", "第一章\n---\n本文。", "第一章\n本文。"],
+    ["bold and bold-italic marks inside a line", "**生存日数: 1日** と ***最後の言葉***。", "生存日数: 1日 と 最後の言葉。"],
+    ["an unclosed ** (a reply cut short)", "本文。\n\n**最終遺言: 彼は", "本文。\n\n最終遺言: 彼は"],
+    ["a single *, a list line and dashes inside sentences are kept", kept, kept],
+    ["a --- first or last line leaves no blank line", "---\n本文。\n\n---", "本文。"],
+    ["CRLF line ends are kept", "前半。\r\n\r\n---\r\n\r\n**後半。**", "前半。\r\n\r\n後半。"],
+    ["three or more blank lines become one", "A。\n\n\n\nB。", "A。\n\nB。"],
+    ["text without marks is unchanged (indented lines too)", "　一行目。\n\n　二行目。", "　一行目。\n\n　二行目。"],
+  ]) {
+    check(`stripMarkdownMarks: ${label}`, stripMarkdownMarks(input), expected);
   }
 
   // テーブルトップ (3 Dec 2026): a tabletop record has an estimated win rate and the outcome "draw";
