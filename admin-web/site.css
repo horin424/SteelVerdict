@@ -1,0 +1,44 @@
+/* Public pages for the stores: privacy policy, account deletion, terms.
+   Light by default for long reading, dark when the device asks; app gold as accent. */
+:root {
+  --bg: #f7f5f0;
+  --text: #1c2430;
+  --muted: #5a6577;
+  --line: #ddd6c8;
+  --accent: #8a6d12;
+  --draft-bg: #fff3cd;
+  --draft-line: #e0b84a;
+  --mark: #ffe58a;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1b2a;
+    --text: #e8eef5;
+    --muted: #9fb0c6;
+    --line: #2b3d54;
+    --accent: #c9a227;
+    --draft-bg: #3a2f0b;
+    --draft-line: #8a6d12;
+    --mark: #6b5510;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.8 var(--font); }
+header, main, .draft { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 28px; }
+.app { margin: 0; font-weight: 700; color: var(--accent); }
+nav a { color: var(--accent); }
+article { padding: 12px 0 40px; border-bottom: 1px solid var(--line); }
+article:last-child { border-bottom: none; }
+h1 { font-size: 26px; line-height: 1.4; margin: 24px 0 4px; text-wrap: balance; }
+h2 { font-size: 18px; margin: 32px 0 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+h3 { font-size: 16px; margin: 20px 0 4px; }
+p, li { max-width: 68ch; }
+ul, ol { padding-left: 1.4em; }
+.meta { color: var(--muted); font-size: 14px; margin-top: 0; }
+.note { color: var(--muted); font-size: 15px; }
+a { color: var(--accent); }
+mark { background: var(--mark); color: inherit; padding: 0 3px; border-radius: 3px; }
+.draft { margin-top: 16px; padding: 12px 16px; background: var(--draft-bg); border: 1px solid var(--draft-line); border-radius: 8px; font-size: 14px; line-height: 1.6; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; }
