@@ -11,6 +11,7 @@ import '../splash/splash_providers.dart';
 import '../home/home_providers.dart';
 import '../game_mode_selection/game_mode_providers.dart';
 import '../settings/settings_providers.dart';
+import '../war_history/war_history_providers.dart';
 import '../../services/game_config/game_config_providers.dart';
 
 
@@ -281,6 +282,10 @@ class BattleController extends StateNotifier<BattleControllerState> {
 
       final storageService = _ref.read(hiveStorageServiceProvider);
       await storageService.saveBattleRecord(record);
+      // The 戦史 list keeps what it read earlier in the app session, so a new
+      // battle appeared there only after pulling down to refresh. Have it read
+      // the phone's records again.
+      _ref.invalidate(battleRecordsProvider);
     } catch (e) {
       // Non-fatal - battle still completed
     }
