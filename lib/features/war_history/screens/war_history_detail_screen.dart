@@ -14,7 +14,6 @@ import '../../../models/battle_record_model.dart';
 import '../war_history_providers.dart';
 import '../widgets/parchment_render_widget.dart';
 import '../../../features/battle/widgets/battle_report_display.dart';
-import '../../../features/game_mode_selection/game_mode_providers.dart';
 import '../../../features/reports/ai_report_sheet.dart';
 import '../../../core/utils/error_messages.dart';
 
@@ -145,7 +144,7 @@ class _WarHistoryDetailScreenState
   Widget build(BuildContext context) {
     final historyState = ref.watch(warHistoryControllerProvider);
     final warHistoriesAsync = ref.watch(warHistoriesProvider);
-    final ticketCosts = ref.watch(ticketCostsProvider);
+    final chronicleCost = ref.watch(chronicleTicketCostProvider);
 
     if (_record == null) {
       // Show loading only if we haven't finished loading yet.
@@ -333,7 +332,7 @@ class _WarHistoryDetailScreenState
                       isLoading: historyState.isGenerating,
                       onPressed: _generateAndShare,
                       icon: Icons.auto_stories,
-                      ticketCost: ticketCosts['epic'] ?? 3,
+                      ticketCost: chronicleCost,
                     ),
                   ],
                 ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/utils/error_messages.dart';
 import '../../models/battle_record_model.dart';
+import '../../models/user_model.dart';
 import '../../models/war_history_model.dart';
 import '../splash/splash_providers.dart';
 import '../settings/settings_providers.dart';
@@ -24,6 +25,17 @@ final warHistoriesProvider = FutureProvider<List<WarHistoryModel>>((ref) async {
   final storageService = ref.watch(hiveStorageServiceProvider);
   ref.watch(localDataUidProvider);
   return storageService.getWarHistories();
+});
+
+/// The tickets 「戦記を生成」 costs, for its button.
+///
+/// The server (generateWarHistory) charges nothing on the top plan (覇王,
+/// sub3000) and 3 tickets on the others, but the button showed 3 on the top
+/// plan too. Other plans show the config's Epic cost (3), as before.
+final chronicleTicketCostProvider = Provider<int>((ref) {
+  final user = ref.watch(currentUserModelProvider).valueOrNull;
+  if (user?.subscriptionTier == SubscriptionTier.sub3000) return 0;
+  return ref.watch(gameConfigProvider).ticketCosts['epic'] ?? 3;
 });
 
 // War history controller state
