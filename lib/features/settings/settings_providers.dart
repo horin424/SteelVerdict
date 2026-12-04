@@ -1,6 +1,7 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../auth/auth_providers.dart';
 import '../splash/splash_providers.dart';
 import '../../services/sound/sound_service_provider.dart';
 
@@ -140,16 +141,19 @@ class SettingsController extends StateNotifier<SettingsControllerState> {
     }
   }
 
-  /// Deletes Firebase Auth account + Firestore user doc, then local data.
+  /// Deletes the account on the server (Firebase Auth login + Firestore user
+  /// doc), clears its data on the phone, then signs the phone out.
+  ///
+  /// The server removes the login, but the phone keeps its saved sign-in, so
+  /// without the sign-out the app reopened on the deleted account (and with
+  /// one world). Local data is cleared before the sign-out because clearAll()
+  /// removes only the signed-in account's data.
   Future<bool> deleteAccount() async {
     state = state.copyWith(isClearingData: true, message: null);
     try {
-      final callable = FirebaseFunctions.instance.httpsCallable('deleteAccount');
-      await callable.call();
+      await _ref.read(deleteAccountCallProvider)();
       final storageService = _ref.read(hiveStorageServiceProvider);
       await storageService.clearAll();
-      state = state.copyWith(isClearingData: false, message: 'Account deleted.');
-      return true;
     } catch (e) {
       state = state.copyWith(
         isClearingData: false,
@@ -157,8 +161,25 @@ class SettingsController extends StateNotifier<SettingsControllerState> {
       );
       return false;
     }
+    try {
+      await _ref.read(authServiceProvider).signOut();
+    } catch (e) {
+      // The account is already gone on the server, so it still counts as
+      // deleted: the saved sign-in stops working when its token expires.
+      debugPrint('deleteAccount: sign-out failed: $e');
+    }
+    state = state.copyWith(isClearingData: false, message: 'Account deleted.');
+    return true;
   }
 }
+
+/// Calls the server's deleteAccount function (removes the login and the
+/// Firestore user doc). Tests replace it.
+final deleteAccountCallProvider = Provider<Future<void> Function()>((ref) {
+  return () async {
+    await FirebaseFunctions.instance.httpsCallable('deleteAccount').call();
+  };
+});
 
 final settingsControllerProvider =
     StateNotifierProvider<SettingsController, SettingsControllerState>((ref) {
