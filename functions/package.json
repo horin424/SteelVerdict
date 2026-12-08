@@ -3,7 +3,7 @@
   "scripts": {
     "build": "tsc",
     "build:watch": "tsc --watch",
-    "verify": "npm run build && npm run verify:outcome && npm run verify:pvp && npm run verify:judge && npm run verify:modes && npm run verify:matchmaking && npm run verify:userdoc && npm run verify:filter && npm run verify:summary && npm run verify:apple && npm run verify:japanday && npm run verify:pack && npm run verify:warhistory && npm run verify:adreward && npm run verify:aireport && npm run verify:ailimits && npm run verify:aikeys && npm run verify:playnotif && npm run verify:tabletop",
+    "verify": "npm run build && npm run verify:outcome && npm run verify:pvp && npm run verify:judge && npm run verify:modes && npm run verify:matchmaking && npm run verify:userdoc && npm run verify:filter && npm run verify:summary && npm run verify:apple && npm run verify:japanday && npm run verify:pack && npm run verify:warhistory && npm run verify:adreward && npm run verify:aireport && npm run verify:ailimits && npm run verify:aikeys && npm run verify:playnotif && npm run verify:tabletop && npm run verify:english",
     "serve": "npm run build && firebase emulators:start --only functions",
     "deploy": "firebase deploy --only functions",
     "lint": "eslint --ext .ts .",
@@ -25,6 +25,7 @@
     "verify:aikeys": "node scripts/verify-ai-keys.js",
     "verify:playnotif": "node scripts/verify-play-notifications.js",
     "verify:tabletop": "node scripts/verify-tabletop.js",
+    "verify:english": "node scripts/verify-english.js",
     "verify:rules": "node scripts/verify-users-rules.js",
     "verify:purchases": "node scripts/verify-purchases.js",
     "verify:adreward-db": "node scripts/verify-ad-reward-db.js",

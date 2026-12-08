@@ -8,7 +8,13 @@ import {
 import { aiKey } from "../ai/apiKey";
 import { configuredModel } from "../ai/models";
 import { callGemini, callClaude } from "../utils/ai";
-import { assemblePrompt, formatBattleUserMessage, fetchRemoteConfigData } from "../utils/prompt";
+import {
+  assemblePrompt,
+  formatBattleUserMessage,
+  fetchRemoteConfigData,
+  withoutJapaneseNotes,
+  ENGLISH_ONLY,
+} from "../utils/prompt";
 import { deductTickets, addTickets, getUser, ensureUserDoc } from "../utils/firestore";
 import { ParsedOutcome, parseOutcome, parseWinRate, stripResultMarkers } from "../utils/outcome";
 import { containsInappropriateContent } from "../utils/contentFilter";
@@ -151,7 +157,7 @@ export const submitBattle = onCall(
     // report from depending on it.
     const systemPrompt = data.locale === "ja"
       ? `${basePrompt}\n\n必ず日本語で回答してください。結果マーカー [[RESULT:...]] はそのまま英語形式で出力してください。`
-      : `${basePrompt}\n\nAlways write your entire response in English.`;
+      : `${withoutJapaneseNotes(basePrompt)}\n\n${ENGLISH_ONLY}`;
     const userMessage = formatBattleUserMessage(
       data.playerStrategy,
       data.raceStats,
@@ -226,7 +232,7 @@ export const submitBattle = onCall(
     // old 80-character cut stopped that story mid-sentence (3 Dec 2026).
     const displayReport = winRate !== null
       ? winRateLine(winRate, data.locale)
-      : stripResultMarkers(reportText);
+      : dropReportTitle(stripResultMarkers(reportText));
 
     if (!displayReport) {
       console.error("Report empty after stripping markers");
@@ -271,12 +277,52 @@ async function refundTickets(uid: string, cost: number, isDevUser: boolean) {
   }
 }
 
+/**
+ * The title the AI put above its report, and the text below it. Null when the report starts with
+ * the story.
+ *
+ * English battles start with one ("Battle Report", "Air Battle Simulation Report": 2 of 2 on live,
+ * 8 Dec 2026), without any marks. A title is a short first line that is not a sentence and stands
+ * alone (a blank line below it) or is marked as a heading (#, or all bold), with more text after it.
+ */
+export function splitTitle(report: string): { title: string; rest: string } | null {
+  const m = /^\s*(\S[^\n]*)\n([\s\S]*)$/.exec(report);
+  if (!m) return null;
+  const line = m[1].trim();
+  const rest = m[2];
+  const isMarked = /^#{1,6}\s/.test(line) || /^\*\*[^*]+\*\*$/.test(line);
+  const isAlone = /^[ \t\u3000\r]*\n/.test(rest);
+  const title = line.replace(/^#+\s+|\s+#+$|[*_`]/g, "").trim();
+  const isSentence = /[.!?…。！？][)\]"'”’」』）]*$|[、。]/.test(title);
+  if (!rest.trim() || !(isMarked || isAlone) || isSentence || title.length > 80 || !/[\p{L}\p{N}]/u.test(title)) {
+    return null;
+  }
+  return { title, rest: rest.replace(/^(?:[ \t\u3000]*\r?\n)+/, "") };
+}
+
+/**
+ * Without a title that only says it is a report: the app shows its own heading "Battle Report"
+ * above the text, so the words stood there twice. "Battle Narrative" (a part's name in the client's
+ * rules) goes too. A title that says more stays: "The Siege of Aldric", and "The Western Road" of
+ * "Battle Report: The Western Road".
+ */
+export function dropReportTitle(report: string): string {
+  const top = splitTitle(report);
+  if (!top) return report;
+  if (/^(?:[\w'’-]+\s+){0,5}(?:report|narrative)\s*:?$/i.test(top.title)) return top.rest;
+  return report.replace(/^(\s*(?:#{1,6}\s+|\*\*)?)(?:[\w'’-]+\s+){0,5}report\s*[:–—-]\s*/i, "$1");
+}
+
 export function extractShortSummary(report: string): string {
+  // The summary is the story's first sentence, so titles above it are skipped:
+  // the card read "Battle Report High above the shattered cloud deck..." (8 Dec 2026).
+  let story = report;
+  for (let top = splitTitle(story); top; top = splitTitle(story)) story = top.rest;
   // The report is markdown, but the result card shows the summary as plain
   // text: it read "# BATTLE REPORT ## ..." with literal ** (B22). So heading
   // lines and rules are skipped, list marks and emphasis marks removed, and
   // line breaks joined.
-  const text = report
+  const text = story
     .split("\n")
     .filter((line) => !/^\s*(#{1,6}\s|([-*_])\2{2,}\s*$)/.test(line))
     .map((line) => line.replace(/^\s*[-*]\s+/, ""))

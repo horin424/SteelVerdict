@@ -141,6 +141,33 @@ REPORT: [short report, ~40 characters]
 `.trim();
 
 /**
+ * The rules for a player whose app is not in Japanese: a note in brackets about Japanese reports
+ * that shows Japanese text is left out, such as "(in Japanese: a 「損害報告」 heading, then e.g.
+ * 「自軍の損失：2%」; never "Casualty Report" or "Loss")".
+ *
+ * The judging rules are the client's own text, one for all languages. These notes were added for
+ * Japanese reports (3 and 4 Dec 2026) and the AI copied them into English ones: every English
+ * report ended with its losses in Japanese, although it was told to answer in English (8 Dec 2026,
+ * live). They were the only Japanese in the English prompts. Everything else in the rules stays.
+ */
+export function withoutJapaneseNotes(rules: string): string {
+  return rules.replace(/[ \t]*\((?=[^()]*\bJapanese\b)[^()]*[\u3040-\u30ff\u4e00-\u9fff][^()]*\)/g, "");
+}
+
+/**
+ * The last lines of the prompt for a player whose app is not in Japanese, for battles and chronicles.
+ *
+ * Battles had only "Always write your entire response in English."; the chronicle had no English
+ * line at all, and its title, losses and closing words came back in Japanese (8 Dec 2026, live).
+ * The second sentence is for Japanese text the client may add to the rules later.
+ */
+export const ENGLISH_ONLY = [
+  "Always write your entire response in English, including any title, heading, label or closing line.",
+  "Any Japanese heading or example in the rules above is for Japanese reports only: write it in English instead.",
+  "Do not use Japanese characters, except in a name the player chose.",
+].join(" ");
+
+/**
  * Assemble the system prompt (parts 1-4) in spec order:
  *   1. common_judgment
  *   2. worldview_description
