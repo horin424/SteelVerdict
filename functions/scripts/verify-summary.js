@@ -12,6 +12,11 @@
  * the app's own heading. The summary now starts with the story, and a title
  * that only says it is a report is taken off the report.
  *
+ * And the same day, after the check on live: a heading right above the text ran
+ * into the summary ("Deployment and Opening Maneuvers The Iron Gulls ..."), a
+ * Japanese report said 「戦闘報告」 under the app's 「戦闘レポート」, and a summary
+ * cut after a comma ended "air,…".
+ *
  * Run: npm run verify:summary
  */
 process.env.GEMINI_API_KEY = "not-used";
@@ -93,7 +98,6 @@ for (const [label, report] of [
   ["a wrapped line", "The scouts brought the report\nbefore dawn. The army moved."],
   ["a title and nothing else", "Battle Report\n\n"],
   ["one line", "Battle Report"],
-  ["a Japanese title", "戦闘レポート\n\n夜明けに敵が動いた。"],
   ["a Japanese report, indented", "　黎明の空に、暁の翼の編隊が展開する。\n\n　敵は退いた。"],
 ]) {
   check(`the report is unchanged: ${label}`, dropReportTitle(report), report);
@@ -121,6 +125,80 @@ for (const [label, report, expected] of [
   check(`the summary keeps ${label}`, extractShortSummary(report), expected);
 }
 check("a rule line is not a title", splitTitle("---\n\nDawn broke."), null);
+
+console.log("\n(8 Dec 2026, after the check on live) a heading right above the text, a Japanese title, the cut\n");
+
+// The first lines of three battles played on live.
+const NAVAL_STORY = "The Iron Gulls squadron sailed into the grey expanse of the open sea, arrayed in a disciplined line with " +
+  "the stern wind at their backs. The fleet commander maintained a deliberate distance.";
+const NAVAL = `Deployment and Opening Maneuvers\n${NAVAL_STORY}\n\nThe Artillery Exchange\nAs the enemy vanguard pressed forward.`;
+const ACES_JA_STORY = "黎明の空に展開した我が部隊は、厳格な統制のもとで高高度への陣取りを完了した。太陽を背負う位置取りは、" +
+  "眼下の雲海をさまよう傭兵部隊の視界を完全に奪っていた。";
+const ACES_JA = `戦闘報告\n\n${ACES_JA_STORY}\n\n損害報告\n自軍の損失：1%\n敵軍の損失：68%`;
+const ACES = "Wings of Dawn vs. Mercenary Band\n\nThe engagement opened over the fractured mountain ridges as the Wings of Dawn " +
+  "ascended into the thin, freezing air, placing the blinding glare of the sun directly at their backs.";
+check("Naval: the summary starts below the heading", extractShortSummary(NAVAL),
+  "The Iron Gulls squadron sailed into the grey expanse of the open sea, arrayed in a disciplined line with the stern wind…");
+check("Naval: the report keeps the heading", dropReportTitle(NAVAL), NAVAL);
+check("Aces High in Japanese: 「戦闘報告」 is taken off, the losses keep their label", dropReportTitle(ACES_JA),
+  ACES_JA.slice("戦闘報告\n\n".length));
+check("Aces High in Japanese: the summary is the same as before", extractShortSummary(dropReportTitle(ACES_JA)),
+  "黎明の空に展開した我が部隊は、厳格な統制のもとで高高度への陣取りを完了した");
+check("Aces High: no comma before the cut", extractShortSummary(ACES),
+  "The engagement opened over the fractured mountain ridges as the Wings of Dawn ascended into the thin, freezing air…");
+
+for (const title of [
+  "戦闘レポート", "戦闘報告書", "【戦闘報告】", "# 航空戦闘シミュレーション報告", "**海戦 詳細レポート：**", "報告",
+]) {
+  check(`"${title}" is taken off`, dropReportTitle(`${title}\n\n${ACES_JA_STORY}`), ACES_JA_STORY);
+}
+for (const [label, report, expected] of [
+  ["\"Battle Report\" right above the text", `Battle Report\n${NAVAL_STORY}`, NAVAL_STORY],
+  ["「戦闘報告：」 right above the text", `戦闘報告：\n${ACES_JA_STORY}`, ACES_JA_STORY],
+  ["「戦闘報告」 before more words", `戦闘報告：暁の翼の初陣\n\n${ACES_JA_STORY}`, `暁の翼の初陣\n\n${ACES_JA_STORY}`],
+]) {
+  check(`taken off: ${label}`, dropReportTitle(report), expected);
+}
+for (const [label, report] of [
+  ["a Japanese title that says more", `暁の翼の初陣\n\n${ACES_JA_STORY}`],
+  ["a report about something", `暁の翼 初陣報告\n\n${ACES_JA_STORY}`],
+  ["the losses first", `損害報告\n\n自軍の損失：1%\n\n${ACES_JA_STORY}`],
+  ["a diary's title", `生存日誌：\n\n${ACES_JA_STORY}`],
+  ["a first sentence with the word", `斥候が報告した。\n\n${ACES_JA_STORY}`],
+  ["bold report words before more words", `**Battle Report:** The Western Road\n\n${NAVAL_STORY}`],
+]) {
+  check(`the report is unchanged: ${label}`, dropReportTitle(report), report);
+}
+const NAVAL_SUMMARY = extractShortSummary(NAVAL_STORY);
+const ACES_JA_SUMMARY = extractShortSummary(ACES_JA_STORY);
+for (const [label, report, expected] of [
+  ["a heading in small letters", `Opening moves\n${NAVAL_STORY}`, NAVAL_SUMMARY],
+  ["a numbered heading", `1. Deployment\n${NAVAL_STORY}`, NAVAL_SUMMARY],
+  ["a title and a heading", `Clash at Sea\n\nDeployment:\n${NAVAL_STORY}`, NAVAL_SUMMARY],
+  ["several short lines", `Player: Iron Gulls\nEnemy: Raiding Squadron\nSea: Calm\n\n${NAVAL_STORY}`, NAVAL_SUMMARY],
+  ["a heading above speech", `Dawn\n“Hold the line,” said the admiral of the Iron Gulls. They held.`,
+    "“Hold the line,” said the admiral of the Iron Gulls"],
+  ["a Japanese heading", `序盤の展開\n${ACES_JA_STORY}`, ACES_JA_SUMMARY],
+  ["a Japanese label", `生存日数：4日\n${ACES_JA_STORY}`, ACES_JA_SUMMARY],
+]) {
+  check(`the summary skips ${label}, right above the text`, extractShortSummary(report), expected);
+}
+for (const [label, report, expected] of [
+  ["wrapped text, also with a name at the start of a line",
+    "The scouts of the northern watch came back and said\nAldric was on the western road with his whole host. War.",
+    "The scouts of the northern watch came back and said Aldric was on the western road with his whole host"],
+  ["wrapped Japanese text", "霧の中を敵の先鋒が静かに進み砦の前で\n足を止めた。守備隊は動かない。", "霧の中を敵の先鋒が静かに進み砦の前で 足を止めた"],
+  ["a line that breaks off in front of a long one", `The fleet of the\n${"iron gulls ".repeat(9)}sailed. War.`,
+    `The fleet of the ${"iron gulls ".repeat(9)}`.trim() + "…"],
+  ["a line that ends in a comma", "At dawn,\nAldric and his whole host came down the western road. War.",
+    "At dawn, Aldric and his whole host came down the western road"],
+]) {
+  check(`the summary keeps ${label}`, extractShortSummary(report), expected);
+}
+for (const mark of [",", ";", ":", " –", " -"]) {
+  check(`no "${mark}" before the cut`, extractShortSummary(`${"w".repeat(99)} held${mark} ${"v".repeat(30)}.`), `${"w".repeat(99)} held…`);
+}
+check("no 「、」 before the cut", extractShortSummary(`${"兵".repeat(119)}、${"馬".repeat(9)}。`), `${"兵".repeat(119)}…`);
 
 console.log(fail ? `\n${fail} check(s) FAILED\n` : "\nall checks passed\n");
 process.exit(fail ? 1 : 0);

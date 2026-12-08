@@ -281,9 +281,11 @@ async function refundTickets(uid: string, cost: number, isDevUser: boolean) {
  * The title the AI put above its report, and the text below it. Null when the report starts with
  * the story.
  *
- * English battles start with one ("Battle Report", "Air Battle Simulation Report": 2 of 2 on live,
- * 8 Dec 2026), without any marks. A title is a short first line that is not a sentence and stands
- * alone (a blank line below it) or is marked as a heading (#, or all bold), with more text after it.
+ * Most reports start with one, without any marks: "Battle Report", 「戦闘報告」, or the heading of the
+ * first part ("Deployment and Opening Maneuvers", 「生存日誌：」; all on live, Dec 2026). A title is a short
+ * first line that is not a sentence, with more text after it. It is marked as a heading (#, or all
+ * bold), stands alone (a blank line below it) or stands right above the text. The last needs a line
+ * that is much longer: in wrapped text all lines are about as long, and the first one just breaks off.
  */
 export function splitTitle(report: string): { title: string; rest: string } | null {
   const m = /^\s*(\S[^\n]*)\n([\s\S]*)$/.exec(report);
@@ -292,25 +294,34 @@ export function splitTitle(report: string): { title: string; rest: string } | nu
   const rest = m[2];
   const isMarked = /^#{1,6}\s/.test(line) || /^\*\*[^*]+\*\*$/.test(line);
   const isAlone = /^[ \t\u3000\r]*\n/.test(rest);
+  const isAboveText = /^[\s\p{P}\p{S}]*[\p{Lu}\p{Lo}\p{N}]/u.test(rest) &&
+    rest.split("\n").some((l) => l.length > 2 * line.length);
+  const isHeading = isMarked || isAlone || isAboveText;
   const title = line.replace(/^#+\s+|\s+#+$|[*_`]/g, "").trim();
-  const isSentence = /[.!?…。！？][)\]"'”’」』）]*$|[、。]/.test(title);
-  if (!rest.trim() || !(isMarked || isAlone) || isSentence || title.length > 80 || !/[\p{L}\p{N}]/u.test(title)) {
+  const isSentence = /[.!?…,;。！？][)\]"'”’」』）]*$|[、。]/.test(title);
+  if (!rest.trim() || !isHeading || isSentence || title.length > 80 || !/[\p{L}\p{N}]/u.test(title)) {
     return null;
   }
   return { title, rest: rest.replace(/^(?:[ \t\u3000]*\r?\n)+/, "") };
 }
 
+/** Words that only say it is a report: "Air Battle Simulation Report", 「戦闘報告」. Not 「損害報告」 (the losses). */
+const REPORT_WORDS = "(?:(?:[\\w'’-]+\\s+){0,5}(?:report|narrative)|" +
+  "(?:公式|最終|戦闘|戦況|作戦|航空|空中|制空|海上|攻城|防衛|空戦|海戦|会戦|戦|結果|経過|詳細|シミュレーション|[\\s・])*" +
+  "(?:報告書?|レポート|詳報))";
+const ONLY_REPORT_WORDS = new RegExp(`^[\\s\\p{P}\\p{S}]*${REPORT_WORDS}[\\s\\p{P}\\p{S}]*$`, "iu");
+const REPORT_WORDS_FIRST = new RegExp(`^(\\s*(?:#{1,6}\\s+|\\*\\*)?)${REPORT_WORDS}\\s*[:：–—-]\\s*(?=[^\\s*])`, "i");
+
 /**
- * Without a title that only says it is a report: the app shows its own heading "Battle Report"
- * above the text, so the words stood there twice. "Battle Narrative" (a part's name in the client's
- * rules) goes too. A title that says more stays: "The Siege of Aldric", and "The Western Road" of
- * "Battle Report: The Western Road".
+ * Without a title that only says it is a report: the app shows its own heading ("Battle Report",
+ * 「戦闘レポート」) above the text, so the words stood there twice. "Battle Narrative" (a part's name in
+ * the client's rules) goes too. A title that says more stays: "The Siege of Aldric", and "The Western
+ * Road" of "Battle Report: The Western Road".
  */
 export function dropReportTitle(report: string): string {
   const top = splitTitle(report);
   if (!top) return report;
-  if (/^(?:[\w'’-]+\s+){0,5}(?:report|narrative)\s*:?$/i.test(top.title)) return top.rest;
-  return report.replace(/^(\s*(?:#{1,6}\s+|\*\*)?)(?:[\w'’-]+\s+){0,5}report\s*[:–—-]\s*/i, "$1");
+  return ONLY_REPORT_WORDS.test(top.title) ? top.rest : report.replace(REPORT_WORDS_FIRST, "$1");
 }
 
 export function extractShortSummary(report: string): string {
@@ -336,12 +347,13 @@ export function extractShortSummary(report: string): string {
   // result banner read "...but high Life (8) and Streng". Back up to the last
   // space so the summary ends on a whole word. A string with no space in the
   // first 120 characters is a script that does not use them (Japanese), where
-  // cutting at the character boundary is already correct.
+  // cutting at the character boundary is already correct. A comma before the
+  // cut goes too: the card ended "freezing air,…" (8 Dec 2026).
   const firstSentence = text.split(/[.!？。]/)[0].trim();
   if (firstSentence.length <= 120) return firstSentence;
   const clipped = firstSentence.substring(0, 120);
   const lastSpace = clipped.lastIndexOf(" ");
-  return (lastSpace > 60 ? clipped.substring(0, lastSpace) : clipped) + "…";
+  return (lastSpace > 60 ? clipped.substring(0, lastSpace) : clipped).replace(/[\s,;:、：–—-]+$/, "") + "…";
 }
 
 async function updateLastLogin(uid: string) {
