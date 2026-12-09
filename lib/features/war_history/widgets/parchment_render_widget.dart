@@ -3,6 +3,22 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 
+final _japaneseChar = RegExp(r'[\u3040-\u30FF\u3400-\u9FFF]');
+final _latinLetter = RegExp(r'[A-Za-z]');
+
+/// Japanese is set justified, as before; English is set flush left, because
+/// justified English opens wide gaps between the words (seen 8 Dec 2026).
+///
+/// Decided by the text itself, not the app's language, so a chronicle written
+/// before a language switch still reads right. Counting letters keeps a
+/// Japanese race name in an English chronicle from turning it justified.
+@visibleForTesting
+TextAlign chronicleTextAlign(String text) {
+  final japanese = _japaneseChar.allMatches(text).length;
+  final latin = _latinLetter.allMatches(text).length;
+  return japanese > latin ? TextAlign.justify : TextAlign.start;
+}
+
 class ParchmentRenderWidget extends StatelessWidget {
   final GlobalKey repaintKey;
   final String title;
@@ -90,7 +106,7 @@ class ParchmentRenderWidget extends StatelessWidget {
             Text(
               narrative,
               style: AppTextStyles.battleReport,
-              textAlign: TextAlign.justify,
+              textAlign: chronicleTextAlign(narrative),
             ),
             const SizedBox(height: 24),
 

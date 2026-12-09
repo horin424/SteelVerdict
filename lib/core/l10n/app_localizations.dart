@@ -1043,7 +1043,7 @@ abstract class AppLocalizations {
   /// Survival-mode primary result label
   ///
   /// In en, this message translates to:
-  /// **'Survived {days} days'**
+  /// **'{days, plural, =1{Survived 1 day} other{Survived {days} days}}'**
   String battleSurvivedDays(int days);
 
   /// Tabletop result label: the AI's estimated win rate (0-100), shown instead of Draw
@@ -1981,24 +1981,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed from favorites'**
   String get favoritesRemoved;
-
-  /// Commander tier with price
-  ///
-  /// In en, this message translates to:
-  /// **'Commander (¥500)'**
-  String get subscriptionCommanderPrice;
-
-  /// General tier with price
-  ///
-  /// In en, this message translates to:
-  /// **'General (¥1,000)'**
-  String get subscriptionGeneralPrice;
-
-  /// Warlord tier with price
-  ///
-  /// In en, this message translates to:
-  /// **'Warlord (¥3,000)'**
-  String get subscriptionWarlordPrice;
 
   /// Tickets per day label on subscription card
   ///

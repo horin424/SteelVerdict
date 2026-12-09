@@ -516,7 +516,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String battleSurvivedDays(int days) {
-    return 'Survived $days days';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Survived $days days',
+      one: 'Survived 1 day',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1005,15 +1011,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get favoritesRemoved => 'Removed from favorites';
-
-  @override
-  String get subscriptionCommanderPrice => 'Commander (¥500)';
-
-  @override
-  String get subscriptionGeneralPrice => 'General (¥1,000)';
-
-  @override
-  String get subscriptionWarlordPrice => 'Warlord (¥3,000)';
 
   @override
   String shopTicketsPerDay(int count) {

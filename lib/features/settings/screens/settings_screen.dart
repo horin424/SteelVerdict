@@ -15,21 +15,9 @@ import '../../../features/splash/splash_providers.dart';
 import '../../../features/world_setting/world_setting_providers.dart';
 import '../../../services/game_config/game_config_providers.dart';
 import '../settings_providers.dart';
+import '../tier_display_name.dart';
 import '../widgets/language_selector.dart';
 import '../../../models/user_model.dart';
-
-String _tierDisplayName(SubscriptionTier tier, AppLocalizations l10n) {
-  switch (tier) {
-    case SubscriptionTier.free:
-      return l10n.subscriptionFree;
-    case SubscriptionTier.sub500:
-      return l10n.subscriptionCommanderPrice;
-    case SubscriptionTier.sub1000:
-      return l10n.subscriptionGeneralPrice;
-    case SubscriptionTier.sub3000:
-      return l10n.subscriptionWarlordPrice;
-  }
-}
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -797,7 +785,7 @@ class _ProfileHeader extends StatelessWidget {
                       child: Text(
                         isAnonymous
                             ? AppLocalizations.of(context)!.subscriptionFree
-                            : _tierDisplayName(
+                            : tierDisplayName(
                                 user?.subscriptionTier ?? SubscriptionTier.free,
                                 AppLocalizations.of(context)!,
                               ),

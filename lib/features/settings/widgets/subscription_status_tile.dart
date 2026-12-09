@@ -3,6 +3,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../models/user_model.dart';
+import '../tier_display_name.dart';
 
 class SubscriptionStatusTile extends StatelessWidget {
   final SubscriptionTier tier;
@@ -24,15 +25,6 @@ class SubscriptionStatusTile extends StatelessWidget {
         return Colors.orange;
       case SubscriptionTier.sub3000:
         return AppColors.warRedBright;
-    }
-  }
-
-  String _tierDisplayName(SubscriptionTier tier, AppLocalizations l10n) {
-    switch (tier) {
-      case SubscriptionTier.free: return l10n.subscriptionFree;
-      case SubscriptionTier.sub500: return l10n.subscriptionCommanderPrice;
-      case SubscriptionTier.sub1000: return l10n.subscriptionGeneralPrice;
-      case SubscriptionTier.sub3000: return l10n.subscriptionWarlordPrice;
     }
   }
 
@@ -78,7 +70,7 @@ class SubscriptionStatusTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(AppLocalizations.of(context)!.settingsCurrentPlan, style: AppTextStyles.labelSmall),
-                Text(_tierDisplayName(tier, AppLocalizations.of(context)!), style: AppTextStyles.headlineSmall.copyWith(color: color)),
+                Text(tierDisplayName(tier, AppLocalizations.of(context)!), style: AppTextStyles.headlineSmall.copyWith(color: color)),
               ],
             ),
           ),

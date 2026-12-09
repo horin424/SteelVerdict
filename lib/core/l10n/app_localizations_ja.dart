@@ -986,15 +986,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get favoritesRemoved => 'お気に入りから削除しました';
 
   @override
-  String get subscriptionCommanderPrice => '司令官 (¥500)';
-
-  @override
-  String get subscriptionGeneralPrice => '将軍 (¥1,000)';
-
-  @override
-  String get subscriptionWarlordPrice => '覇王 (¥3,000)';
-
-  @override
   String shopTicketsPerDay(int count) {
     return '$count チケット/日';
   }

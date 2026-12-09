@@ -351,10 +351,6 @@
   "favoritesAdded": "お気に入りに追加しました！",
   "favoritesRemoved": "お気に入りから削除しました",
 
-  "subscriptionCommanderPrice": "司令官 (¥500)",
-  "subscriptionGeneralPrice": "将軍 (¥1,000)",
-  "subscriptionWarlordPrice": "覇王 (¥3,000)",
-
   "shopTicketsPerDay": "{count} チケット/日",
 
   "shopFeature10Tickets": "1日10チケット",

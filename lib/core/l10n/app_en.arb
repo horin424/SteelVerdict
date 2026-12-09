@@ -499,7 +499,7 @@
   "showLess": "Show less",
   "@showLess": { "description": "Collapse expanded worldview description" },
 
-  "battleSurvivedDays": "Survived {days} days",
+  "battleSurvivedDays": "{days, plural, =1{Survived 1 day} other{Survived {days} days}}",
   "@battleSurvivedDays": {
     "description": "Survival-mode primary result label",
     "placeholders": {
@@ -989,15 +989,6 @@
 
   "favoritesRemoved": "Removed from favorites",
   "@favoritesRemoved": { "description": "Removed from favorites message" },
-
-  "subscriptionCommanderPrice": "Commander (¥500)",
-  "@subscriptionCommanderPrice": { "description": "Commander tier with price" },
-
-  "subscriptionGeneralPrice": "General (¥1,000)",
-  "@subscriptionGeneralPrice": { "description": "General tier with price" },
-
-  "subscriptionWarlordPrice": "Warlord (¥3,000)",
-  "@subscriptionWarlordPrice": { "description": "Warlord tier with price" },
 
   "shopTicketsPerDay": "{count} tickets/day",
   "@shopTicketsPerDay": {

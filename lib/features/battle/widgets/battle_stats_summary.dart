@@ -9,7 +9,13 @@ import '../../../core/theme/app_text_styles.dart';
 ///     力 / 知 / 技 / 魔 / A / 生 - one Latin letter among five kanji.
 ///   - The English branch took the first three characters, so a worldview with
 ///     max_speed and max_altitude showed two chips both reading MAX.
-String _statAbbrev(String key, String lang) {
+///
+/// The lowercase key is only for the Japanese map. [_asciiAbbrev] gets the key
+/// as written: lowercased, Aces High's maxSpeed and maxAltitude lost the
+/// capital that splits them into words, and both chips read MAX again (seen in
+/// English on 8 Dec 2026; fixed for build 7).
+@visibleForTesting
+String statAbbrev(String key, String lang) {
   final k = key.toLowerCase();
   if (lang == 'ja') {
     const ja = {
@@ -28,9 +34,9 @@ String _statAbbrev(String key, String lang) {
     if (hit != null) return hit;
     // Unknown key: fall back to the English badge rather than a lone Latin
     // letter, which reads as a typo beside kanji.
-    return _asciiAbbrev(k);
+    return _asciiAbbrev(key);
   }
-  return _asciiAbbrev(k);
+  return _asciiAbbrev(key);
 }
 
 /// `max_speed` and `maxSpeed` both become `MS`; `strength` becomes `STR`.
@@ -88,7 +94,7 @@ class BattleStatsSummary extends StatelessWidget {
             runSpacing: 4,
             children: stats.entries.map((entry) {
               final lang = Localizations.localeOf(context).languageCode;
-              return _StatChip(label: _statAbbrev(entry.key, lang), value: entry.value);
+              return _StatChip(label: statAbbrev(entry.key, lang), value: entry.value);
             }).toList(),
           ),
         ],
