@@ -388,25 +388,30 @@ flavors.
 
 ### 5.1 How the two languages work
 
-A new install always opens in **Japanese**, and the user can switch to English
-any time in Settings:
+A new install opens in the **phone's language**: Japanese on a phone set to
+Japanese, English on every other phone. The user can switch any time in
+Settings:
 
 | | |
 |---|---|
-| First launch, any device | opens in Japanese |
+| First launch, phone set to Japanese | opens in Japanese |
+| First launch, phone in any other language | opens in English |
 | User picks a language in Settings | saved, and wins from then on |
 | Launcher icon name | Steel Verdict, on every device |
 
-The in-app default is set by `kDefaultLocale` in
-`lib/features/settings/settings_providers.dart`. The launcher name is separate
-and does not change with the language: it is Steel Verdict everywhere (the
-client's choice, 19 Oct 2026).
+The start language is set by `startLocaleFor` in
+`lib/features/settings/settings_providers.dart` (the client's choice, 9 Dec 2026,
+for the release in English-speaking countries; from 22 Aug 2026 until then every
+new install opened in Japanese). Until the user picks a language, the app follows
+the phone: change the phone's language and the app follows on its next start.
+The launcher name is separate and does not change with the language: it is Steel
+Verdict everywhere (the client's choice, 19 Oct 2026).
 
 Where each one is set:
 
 - **In-app text** — `localeProvider` in `lib/features/settings/settings_providers.dart`
-  reads the saved choice, and falls back to the device language when the user has
-  never chosen one.
+  reads the saved choice, and falls back to the phone's language (English if the app
+  has no translation for it) when the user has never chosen one.
 - **Launcher name** — `android/app/src/main/res/values/strings.xml` on Android;
   `Info.plist` and `ios/Runner/{en,ja}.lproj/InfoPlist.strings` on iOS.
 

@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,17 +11,22 @@ import '../../services/sound/sound_service_provider.dart';
 /// `supportedLocales` in app.dart and the .arb files in core/l10n.
 const Set<String> kSupportedLanguageCodes = {'en', 'ja'};
 
-/// The language a brand-new install opens in.
+/// The language the app opens in until the user picks one in Settings: the
+/// phone's own language if the app has it, else English. So a phone set to
+/// Japanese opens in Japanese, and every other phone in English.
 ///
-/// Japanese, deliberately, and not the device language. Yoshimoto asked for
-/// this on 2026-08-22: the app is aimed at the Japanese market first, so it
-/// should present as a Japanese product on first run even on an English
-/// handset. English remains one tap away in Settings.
-///
-/// This replaces an earlier device-language default. That default was right for
-/// the single-APK change it came with, but it meant a Japanese title shown to a
-/// reviewer or client on an English device opened in English.
-const Locale kDefaultLocale = Locale('ja');
+/// The client asked for this on 2026-12-09, for the release in English-speaking
+/// countries. From 2026-08-22 until then every new install opened in Japanese,
+/// whatever the phone's language (Yoshimoto's request while the app was for
+/// Japan only).
+Locale startLocaleFor(Locale phone) {
+  final code = phone.languageCode;
+  return Locale(kSupportedLanguageCodes.contains(code) ? code : 'en');
+}
+
+/// The phone's language: the first one in its list. Tests override it.
+final deviceLocaleProvider =
+    Provider<Locale>((ref) => PlatformDispatcher.instance.locale);
 
 // Locale provider
 final localeProvider = StateProvider<Locale>((ref) {
@@ -32,10 +39,10 @@ final localeProvider = StateProvider<Locale>((ref) {
     if (savedLocale != null && kSupportedLanguageCodes.contains(savedLocale)) {
       return Locale(savedLocale);
     }
-    return kDefaultLocale;
-  } catch (e) {
-    return kDefaultLocale;
+  } catch (_) {
+    // Storage not readable: open in the phone's language, as on a new install.
   }
+  return startLocaleFor(ref.read(deviceLocaleProvider));
 });
 
 // Settings controller state
