@@ -1523,6 +1523,8 @@
   "@shopTicketsAdded": {"description": "A ticket pack was granted", "placeholders": {"count": {"type": "int"}}},
   "shopPlanActive": "{plan} plan is now active",
   "@shopPlanActive": {"description": "A subscription was granted; plan is Commander, General or Warlord", "placeholders": {"plan": {"type": "String"}}},
+  "shopPlanChangeScheduled": "The {plan} plan starts on your next renewal date. Until then, you keep your current plan.",
+  "@shopPlanChangeScheduled": {"description": "The store took a switch to a lower plan, which starts at the next renewal; plan is Commander or General", "placeholders": {"plan": {"type": "String"}}},
   "shopPackUnlocked": "{pack} unlocked",
   "@shopPackUnlocked": {"description": "A scenario pack was granted", "placeholders": {"pack": {"type": "String"}}},
   "shopPaymentPending": "Waiting for the payment to complete. It will be added once it does.",

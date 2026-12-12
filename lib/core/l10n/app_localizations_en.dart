@@ -1658,6 +1658,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String shopPlanChangeScheduled(String plan) {
+    return 'The $plan plan starts on your next renewal date. Until then, you keep your current plan.';
+  }
+
+  @override
   String shopPackUnlocked(String pack) {
     return '$pack unlocked';
   }

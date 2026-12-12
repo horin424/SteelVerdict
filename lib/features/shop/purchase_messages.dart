@@ -25,6 +25,8 @@ String? purchaseOutcomeMessage(AppLocalizations l10n, PurchaseOutcome outcome) {
       return l10n.shopPaymentPending;
     case PurchaseOutcomeStatus.retryLater:
       return l10n.shopPurchaseCheckLater;
+    case PurchaseOutcomeStatus.planChangeScheduled:
+      return l10n.shopPlanChangeScheduled(_planName(l10n, outcome.productId));
     case PurchaseOutcomeStatus.refused:
       switch (outcome.reason) {
         case 'other_account':
@@ -62,7 +64,9 @@ void showPurchaseOutcome(BuildContext context, PurchaseOutcome outcome) {
   final l10n = AppLocalizations.of(context)!;
   final message = purchaseOutcomeMessage(l10n, outcome);
   if (message == null) return;
-  if (outcome.isGranted || outcome.status == PurchaseOutcomeStatus.pending) {
+  if (outcome.isGranted ||
+      outcome.status == PurchaseOutcomeStatus.pending ||
+      outcome.status == PurchaseOutcomeStatus.planChangeScheduled) {
     ErrorSnackbar.showSuccess(context, message);
   } else {
     ErrorSnackbar.showError(context, message);

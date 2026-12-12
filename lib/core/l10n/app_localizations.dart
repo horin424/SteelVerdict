@@ -3164,6 +3164,12 @@ abstract class AppLocalizations {
   /// **'{plan} plan is now active'**
   String shopPlanActive(String plan);
 
+  /// The store took a switch to a lower plan, which starts at the next renewal; plan is Commander or General
+  ///
+  /// In en, this message translates to:
+  /// **'The {plan} plan starts on your next renewal date. Until then, you keep your current plan.'**
+  String shopPlanChangeScheduled(String plan);
+
   /// A scenario pack was granted
   ///
   /// In en, this message translates to:

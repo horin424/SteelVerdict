@@ -573,6 +573,7 @@
   "shopPricePerMonth": "¥{amount}/月",
   "shopTicketsAdded": "チケット{count}枚を追加しました",
   "shopPlanActive": "{plan}プランが有効になりました",
+  "shopPlanChangeScheduled": "次回の更新日から{plan}プランに切り替わります。それまでは現在のプランをご利用いただけます",
   "shopPackUnlocked": "{pack}を入手しました",
   "shopPaymentPending": "お支払いの完了待ちです。完了すると反映されます",
   "shopPurchaseCheckLater": "購入を確認できませんでした。次回起動時に再確認します",

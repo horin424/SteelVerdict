@@ -51,6 +51,12 @@ class ProductIds {
 
   static bool isSubscription(String productId) =>
       kindOf(productId) == ProductKind.subscription;
+
+  /// Whether [productId] is a lower plan than the plan [than].
+  static bool isLowerPlan(String productId, {required String than}) {
+    final rank = subscriptionsByRank.indexOf(productId);
+    return rank >= 0 && rank < subscriptionsByRank.indexOf(than);
+  }
 }
 
 /// Asks the server about a purchase (the validatePurchase function).
@@ -143,6 +149,10 @@ class IapPurchaseService implements PurchaseService {
   Future<void> _handle(List<PurchaseDetails> purchases,
       {bool resent = false}) async {
     for (final p in purchases) {
+      if (p.productID.isEmpty) {
+        await _handleUnnamed(p);
+        continue;
+      }
       final restored = resent || p.status == PurchaseStatus.restored;
       if (restored) _restore?.touch();
       switch (p.status) {
@@ -162,6 +172,45 @@ class IapPurchaseService implements PurchaseService {
         case PurchaseStatus.restored:
           await _check(p, restored: restored);
       }
+    }
+  }
+
+  /// Android names no product when its answer carries no purchase: the user
+  /// closed the sheet, Play reports an error, or something changed in Play (a
+  /// subscription cancelled there, say). The answer is for the purchase in
+  /// progress, the one whose sheet was opened last. Left waiting, that purchase
+  /// would keep the shop loading until [purchaseTimeout].
+  Future<void> _handleUnnamed(PurchaseDetails p) async {
+    final asked = _buying.keys.lastOrNull;
+    switch (p.status) {
+      case PurchaseStatus.canceled:
+        if (asked != null) {
+          _emit(PurchaseOutcome(asked, PurchaseOutcomeStatus.canceled));
+        }
+      case PurchaseStatus.error:
+        debugPrint('Purchase error: ${p.error}');
+        if (asked != null) {
+          _emit(PurchaseOutcome(asked, PurchaseOutcomeStatus.failed));
+        }
+      default:
+        // Play doesn't say what changed: ask what it holds.
+        var held = const <PurchaseDetails>[];
+        try {
+          held = await _store.pastPurchases();
+          await _handle(held.where(_needsResend).toList());
+        } catch (e) {
+          debugPrint('Asking Play for its purchases failed: $e');
+        }
+        if (asked == null || !_buying.containsKey(asked)) return;
+        // None of them is the one asked for. A switch to a lower plan starts at
+        // the next renewal; anything else is looked for again at the next start.
+        final scheduled =
+            held.any((h) => ProductIds.isLowerPlan(asked, than: h.productID));
+        _emit(PurchaseOutcome(
+            asked,
+            scheduled
+                ? PurchaseOutcomeStatus.planChangeScheduled
+                : PurchaseOutcomeStatus.retryLater));
     }
   }
 
@@ -271,8 +320,21 @@ class IapPurchaseService implements PurchaseService {
         run.touch();
       }
     } else {
-      final buying = _buying.remove(o.productId);
-      if (buying != null) {
+      // The store answers a switch to a lower plan with the plan the user has
+      // now: that one runs until the next renewal (D1).
+      final asked = _buying.containsKey(o.productId)
+          ? o.productId
+          : _buying.keys
+              .where((id) => ProductIds.isLowerPlan(id, than: o.productId))
+              .lastOrNull;
+      final buying = _buying.remove(asked);
+      if (asked != null && buying != null) {
+        if (asked != o.productId) {
+          o = PurchaseOutcome(
+              asked,
+              o.isGranted ? PurchaseOutcomeStatus.planChangeScheduled : o.status,
+              reason: o.reason);
+        }
         o = o.asUserInitiated();
         buying.complete(o);
       }

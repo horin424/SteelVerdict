@@ -1609,6 +1609,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String shopPlanChangeScheduled(String plan) {
+    return '次回の更新日から$planプランに切り替わります。それまでは現在のプランをご利用いただけます';
+  }
+
+  @override
   String shopPackUnlocked(String pack) {
     return '$packを入手しました';
   }

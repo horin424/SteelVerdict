@@ -21,6 +21,11 @@ PurchaseDetails purchase(String productId, String id,
       status: status,
     )..pendingCompletePurchase = open;
 
+/// What the Android plugin reports when Play's answer carries no purchase: the
+/// status alone, with no product ID.
+PurchaseDetails noPurchase(PurchaseStatus status) =>
+    purchase('', '', status: status, open: false);
+
 class FakeStore implements StoreGateway {
   FakeStore({this.isAndroid = true});
 
@@ -123,6 +128,11 @@ void main() {
 
   Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 20));
 
+  /// Buys [productId] and fails if the shop would still be loading after the
+  /// store has answered.
+  Future<PurchaseOutcome> buy(String productId) =>
+      service.purchaseProduct(productId).timeout(const Duration(seconds: 1));
+
   setUp(() => server = FakeServer());
 
   test('the account ID is the same UUID as the server computes', () {
@@ -211,15 +221,56 @@ void main() {
       expect(store.completed, ['n-${ProductIds.sub500Monthly}', 'n-${ProductIds.scenarioPack1}']);
     });
 
-    test('closing the store sheet: canceled, nothing sent to the server', () async {
+    test('closing the store sheet: canceled at once, nothing sent to the server', () async {
+      // iOS names the product; on Android there is no purchase to name.
+      for (final android in [true, false]) {
+        start(android: android);
+        await service.initialize();
+        store.onBuy = (id) => android
+            ? noPurchase(PurchaseStatus.canceled)
+            : purchase(id, 'c1', status: PurchaseStatus.canceled, open: false);
+
+        final outcome = await buy(ProductIds.tickets10);
+
+        expect(outcome.status, PurchaseOutcomeStatus.canceled, reason: 'android: $android');
+        expect(outcome.productId, ProductIds.tickets10);
+        expect(server.requests, isEmpty);
+      }
+    });
+
+    test('a Play error: failed at once, and the next purchase goes through', () async {
       start();
       await service.initialize();
-      store.onBuy = (id) => purchase(id, 'c1', status: PurchaseStatus.canceled, open: false);
+      store.onBuy = (_) => noPurchase(PurchaseStatus.error);
 
-      final outcome = await service.purchaseProduct(ProductIds.tickets10);
-
-      expect(outcome.status, PurchaseOutcomeStatus.canceled);
+      final outcome = await buy(ProductIds.sub500Monthly);
+      expect(outcome.status, PurchaseOutcomeStatus.failed);
+      expect(outcome.productId, ProductIds.sub500Monthly);
       expect(server.requests, isEmpty);
+
+      store.onBuy = (id) => purchase(id, 'p2');
+      expect((await buy(ProductIds.tickets10)).status, PurchaseOutcomeStatus.granted);
+    });
+
+    test('something changed in Play, which names no product: only open purchases are sent',
+        () async {
+      start();
+      await service.initialize();
+
+      // A subscription cancelled in Play: nothing to check.
+      store.past = [purchase(ProductIds.sub1000Monthly, 's1', open: false)];
+      store.stream.add([noPurchase(PurchaseStatus.purchased)]);
+      await settle();
+      expect(server.requests, isEmpty);
+      expect(outcomes, isEmpty);
+
+      // A purchase the server hasn't seen yet.
+      store.past = [purchase(ProductIds.tickets10, 't1')];
+      store.stream.add([noPurchase(PurchaseStatus.purchased)]);
+      await settle();
+      expect(server.requests.single['purchaseToken'], 'token-t1');
+      expect(outcomes.single.status, PurchaseOutcomeStatus.granted);
+      expect(outcomes.single.userInitiated, isFalse, reason: 'announced app-wide');
     });
 
     test('a pending payment: pending, nothing finished; granted later in the background', () async {
@@ -305,15 +356,81 @@ void main() {
       expect(store.bought.single.planChange?.upgrade, isTrue);
     });
 
-    test('Warlord to Commander: a downgrade', () async {
+    // A downgrade starts at the next renewal (D1). Play moves the current plan
+    // to a new purchase at once and answers with that one, so the lower plan is
+    // never named (seen in the client's test purchase, 12 Dec 2026).
+    test('Warlord to Commander: a downgrade, scheduled for the next renewal', () async {
+      server.answer = (_) => {'status': 'granted', 'granted': 'subscription', 'tier': 'sub3000'};
       start();
       store.past = [purchase(ProductIds.sub3000Monthly, 'old', open: false)];
       await service.initialize();
-      store.onBuy = (id) => purchase(id, 'new');
+      store.onBuy = (_) => purchase(ProductIds.sub3000Monthly, 'new');
 
-      await service.purchaseProduct(ProductIds.sub500Monthly);
+      final outcome = await buy(ProductIds.sub500Monthly);
 
       expect(store.bought.single.planChange?.upgrade, isFalse);
+      expect(outcome.status, PurchaseOutcomeStatus.planChangeScheduled);
+      expect(outcome.productId, ProductIds.sub500Monthly);
+      // The new purchase is checked and acknowledged like any other.
+      expect(server.requests.single, {
+        'platform': 'android',
+        'productId': ProductIds.sub3000Monthly,
+        'purchaseToken': 'token-new',
+      });
+      expect(store.completed, ['new']);
+      await settle();
+      expect(outcomes.single.userInitiated, isTrue,
+          reason: 'the app must not announce that Warlord is now active');
+    });
+
+    test('a downgrade Play only confirms, without a purchase in its answer', () async {
+      server.answer = (_) => {'status': 'granted', 'granted': 'subscription', 'tier': 'sub3000'};
+      // Play may hold the new purchase already, or still the old one.
+      for (final newOne in [true, false]) {
+        start();
+        store.past = [purchase(ProductIds.sub3000Monthly, 'old', open: false)];
+        await service.initialize();
+        store.onBuy = (_) {
+          if (newOne) store.past = [purchase(ProductIds.sub3000Monthly, 'new')];
+          return noPurchase(PurchaseStatus.purchased);
+        };
+
+        final outcome = await buy(ProductIds.sub500Monthly);
+
+        expect(outcome.status, PurchaseOutcomeStatus.planChangeScheduled, reason: 'new: $newOne');
+        expect(outcome.productId, ProductIds.sub500Monthly);
+        expect(store.completed, newOne ? ['new'] : isEmpty);
+      }
+    });
+
+    test('server down during a downgrade: the purchase stays open for the next start', () async {
+      server.answer = serverDown;
+      start();
+      store.past = [purchase(ProductIds.sub3000Monthly, 'old', open: false)];
+      await service.initialize();
+      store.onBuy = (_) => purchase(ProductIds.sub3000Monthly, 'new');
+
+      final outcome = await buy(ProductIds.sub1000Monthly);
+
+      expect(outcome.status, PurchaseOutcomeStatus.retryLater);
+      expect(outcome.productId, ProductIds.sub1000Monthly);
+      expect(store.completed, isEmpty);
+    });
+
+    test("an upgrade waits for its own purchase, not the old plan's", () async {
+      start();
+      store.past = [purchase(ProductIds.sub500Monthly, 'old', open: false)];
+      await service.initialize();
+
+      final upgrade = buy(ProductIds.sub1000Monthly);
+      await settle();
+      store.stream.add([purchase(ProductIds.sub500Monthly, 'old')]);
+      await settle();
+      store.stream.add([purchase(ProductIds.sub1000Monthly, 'new')]);
+
+      final outcome = await upgrade;
+      expect(outcome.status, PurchaseOutcomeStatus.granted);
+      expect(outcome.productId, ProductIds.sub1000Monthly);
     });
 
     test('no plan yet: a plain purchase; and iOS never passes a plan change', () async {

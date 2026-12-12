@@ -18,6 +18,10 @@ enum PurchaseOutcomeStatus {
   /// at the next start.
   retryLater,
 
+  /// The store took a switch to a lower plan. It starts at the next renewal;
+  /// until then the user keeps the current plan (D1).
+  planChangeScheduled,
+
   /// The user closed the store's sheet.
   canceled,
 

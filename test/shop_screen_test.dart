@@ -4,15 +4,48 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:strategy_game/app.dart' show appScaffoldMessengerKey;
 import 'package:strategy_game/core/l10n/app_localizations.dart';
 import 'package:strategy_game/features/auth/auth_providers.dart';
 import 'package:strategy_game/features/shop/screens/shop_screen.dart';
 import 'package:strategy_game/features/shop/shop_providers.dart';
 import 'package:strategy_game/features/shop/widgets/one_time_purchase_tile.dart';
+import 'package:strategy_game/models/user_model.dart';
 import 'package:strategy_game/services/purchase/iap_purchase_service.dart';
+import 'purchase_service_test.dart' show FakeServer, FakeStore, noPurchase, purchase;
 
 ProductDetails product(String id, String price) => ProductDetails(
     id: id, title: id, description: '', price: price, rawPrice: 0, currencyCode: 'JPY');
+
+/// The shop of a player on the General plan, buying from [store].
+Future<void> pumpGeneralsShop(WidgetTester tester, FakeStore store, Locale locale) async {
+  final server = FakeServer()
+    ..answer = (_) => {'status': 'granted', 'granted': 'subscription', 'tier': 'sub1000'};
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      purchaseServiceProvider.overrideWith((ref) {
+        final service = IapPurchaseService(uid: 'u', store: store, validate: server.call);
+        service.initialize();
+        ref.onDispose(service.dispose);
+        return service;
+      }),
+      currentUserModelProvider.overrideWith((ref) async =>
+          UserModel.empty('u').copyWith(subscriptionTier: SubscriptionTier.sub1000)),
+    ],
+    child: MaterialApp(
+      scaffoldMessengerKey: appScaffoldMessengerKey,
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const ShopScreen(),
+    ),
+  ));
+  await tester.pumpAndSettle();
+}
+
+/// The Subscribe buttons that can be pressed: Commander and Warlord.
+final subscribeButtons =
+    find.byWidgetPredicate((w) => w is ElevatedButton && w.onPressed != null);
 
 void main() {
   testWidgets('store prices; what the store lacks is disabled; legal links', (tester) async {
@@ -81,4 +114,38 @@ void main() {
       expect(find.text(gone), findsNothing, reason: gone);
     }
   });
+
+  testWidgets("closing Play's sheet: the shop can be used again at once", (tester) async {
+    final store = FakeStore()..onBuy = (_) => noPurchase(PurchaseStatus.canceled);
+    await pumpGeneralsShop(tester, store, const Locale('ja'));
+
+    await tester.tap(subscribeButtons.first);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(store.bought.single.productId, ProductIds.sub500Monthly);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(subscribeButtons, findsNWidgets(2));
+    expect(find.byType(SnackBar), findsNothing, reason: 'nothing to say');
+  });
+
+  for (final (locale, message) in const [
+    (Locale('ja'), '次回の更新日から司令官プランに切り替わります。それまでは現在のプランをご利用いただけます'),
+    (Locale('en'), 'The Commander plan starts on your next renewal date. Until then, you keep your current plan.'),
+  ]) {
+    testWidgets('switching to a lower plan says when it starts ($locale)', (tester) async {
+      final store = FakeStore()
+        ..past = [purchase(ProductIds.sub1000Monthly, 'old', open: false)]
+        ..onBuy = (_) => purchase(ProductIds.sub1000Monthly, 'new');
+      await pumpGeneralsShop(tester, store, locale);
+
+      await tester.tap(subscribeButtons.first);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(subscribeButtons, findsNWidgets(2));
+      expect(find.text(message), findsOneWidget);
+    });
+  }
 }
