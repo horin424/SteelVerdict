@@ -14,8 +14,10 @@ import { recomputeEntitlement } from "./ledger";
  * notice can't leave a wrong tier behind).
  *
  * - Subscription notice: update the ledger row of that purchase token, mark the
- *   plan it replaced, recompute the holder's tier. A token with no claimed row is
- *   left alone: the app claims it with validatePurchase at its next start.
+ *   plan it replaced, recompute the holder's tier. The notice names the purchase,
+ *   not always the plan; which plan runs now comes from Play's answer. A token
+ *   with no claimed row is left alone: the app claims it with validatePurchase at
+ *   its next start.
  * - Voided purchase (refund or chargeback): mark the row refunded; a ticket pack
  *   takes its tickets back, down to 0 (decision D2); the scenario pack is locked
  *   again; a subscription recomputes the tier. A second notice changes nothing.
@@ -30,7 +32,7 @@ const USERS = "users";
 export type PlayAction =
   | { kind: "ignore"; reason: string }
   | { kind: "test" }
-  | { kind: "subscription"; purchaseToken: string; productId: string; notificationType: number }
+  | { kind: "subscription"; purchaseToken: string; notificationType: number }
   | { kind: "voided"; purchaseToken: string; orderId?: string };
 
 /** What a notice asks for. Pure, so it can be checked offline. */
@@ -42,9 +44,8 @@ export function playAction(n: unknown, packageName: string = ANDROID_PACKAGE_NAM
   const sub = msg.subscriptionNotification as Record<string, unknown> | undefined;
   if (sub) {
     const purchaseToken = String(sub.purchaseToken ?? "");
-    const productId = String(sub.subscriptionId ?? "");
-    if (!purchaseToken || !productId) return { kind: "ignore", reason: "incomplete" };
-    return { kind: "subscription", purchaseToken, productId, notificationType: Number(sub.notificationType ?? 0) };
+    if (!purchaseToken) return { kind: "ignore", reason: "incomplete" };
+    return { kind: "subscription", purchaseToken, notificationType: Number(sub.notificationType ?? 0) };
   }
   const voided = msg.voidedPurchaseNotification as Record<string, unknown> | undefined;
   if (voided) {
@@ -93,21 +94,22 @@ export const playNotifications = onMessagePublished({ topic: "play-billing", reg
 async function onSubscriptionNotice(a: Extract<PlayAction, { kind: "subscription" }>): Promise<void> {
   const db = admin.firestore();
   const rowRef = db.collection(PURCHASES).doc(androidLedgerId(a.purchaseToken));
-  const before = await rowRef.get();
-  const uid = before.exists ? (before.data()?.uid as string | undefined) : undefined;
+  const before = (await rowRef.get()).data();
+  const uid = before?.uid as string | undefined;
   if (!uid) {
     console.log(`playNotifications: type ${a.notificationType}, no claimed purchase yet; the app claims it`);
     return;
   }
-  const product = productFor(a.productId);
+  const productId = String(before?.productId);
+  const product = productFor(productId);
   if (!product || product.kind !== "subscription") {
-    console.warn(`playNotifications: unknown subscription ${a.productId}`);
+    console.warn(`playNotifications: unknown subscription ${productId}`);
     return;
   }
 
   let verified;
   try {
-    verified = await verifyGooglePlay(a.productId, product, a.purchaseToken);
+    verified = await verifyGooglePlay(productId, product, a.purchaseToken);
   } catch (err) {
     if (err instanceof StoreRefusal) {
       console.warn(`playNotifications: ${uid}: Play refused the token (${err.reason})`);
@@ -125,7 +127,7 @@ async function onSubscriptionNotice(a: Extract<PlayAction, { kind: "subscription
     // Moved to another account meanwhile: that claim already wrote the row.
     if (rowSnap.data()?.uid !== uid) return;
     tx.update(rowRef, withoutUndefined({
-      productId: verified.productId || a.productId,
+      productId: verified.productId || productId,
       state: verified.state,
       expiresAt: verified.expiresAt,
       orderId: verified.orderId,
@@ -133,7 +135,9 @@ async function onSubscriptionNotice(a: Extract<PlayAction, { kind: "subscription
       lastNotificationType: a.notificationType,
       updatedAt: now,
     }));
-    if (linkedSnap?.exists && linkedSnap.data()?.uid === uid && linkedSnap.data()?.state !== "replaced") {
+    const linked = linkedSnap?.data();
+    // A refunded purchase stays marked refunded.
+    if (linked?.uid === uid && linked.state !== "replaced" && linked.state !== "refunded") {
       tx.update(linkedRef!, { state: "replaced", updatedAt: now });
     }
   });

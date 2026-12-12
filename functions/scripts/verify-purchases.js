@@ -392,6 +392,82 @@ async function makeUser(uid, { guest = false } = {}) {
   await notice({ packageName: "jp.other.app", voidedPurchaseNotification: { purchaseToken: "rtdn-sub-2" } });
   check("Play's test notice and another app's notice: nothing changes", (await user("erin")).subscriptionTier, "free");
 
+  // A switch to a lower plan waits for the next renewal (D1). Play moves the
+  // current plan to a new token at once and lists both plans under it; the lower
+  // one has no end date until that renewal (Google: "Handle deferred
+  // replacement"). The notices that follow may not name a product: one came that
+  // way in the client's test purchase on 12 Dec 2026.
+  console.log("\nA switch to a lower plan (two plans under one token)");
+  const GENERAL = "strategy_game_sub_1000_monthly";
+  const COMMANDER = "strategy_game_sub_500_monthly";
+  const until = (time) => new Date(time).toISOString();
+  const bareNotice = (purchaseToken, notificationType) =>
+    notice({ packageName: PKG, subscriptionNotification: { version: "1.0", notificationType, purchaseToken } });
+  const tierOf = async (uid) => (await user(uid)).subscriptionTier;
+  const periodEnd = Date.now() + 30 * DAY;
+  const nextEnd = periodEnd + 30 * DAY;
+  const general = { productId: GENERAL, expiryTime: until(periodEnd) };
+  const generalEnded = { productId: GENERAL, expiryTime: past() };
+  const switching = [{ ...general, deferredItemReplacement: { productId: COMMANDER } }, { productId: COMMANDER }];
+  // Buys General, then switches to Commander: what Play answered on 12 Dec.
+  const buyThenSwitchDown = async (uid, first, second, lineItems) => {
+    playSubscription(first, GENERAL, uid, { lineItems: [general] });
+    await android(uid, GENERAL, first);
+    playSubscription(second, GENERAL, uid, { linkedPurchaseToken: first, lineItems });
+    await subNotice(second, GENERAL, 4);
+    const answer = await android(uid, GENERAL, second);
+    playSubscription(first, GENERAL, uid, { subscriptionState: "SUBSCRIPTION_STATE_EXPIRED", lineItems: [generalEnded] });
+    await subNotice(first, GENERAL, 13);
+    return answer;
+  };
+  await makeUser("frank");
+  await makeUser("heidi");
+
+  check("frank switches from General to Commander: General runs on",
+    pick(await buyThenSwitchDown("frank", "down-1a", "down-1b", switching), "status", "tier"),
+    { status: "granted", tier: "sub1000" });
+  check("the new row: General, to the end of the paid period",
+    pick(await row("down-1b"), "productId", "state", "expiresAt"),
+    { productId: GENERAL, state: "active", expiresAt: periodEnd });
+  check("Commander asked for before it starts: refused",
+    pick(await android("frank", COMMANDER, "down-1b"), "status", "reason"),
+    { status: "refused", reason: "product_mismatch" });
+  check("and the row still has General and its end",
+    pick(await row("down-1b"), "productId", "expiresAt"), { productId: GENERAL, expiresAt: periodEnd });
+  playSubscription("down-1b", GENERAL, "frank", {
+    linkedPurchaseToken: "down-1a", lineItems: [generalEnded, { productId: COMMANDER, expiryTime: until(nextEnd) }],
+  });
+  await bareNotice("down-1b", 2);
+  check("the renewal, in a notice without a product: Commander starts",
+    pick(await row("down-1b"), "productId", "state", "expiresAt", "lastNotificationType"),
+    { productId: COMMANDER, state: "active", expiresAt: nextEnd, lastNotificationType: 2 });
+  check("frank: Commander", await tierOf("frank"), "sub500");
+  playSubscription("down-1b", GENERAL, "frank", {
+    subscriptionState: "SUBSCRIPTION_STATE_EXPIRED", linkedPurchaseToken: "down-1a",
+    lineItems: [{ productId: GENERAL, expiryTime: until(Date.now() - 31 * DAY) }, { productId: COMMANDER, expiryTime: past() }],
+  });
+  await bareNotice("down-1b", 13);
+  check("the end of the plan, in a notice without a product: back to free", await tierOf("frank"), "free");
+
+  // The client's own case: bought, upgraded, switched back, cancelled, refunded.
+  await buyThenSwitchDown("heidi", "down-2a", "down-2b", [...switching].reverse());
+  check("heidi switches down (Play lists the lower plan first): General runs on", await tierOf("heidi"), "sub1000");
+  playSubscription("down-2b", GENERAL, "heidi", {
+    subscriptionState: "SUBSCRIPTION_STATE_CANCELED", linkedPurchaseToken: "down-2a", lineItems: [...switching].reverse(),
+  });
+  await bareNotice("down-2b", 3);
+  check("cancelled in Play, in a notice without a product: noted, General runs to its end",
+    { ...pick(await row("down-2b"), "productId", "state", "expiresAt", "lastNotificationType"), tier: await tierOf("heidi") },
+    { productId: GENERAL, state: "active", expiresAt: periodEnd, lastNotificationType: 3, tier: "sub1000" });
+  await voided("down-2a");
+  playSubscription("down-2b", GENERAL, "heidi", {
+    subscriptionState: "SUBSCRIPTION_STATE_EXPIRED", linkedPurchaseToken: "down-2a", lineItems: [{ productId: COMMANDER }, generalEnded],
+  });
+  await bareNotice("down-2b", 12);
+  check("refunded and revoked (the refund names the first token): both rows closed",
+    [(await row("down-2a")).state, (await row("down-2b")).state], ["refunded", "expired"]);
+  check("heidi: back to free", await tierOf("heidi"), "free");
+
   ft.cleanup();
   console.log(fail ? `\n${fail} check(s) FAILED\n` : "\nall checks passed\n");
   process.exit(fail ? 1 : 0);

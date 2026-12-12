@@ -44,6 +44,17 @@ export function androidLedgerId(purchaseToken: string): string {
   return `android_${crypto.createHash("sha256").update(purchaseToken).digest("hex")}`;
 }
 
+/**
+ * The plan a Play subscription is on now: of the plans Play lists, the one that
+ * ends last. After a switch to a lower plan (D1) one purchase lists two: the
+ * current plan, which ends at the next renewal, and the lower one, which has no
+ * end date until then. After that renewal the old plan's end has passed.
+ */
+export function currentPlanItem(items: Array<Record<string, unknown>>): Record<string, unknown> | undefined {
+  const endOf = (i: Record<string, unknown>) => (i.expiryTime ? Date.parse(String(i.expiryTime)) : 0);
+  return [...items].sort((a, b) => endOf(b) - endOf(a))[0];
+}
+
 export async function verifyGooglePlay(
   productId: string,
   product: Product,
@@ -59,8 +70,7 @@ export async function verifyGooglePlay(
     // subscriptionsv2 replaces the old paymentState check: it reports the real
     // state, the product, the expiry and the buyer's account ID.
     const sub = await playGet(`${base}/subscriptionsv2/tokens/${encodeURIComponent(purchaseToken)}`, accessToken);
-    const items = (sub.lineItems as Array<Record<string, unknown>> | undefined) ?? [];
-    const item = items.find((i) => i.productId === productId) ?? items[0];
+    const item = currentPlanItem((sub.lineItems as Array<Record<string, unknown>> | undefined) ?? []);
     const expiresAt = item?.expiryTime ? Date.parse(String(item.expiryTime)) : undefined;
     const ids = (sub.externalAccountIdentifiers as Record<string, unknown> | undefined) ?? {};
     return {
