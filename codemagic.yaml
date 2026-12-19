@@ -8,7 +8,9 @@ workflows:
     max_build_duration: 45
     environment:
       flutter: 3.41.9
-      xcode: latest
+      # Xcode 26.6, not latest (27.x): Xcode 27 stops at pods set below iOS 15, which Flutter handles
+      # only from 3.47 (flutter/flutter#190677). Apple accepts Xcode 26 builds until April 2027.
+      xcode: 26.6
       cocoapods: default
     scripts:
       - name: Packages
@@ -46,7 +48,7 @@ workflows:
       vars:
         BUNDLE_ID: app.steelverdict.game
       flutter: 3.41.9
-      xcode: latest
+      xcode: 26.6 # Same as ios-check, see there.
       cocoapods: default
     scripts:
       - name: Packages
