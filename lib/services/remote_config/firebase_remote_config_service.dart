@@ -28,6 +28,10 @@ class FirebaseRemoteConfigService implements RemoteConfigService {
         RemoteConfigKeys.rcTicketCosts: '{"normal":1,"tabletop":2,"epic":3,"boss":5,"practice":0,"pvp":1,"claude":3}',
         RemoteConfigKeys.rcAdUnitRewarded: 'ca-app-pub-3940256099942544/5224354917',
         RemoteConfigKeys.rcAdUnitInterstitial: 'ca-app-pub-3940256099942544/1033173712',
+        // The iOS AdMob app's units, so iOS needs no Remote Config entry;
+        // ad_unit_rewarded_ios / ad_unit_interstitial_ios there override them.
+        RemoteConfigKeys.rcAdUnitRewardedIos: 'ca-app-pub-1628452493399507/4573861010',
+        RemoteConfigKeys.rcAdUnitInterstitialIos: 'ca-app-pub-1628452493399507/9526938246',
         RemoteConfigKeys.rcMaintenanceMode: false,
         RemoteConfigKeys.rcMinAppVersion: '',
       });
@@ -46,8 +50,12 @@ class FirebaseRemoteConfigService implements RemoteConfigService {
       final scenariosJson = _remoteConfig.getString(RemoteConfigKeys.rcScenarios);
       final modeAddonsJson = _remoteConfig.getString(RemoteConfigKeys.rcModeAddons);
       final ticketCostsJson = _remoteConfig.getString(RemoteConfigKeys.rcTicketCosts);
-      final adRewarded = _remoteConfig.getString(RemoteConfigKeys.rcAdUnitRewarded);
-      final adInterstitial = _remoteConfig.getString(RemoteConfigKeys.rcAdUnitInterstitial);
+      // AdMob has one app per platform, each with its own ad units.
+      final ios = defaultTargetPlatform == TargetPlatform.iOS;
+      final adRewarded = _remoteConfig.getString(
+          ios ? RemoteConfigKeys.rcAdUnitRewardedIos : RemoteConfigKeys.rcAdUnitRewarded);
+      final adInterstitial = _remoteConfig.getString(
+          ios ? RemoteConfigKeys.rcAdUnitInterstitialIos : RemoteConfigKeys.rcAdUnitInterstitial);
 
       final configMap = <String, dynamic>{
         'adUnitRewarded': adRewarded.isNotEmpty ? adRewarded : null,

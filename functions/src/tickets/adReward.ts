@@ -24,10 +24,14 @@ export const TICKETS_PURPOSE = "tickets";
 
 /**
  * The rewarded ad units whose rewards add tickets (Remote Config
- * ad_unit_rewarded). AdMob's example sends only the number after the "/" as
- * ad_unit; both forms are accepted. A new ad unit must be added here.
+ * ad_unit_rewarded on Android; the app's ad_unit_rewarded_ios on iOS). AdMob's
+ * example sends only the number after the "/" as ad_unit; both forms are
+ * accepted. A new ad unit must be added here.
  */
-export const REWARDED_AD_UNITS: readonly string[] = ["ca-app-pub-1628452493399507/9303443517"];
+export const REWARDED_AD_UNITS: readonly string[] = [
+  "ca-app-pub-1628452493399507/9303443517", // Android: steelverdict_reward
+  "ca-app-pub-1628452493399507/4573861010", // iOS: i_steel_verdict_reward
+];
 
 /** Google's public keys for the signatures; AdMob says to keep them no longer than 24 hours. */
 export const VERIFIER_KEYS_URL = "https://www.gstatic.com/admob/reward/verifier-keys.json";
