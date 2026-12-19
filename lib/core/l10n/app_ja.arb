@@ -612,5 +612,13 @@
   "unlockWithPackDesc": "購入済みのパックで5つ選べます",
   "errPackAlreadyChosen": "シナリオはすでに選んであります。",
   "errPackNotOwned": "このアカウントにはシナリオパックがありません。",
-  "errPackChoiceFailed": "選択を保存できませんでした。もう一度お試しください。"
+  "errPackChoiceFailed": "選択を保存できませんでした。もう一度お試しください。",
+  "aiNoticeTitle": "AIへの送信について",
+  "aiNoticeIntro": "戦闘レポートと戦記はAIが作成します。\nそのため次の内容を当社サーバーを経由してAI事業者に送信します。",
+  "aiNoticeSentTo": "送信先：Google（Gemini）とAnthropic（Claude）",
+  "aiNoticeWhatIsSent": "送信する内容：入力した戦略と種族名・能力値",
+  "aiNoticeChronicle": "戦記の作成時：その戦闘の結果と戦闘レポートの一部も送信します",
+  "aiNoticeNotSent": "送信しない内容：メールアドレスなどのアカウント情報",
+  "aiNoticeAdvice": "戦略には個人情報を書かないでください。\n詳しくはプライバシーポリシーをご覧ください。",
+  "aiNoticeAgree": "同意して続ける"
 }

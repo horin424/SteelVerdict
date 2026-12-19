@@ -20,6 +20,7 @@ import '../widgets/saved_strategies_picker.dart';
 import '../widgets/battle_stats_summary.dart';
 import '../widgets/general_staff_overlay.dart';
 import '../../../core/utils/error_messages.dart';
+import '../../../features/ai_notice/ai_notice_dialog.dart';
 
 class BattleScreen extends ConsumerStatefulWidget {
   final String scenarioId;
@@ -115,6 +116,8 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
       return;
     }
     setState(() => _validationError = null);
+    // Nothing goes to the AI before the player has agreed (Apple 5.1.2(i)).
+    if (!await ensureAiNoticeAccepted(context, ref) || !mounted) return;
     await _runBattle(_strategyController.text);
   }
 

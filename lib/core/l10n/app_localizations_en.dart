@@ -1824,4 +1824,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errPackChoiceFailed =>
       'Couldn\'t save your choice. Please try again.';
+
+  @override
+  String get aiNoticeTitle => 'About data sent to AI';
+
+  @override
+  String get aiNoticeIntro =>
+      'Battle reports and war chronicles are written by AI.\nTo make them, the following is sent through our server to AI providers.';
+
+  @override
+  String get aiNoticeSentTo =>
+      'Sent to: Google (Gemini) and Anthropic (Claude)';
+
+  @override
+  String get aiNoticeWhatIsSent =>
+      'What is sent: the strategy you write and your race\'s name and stats';
+
+  @override
+  String get aiNoticeChronicle =>
+      'For a war chronicle: also the battle\'s result and part of its battle report';
+
+  @override
+  String get aiNoticeNotSent =>
+      'Not sent: your email address or other account details';
+
+  @override
+  String get aiNoticeAdvice =>
+      'Please don\'t write personal information in your strategies.\nFor details, see the Privacy Policy.';
+
+  @override
+  String get aiNoticeAgree => 'Agree and continue';
 }

@@ -3403,6 +3403,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save your choice. Please try again.'**
   String get errPackChoiceFailed;
+
+  /// AI notice (Apple 5.1.2(i)) before the first battle or war chronicle: title; also the Profile row that shows it again
+  ///
+  /// In en, this message translates to:
+  /// **'About data sent to AI'**
+  String get aiNoticeTitle;
+
+  /// AI notice: why the player's text goes to AI companies
+  ///
+  /// In en, this message translates to:
+  /// **'Battle reports and war chronicles are written by AI.\nTo make them, the following is sent through our server to AI providers.'**
+  String get aiNoticeIntro;
+
+  /// AI notice: the AI companies
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to: Google (Gemini) and Anthropic (Claude)'**
+  String get aiNoticeSentTo;
+
+  /// AI notice: what a battle sends
+  ///
+  /// In en, this message translates to:
+  /// **'What is sent: the strategy you write and your race\'s name and stats'**
+  String get aiNoticeWhatIsSent;
+
+  /// AI notice: what a war chronicle sends as well
+  ///
+  /// In en, this message translates to:
+  /// **'For a war chronicle: also the battle\'s result and part of its battle report'**
+  String get aiNoticeChronicle;
+
+  /// AI notice: what is not sent
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: your email address or other account details'**
+  String get aiNoticeNotSent;
+
+  /// AI notice: advice, and where to read more (the Privacy Policy link follows)
+  ///
+  /// In en, this message translates to:
+  /// **'Please don\'t write personal information in your strategies.\nFor details, see the Privacy Policy.'**
+  String get aiNoticeAdvice;
+
+  /// AI notice: the button that agrees and starts the battle or chronicle
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and continue'**
+  String get aiNoticeAgree;
 }
 
 class _AppLocalizationsDelegate

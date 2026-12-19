@@ -16,6 +16,7 @@ import '../widgets/parchment_render_widget.dart';
 import '../../../features/battle/widgets/battle_report_display.dart';
 import '../../../features/reports/ai_report_sheet.dart';
 import '../../../core/utils/error_messages.dart';
+import '../../../features/ai_notice/ai_notice_dialog.dart';
 
 class WarHistoryDetailScreen extends ConsumerStatefulWidget {
   final String recordId;
@@ -100,6 +101,8 @@ class _WarHistoryDetailScreenState
 
   Future<void> _generateAndShare() async {
     if (_record == null) return;
+    // Nothing goes to the AI before the player has agreed (Apple 5.1.2(i)).
+    if (!await ensureAiNoticeAccepted(context, ref) || !mounted) return;
 
     final controller = ref.read(warHistoryControllerProvider.notifier);
     final history = await controller.generateWarChronicle(_record!);

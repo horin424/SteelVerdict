@@ -1752,4 +1752,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get errPackChoiceFailed => '選択を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get aiNoticeTitle => 'AIへの送信について';
+
+  @override
+  String get aiNoticeIntro =>
+      '戦闘レポートと戦記はAIが作成します。\nそのため次の内容を当社サーバーを経由してAI事業者に送信します。';
+
+  @override
+  String get aiNoticeSentTo => '送信先：Google（Gemini）とAnthropic（Claude）';
+
+  @override
+  String get aiNoticeWhatIsSent => '送信する内容：入力した戦略と種族名・能力値';
+
+  @override
+  String get aiNoticeChronicle => '戦記の作成時：その戦闘の結果と戦闘レポートの一部も送信します';
+
+  @override
+  String get aiNoticeNotSent => '送信しない内容：メールアドレスなどのアカウント情報';
+
+  @override
+  String get aiNoticeAdvice => '戦略には個人情報を書かないでください。\n詳しくはプライバシーポリシーをご覧ください。';
+
+  @override
+  String get aiNoticeAgree => '同意して続ける';
 }

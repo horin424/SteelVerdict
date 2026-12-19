@@ -1602,5 +1602,21 @@
   "errPackNotOwned": "This account doesn't have the scenario pack.",
   "@errPackNotOwned": {"description": "Scenario pack: the server says the account doesn't own the pack"},
   "errPackChoiceFailed": "Couldn't save your choice. Please try again.",
-  "@errPackChoiceFailed": {"description": "Scenario pack: the choice couldn't be saved"}
+  "@errPackChoiceFailed": {"description": "Scenario pack: the choice couldn't be saved"},
+  "aiNoticeTitle": "About data sent to AI",
+  "@aiNoticeTitle": {"description": "AI notice (Apple 5.1.2(i)) before the first battle or war chronicle: title; also the Profile row that shows it again"},
+  "aiNoticeIntro": "Battle reports and war chronicles are written by AI.\nTo make them, the following is sent through our server to AI providers.",
+  "@aiNoticeIntro": {"description": "AI notice: why the player's text goes to AI companies"},
+  "aiNoticeSentTo": "Sent to: Google (Gemini) and Anthropic (Claude)",
+  "@aiNoticeSentTo": {"description": "AI notice: the AI companies"},
+  "aiNoticeWhatIsSent": "What is sent: the strategy you write and your race's name and stats",
+  "@aiNoticeWhatIsSent": {"description": "AI notice: what a battle sends"},
+  "aiNoticeChronicle": "For a war chronicle: also the battle's result and part of its battle report",
+  "@aiNoticeChronicle": {"description": "AI notice: what a war chronicle sends as well"},
+  "aiNoticeNotSent": "Not sent: your email address or other account details",
+  "@aiNoticeNotSent": {"description": "AI notice: what is not sent"},
+  "aiNoticeAdvice": "Please don't write personal information in your strategies.\nFor details, see the Privacy Policy.",
+  "@aiNoticeAdvice": {"description": "AI notice: advice, and where to read more (the Privacy Policy link follows)"},
+  "aiNoticeAgree": "Agree and continue",
+  "@aiNoticeAgree": {"description": "AI notice: the button that agrees and starts the battle or chronicle"}
 }

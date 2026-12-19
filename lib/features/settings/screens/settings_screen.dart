@@ -10,6 +10,7 @@ import '../../../core/constants/route_names.dart';
 import '../../../core/utils/legal_links.dart';
 import '../../../core/widgets/error_snackbar.dart';
 import '../../../core/widgets/link_text_button.dart';
+import '../../../features/ai_notice/ai_notice_dialog.dart';
 import '../../../features/auth/auth_providers.dart';
 import '../../../features/splash/splash_providers.dart';
 import '../../../features/world_setting/world_setting_providers.dart';
@@ -296,6 +297,13 @@ class SettingsScreen extends ConsumerWidget {
                             iconColor: AppColors.textSecondary,
                             title: l10n.settingsPrivacyPolicy,
                             onTap: () => context.push(RouteNames.privacyPolicy),
+                          ),
+                          _Divider(),
+                          _SettingRow(
+                            icon: Icons.smart_toy_outlined,
+                            iconColor: AppColors.textSecondary,
+                            title: l10n.aiNoticeTitle,
+                            onTap: () => showAiNotice(context),
                           ),
                           _Divider(),
                           _SettingRow(
