@@ -2,6 +2,7 @@ import * as fs from "fs";
 import * as path from "path";
 import {
   Environment,
+  JWSRenewalInfoDecodedPayload,
   JWSTransactionDecodedPayload,
   SignedDataVerifier,
   VerificationException,
@@ -23,6 +24,33 @@ export interface AppleTransaction {
   appAccountToken?: string;
   /** "Production" or "Sandbox" (TestFlight and App Review use Sandbox). */
   environment: string;
+}
+
+/** The fields of a subscription's renewal info that the server uses. */
+export interface AppleRenewalInfo {
+  /** The plan it renews to (another plan after a downgrade). */
+  autoRenewProductId?: string;
+  /** True while Apple retries a renewal that failed, with or without a grace period. */
+  isInBillingRetryPeriod?: boolean;
+  /** End of the billing grace period, ms: the player keeps the plan until then. */
+  gracePeriodExpiresDate?: number;
+}
+
+/** An App Store Server Notification (version 2), once Apple's library has checked it. */
+export interface AppleNotice {
+  /** "DID_RENEW", "EXPIRED", "REFUND", "TEST", ... */
+  notificationType: string;
+  /** "BILLING_RECOVERY", "VOLUNTARY", "UPGRADE", ... */
+  subtype?: string;
+  notificationUUID?: string;
+  /** When Apple signed the notice, ms: puts notices that arrive out of order back in order. */
+  signedDate?: number;
+  /** "Production" or "Sandbox". */
+  environment: string;
+  /** The purchase the notice is about, checked like the app's (missing in TEST and a few others). */
+  transaction?: AppleTransaction;
+  /** Subscriptions: what happens at the next renewal. */
+  renewal?: AppleRenewalInfo;
 }
 
 /**
@@ -94,6 +122,11 @@ export async function decodeWith({ production, sandbox }: Verifiers, jws: string
   } catch (err) {
     throw failure(err, production !== undefined);
   }
+  return toAppleTransaction(t);
+}
+
+/** The fields the server uses, from a transaction Apple's library has checked. */
+function toAppleTransaction(t: JWSTransactionDecodedPayload): AppleTransaction {
   if (!t.productId || !t.transactionId || !t.originalTransactionId) {
     throw new StoreRefusal("invalid_transaction");
   }
@@ -106,6 +139,92 @@ export async function decodeWith({ production, sandbox }: Verifiers, jws: string
     appAccountToken: t.appAccountToken,
     environment: String(t.environment),
   };
+}
+
+/**
+ * Decodes an App Store Server Notification (version 2): the signedPayload Apple
+ * posts to appStoreNotifications. Apple's library checks it as it checks a
+ * transaction (the certificate chain up to Apple's root, the signature, the
+ * bundle ID, the environment, and in Production the App Apple ID), then the
+ * transaction and renewal info inside it the same way.
+ *
+ * The environment the payload names picks the verifier. Reading it before the
+ * check is safe: a payload changed after Apple signed it fails the check. Trying
+ * Production first, as decodeWith does, doesn't work for notices: a Sandbox
+ * notice has no App Apple ID, so Production refuses it as another app's.
+ *
+ * Fails like decodeAppleTransaction: StoreRefusal for a payload the checks
+ * refuse; a plain Error for our own setup or Apple being unreachable, so the
+ * notice is answered with an error and Apple sends it again.
+ */
+export async function decodeAppleNotice(signedPayload: string): Promise<AppleNotice> {
+  return decodeNoticeWith(getVerifiers(), signedPayload);
+}
+
+/** decodeAppleNotice with the verifiers given; scripts/verify-apple-notifications.js passes its own. */
+export async function decodeNoticeWith(
+  { production, sandbox }: Verifiers,
+  signedPayload: string,
+): Promise<AppleNotice> {
+  const named = namedEnvironment(signedPayload);
+  // Sandbox (TestFlight, App Review), and anything else, such as Xcode's local
+  // tests, which the Sandbox verifier then refuses.
+  const verifier = named === Environment.PRODUCTION ? production : sandbox;
+  if (verifier === undefined) {
+    console.error("A Production notice arrived, but APPLE_APP_ID is not set.");
+    throw new Error("Production notices can't be checked yet.");
+  }
+  try {
+    const n = await verifier.verifyAndDecodeNotification(signedPayload);
+    const signedTransaction = n.data?.signedTransactionInfo;
+    const signedRenewal = n.data?.signedRenewalInfo;
+    return {
+      notificationType: String(n.notificationType ?? ""),
+      subtype: n.subtype === undefined ? undefined : String(n.subtype),
+      notificationUUID: n.notificationUUID,
+      signedDate: n.signedDate,
+      environment: String(n.data?.environment ?? named ?? ""),
+      transaction: signedTransaction ?
+        toAppleTransaction(await verifier.verifyAndDecodeTransaction(signedTransaction)) :
+        undefined,
+      renewal: signedRenewal ?
+        toAppleRenewalInfo(await verifier.verifyAndDecodeRenewalInfo(signedRenewal)) :
+        undefined,
+    };
+  } catch (err) {
+    throw noticeFailure(err);
+  }
+}
+
+/** The environment a notice names, read before the check (see decodeNoticeWith). */
+function namedEnvironment(signedPayload: string): string | undefined {
+  let payload: Record<string, { environment?: unknown } | undefined> | null;
+  try {
+    payload = JSON.parse(Buffer.from(signedPayload.split(".")[1] ?? "", "base64url").toString("utf8"));
+  } catch {
+    throw new StoreRefusal("invalid_signature");
+  }
+  const named = payload?.data?.environment ?? payload?.summary?.environment ?? payload?.appData?.environment;
+  return typeof named === "string" ? named : undefined;
+}
+
+function toAppleRenewalInfo(r: JWSRenewalInfoDecodedPayload): AppleRenewalInfo {
+  return {
+    autoRenewProductId: r.autoRenewProductId,
+    isInBillingRetryPeriod: r.isInBillingRetryPeriod,
+    gracePeriodExpiresDate: r.gracePeriodExpiresDate,
+  };
+}
+
+/** What a failed notice check means: refused, or an error answer so that Apple tries again. */
+function noticeFailure(err: unknown): Error {
+  if (err instanceof StoreRefusal) return err;
+  if (statusOf(err) === VerificationStatus.INVALID_APP_IDENTIFIER) {
+    // Signed by Apple, but for another app: APPLE_BUNDLE_ID or (Production) APPLE_APP_ID is wrong.
+    console.error("Apple notice for another app than APPLE_BUNDLE_ID / APPLE_APP_ID; check the settings.");
+    return new Error("The Apple notice is for another app.");
+  }
+  return failure(err, true);
 }
 
 function statusOf(err: unknown): VerificationStatus | undefined {

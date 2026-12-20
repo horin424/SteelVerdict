@@ -38,3 +38,4 @@ export { getAiSettings, setAiApiKey, checkAiModel } from "./ai/aiSettingsFunctio
 export { validatePurchase } from "./purchase/validatePurchase";
 export { chooseScenarioPack } from "./purchase/scenarioPack";
 export { playNotifications } from "./purchase/playNotifications";
+export { appStoreNotifications } from "./purchase/appStoreNotifications";
