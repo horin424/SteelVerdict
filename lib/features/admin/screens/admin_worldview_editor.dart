@@ -253,7 +253,9 @@ class _AdminWorldviewEditorState extends ConsumerState<AdminWorldviewEditor> {
           // Left: worldview list
           SizedBox(
             width: 160,
-            child: Container(
+            // Material, not a coloured Container: that hid the selected row's
+            // highlight and the tap ripple, which are painted on the Material behind.
+            child: Material(
               color: AppColors.navyMid,
               child: ListView(
                 // Sorted: the config's map comes back in another order after a

@@ -280,7 +280,9 @@ class _AdminScenarioEditorState extends ConsumerState<AdminScenarioEditor> {
           // Left: scenario list
           SizedBox(
             width: 160,
-            child: Container(
+            // Material, not a coloured Container: that hid the selected row's
+            // highlight and the tap ripple, which are painted on the Material behind.
+            child: Material(
               color: AppColors.navyMid,
               child: ListView(
                 // Sorted, as in the world editor: the map's order changes
