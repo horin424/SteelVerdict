@@ -2282,6 +2282,12 @@ abstract class AppLocalizations {
   /// **'Incorrect password.'**
   String get authErrWrongPassword;
 
+  /// No description provided for @authErrWrongLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'The email address or password is wrong.'**
+  String get authErrWrongLogin;
+
   /// No description provided for @authErrEmailInUse.
   ///
   /// In en, this message translates to:

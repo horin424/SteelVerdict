@@ -210,6 +210,10 @@ class AuthController extends StateNotifier<AuthControllerState> {
           return 'auth_err_no_account';
         case 'wrong-password':
           return 'auth_err_wrong_password';
+        // The live project answers both cases above with this one code, so that
+        // nobody can find out which addresses have an account.
+        case 'invalid-credential':
+          return 'auth_err_wrong_login';
         case 'email-already-in-use':
           return 'auth_err_email_in_use';
         case 'weak-password':

@@ -1171,6 +1171,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authErrWrongPassword => 'Incorrect password.';
 
   @override
+  String get authErrWrongLogin => 'The email address or password is wrong.';
+
+  @override
   String get authErrEmailInUse => 'This email is already in use.';
 
   @override

@@ -13,6 +13,7 @@ String _localizeAuthError(String code, AppLocalizations l10n) {
   switch (code) {
     case 'auth_err_no_account': return l10n.authErrNoAccount;
     case 'auth_err_wrong_password': return l10n.authErrWrongPassword;
+    case 'auth_err_wrong_login': return l10n.authErrWrongLogin;
     case 'auth_err_email_in_use': return l10n.authErrEmailInUse;
     case 'auth_err_weak_password': return l10n.authErrWeakPassword;
     case 'auth_err_invalid_email': return l10n.authErrInvalidEmail;

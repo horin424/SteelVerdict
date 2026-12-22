@@ -410,6 +410,7 @@
 
   "authErrNoAccount": "このメールアドレスのアカウントが見つかりません。",
   "authErrWrongPassword": "パスワードが違います。",
+  "authErrWrongLogin": "メールアドレスまたはパスワードが違います。",
   "authErrEmailInUse": "このメールアドレスはすでに使用されています。",
   "authErrWeakPassword": "パスワードが弱すぎます。6文字以上にしてください。",
   "authErrInvalidEmail": "無効なメールアドレスです。",

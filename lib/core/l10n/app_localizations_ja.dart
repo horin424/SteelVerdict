@@ -1140,6 +1140,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authErrWrongPassword => 'パスワードが違います。';
 
   @override
+  String get authErrWrongLogin => 'メールアドレスまたはパスワードが違います。';
+
+  @override
   String get authErrEmailInUse => 'このメールアドレスはすでに使用されています。';
 
   @override

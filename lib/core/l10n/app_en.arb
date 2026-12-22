@@ -1140,6 +1140,7 @@
 
   "authErrNoAccount": "No account found with this email.",
   "authErrWrongPassword": "Incorrect password.",
+  "authErrWrongLogin": "The email address or password is wrong.",
   "authErrEmailInUse": "This email is already in use.",
   "authErrWeakPassword": "Password is too weak. Use at least 6 characters.",
   "authErrInvalidEmail": "Invalid email address.",
