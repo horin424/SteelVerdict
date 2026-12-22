@@ -368,6 +368,48 @@ abstract class AppLocalizations {
   /// **'Link Account →'**
   String get authLinkAccountArrow;
 
+  /// Sign-in form: opens the password reset dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get authForgotPassword;
+
+  /// Password reset dialog: title
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get authResetTitle;
+
+  /// Password reset dialog: what to do
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your account\'s email address. We\'ll send you an email to set a new password.'**
+  String get authResetIntro;
+
+  /// Password reset dialog: send button
+  ///
+  /// In en, this message translates to:
+  /// **'Send email'**
+  String get authResetSend;
+
+  /// Password reset dialog after sending. Firebase does not tell whether the address has an account.
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} is registered, you\'ll get an email with a link within a few minutes.\n\nIf it doesn\'t arrive, check your spam folder and the address above.'**
+  String authResetSent(String email);
+
+  /// Password reset refused: too many requests
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a while and try again.'**
+  String get authResetTooMany;
+
+  /// Password reset failed (network or server)
+  ///
+  /// In en, this message translates to:
+  /// **'The email couldn\'t be sent. Check your connection and try again.'**
+  String get authResetFailed;
+
   /// Home screen welcome message
   ///
   /// In en, this message translates to:

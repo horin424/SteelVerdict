@@ -136,6 +136,30 @@
   "authLinkAccountArrow": "Link Account →",
   "@authLinkAccountArrow": { "description": "Link account arrow button in banner" },
 
+  "authForgotPassword": "Forgot password?",
+  "@authForgotPassword": { "description": "Sign-in form: opens the password reset dialog" },
+
+  "authResetTitle": "Reset password",
+  "@authResetTitle": { "description": "Password reset dialog: title" },
+
+  "authResetIntro": "Enter your account's email address. We'll send you an email to set a new password.",
+  "@authResetIntro": { "description": "Password reset dialog: what to do" },
+
+  "authResetSend": "Send email",
+  "@authResetSend": { "description": "Password reset dialog: send button" },
+
+  "authResetSent": "If {email} is registered, you'll get an email with a link within a few minutes.\n\nIf it doesn't arrive, check your spam folder and the address above.",
+  "@authResetSent": {
+    "description": "Password reset dialog after sending. Firebase does not tell whether the address has an account.",
+    "placeholders": { "email": { "type": "String" } }
+  },
+
+  "authResetTooMany": "Too many attempts. Please wait a while and try again.",
+  "@authResetTooMany": { "description": "Password reset refused: too many requests" },
+
+  "authResetFailed": "The email couldn't be sent. Check your connection and try again.",
+  "@authResetFailed": { "description": "Password reset failed (network or server)" },
+
   "homeWelcome": "Welcome, Commander",
   "@homeWelcome": { "description": "Home screen welcome message" },
 

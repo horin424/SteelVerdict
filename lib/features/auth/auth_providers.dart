@@ -96,6 +96,9 @@ class AuthControllerState {
   }
 }
 
+/// How asking for a password reset email went.
+enum PasswordResetResult { sent, invalidEmail, tooMany, failed }
+
 class AuthController extends StateNotifier<AuthControllerState> {
   final AuthService _authService;
 
@@ -158,6 +161,34 @@ class AuthController extends StateNotifier<AuthControllerState> {
         errorMessage: _parseAuthError(e),
       );
       return false;
+    }
+  }
+
+  /// Has Firebase mail a link to set a new password. The sign-in state stays as
+  /// it is: the dialog shows its own progress and problems.
+  Future<PasswordResetResult> sendPasswordReset(
+    String email, {
+    required String languageCode,
+  }) async {
+    try {
+      await _authService.sendPasswordResetEmail(email, languageCode: languageCode);
+      return PasswordResetResult.sent;
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        // The live project hides whether an address has an account and reports
+        // success. A project that doesn't hide it must not give it away either.
+        case 'user-not-found':
+          return PasswordResetResult.sent;
+        case 'invalid-email':
+          return PasswordResetResult.invalidEmail;
+        case 'too-many-requests':
+        case 'quota-exceeded':
+          return PasswordResetResult.tooMany;
+        default:
+          return PasswordResetResult.failed;
+      }
+    } catch (_) {
+      return PasswordResetResult.failed;
     }
   }
 

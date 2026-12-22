@@ -149,6 +149,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLinkAccountArrow => 'Link Account →';
 
   @override
+  String get authForgotPassword => 'Forgot password?';
+
+  @override
+  String get authResetTitle => 'Reset password';
+
+  @override
+  String get authResetIntro =>
+      'Enter your account\'s email address. We\'ll send you an email to set a new password.';
+
+  @override
+  String get authResetSend => 'Send email';
+
+  @override
+  String authResetSent(String email) {
+    return 'If $email is registered, you\'ll get an email with a link within a few minutes.\n\nIf it doesn\'t arrive, check your spam folder and the address above.';
+  }
+
+  @override
+  String get authResetTooMany =>
+      'Too many attempts. Please wait a while and try again.';
+
+  @override
+  String get authResetFailed =>
+      'The email couldn\'t be sent. Check your connection and try again.';
+
+  @override
   String get homeWelcome => 'Welcome, Commander';
 
   @override

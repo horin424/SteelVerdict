@@ -147,6 +147,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authLinkAccountArrow => 'アカウント連携 →';
 
   @override
+  String get authForgotPassword => 'パスワードを忘れた方';
+
+  @override
+  String get authResetTitle => 'パスワードの再設定';
+
+  @override
+  String get authResetIntro => '再設定用のメールをお送りします。\n登録したアドレスを入力してください。';
+
+  @override
+  String get authResetSend => 'メールを送信';
+
+  @override
+  String authResetSent(String email) {
+    return '$email\nこのアドレスが登録されていれば、数分以内に再設定用のメールが届きます。\n\n届かないときは、迷惑メールフォルダとアドレスをご確認ください。';
+  }
+
+  @override
+  String get authResetTooMany => '送信回数が多すぎます。時間をおいて、もう一度お試しください。';
+
+  @override
+  String get authResetFailed => '送信できませんでした。通信状況を確認して、もう一度お試しください。';
+
+  @override
   String get homeWelcome => 'ようこそ、司令官';
 
   @override
