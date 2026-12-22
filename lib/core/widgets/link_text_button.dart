@@ -7,10 +7,13 @@ import 'error_snackbar.dart';
 
 /// A small underlined link that opens [url] outside the app.
 class LinkTextButton extends StatelessWidget {
-  const LinkTextButton({super.key, required this.label, required this.url});
+  const LinkTextButton({super.key, required this.label, required this.url, this.underText = false});
 
   final String label;
   final String url;
+
+  /// Right under a paragraph: on the text's own left edge, without the button's height.
+  final bool underText;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +24,13 @@ class LinkTextButton extends StatelessWidget {
           ErrorSnackbar.showError(context, AppLocalizations.of(context)!.linkOpenFailed);
         }
       },
-      style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
+      style: underText
+          ? TextButton.styleFrom(
+              padding: const EdgeInsets.only(bottom: 14),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            )
+          : TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
       child: Text(
         label,
         style: AppTextStyles.labelSmall.copyWith(
