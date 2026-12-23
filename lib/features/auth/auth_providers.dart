@@ -111,9 +111,10 @@ class AuthController extends StateNotifier<AuthControllerState> {
       state = state.copyWith(isLoading: false);
       return true;
     } catch (e) {
+      final error = _parseAuthError(e);
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'auth_err_sign_in_failed',
+        errorMessage: error == 'auth_err_default' ? 'auth_err_sign_in_failed' : error,
       );
       return false;
     }
@@ -222,6 +223,11 @@ class AuthController extends StateNotifier<AuthControllerState> {
           return 'auth_err_invalid_email';
         case 'credential-already-in-use':
           return 'auth_err_credential_in_use';
+        case 'network-request-failed':
+          return 'auth_err_no_connection';
+        case 'too-many-requests':
+        case 'quota-exceeded':
+          return 'auth_err_too_many';
         default:
           return 'auth_err_default';
       }

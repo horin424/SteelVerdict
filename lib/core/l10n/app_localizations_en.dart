@@ -1188,6 +1188,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'This credential is already linked to another account.';
 
   @override
+  String get authErrNoConnection =>
+      'Couldn\'t connect. Check your internet connection and try again.';
+
+  @override
+  String get authErrTooMany =>
+      'Too many attempts. Please wait a while and try again.';
+
+  @override
   String get authErrDefault => 'Authentication failed.';
 
   @override

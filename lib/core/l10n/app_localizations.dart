@@ -2312,6 +2312,18 @@ abstract class AppLocalizations {
   /// **'This credential is already linked to another account.'**
   String get authErrCredentialInUse;
 
+  /// No description provided for @authErrNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect. Check your internet connection and try again.'**
+  String get authErrNoConnection;
+
+  /// No description provided for @authErrTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a while and try again.'**
+  String get authErrTooMany;
+
   /// No description provided for @authErrDefault.
   ///
   /// In en, this message translates to:

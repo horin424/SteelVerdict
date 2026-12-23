@@ -1155,6 +1155,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authErrCredentialInUse => 'この認証情報はすでに別のアカウントに連携されています。';
 
   @override
+  String get authErrNoConnection => '接続できませんでした。通信状況を確認して、もう一度お試しください。';
+
+  @override
+  String get authErrTooMany => '試行回数が多すぎます。時間をおいて、もう一度お試しください。';
+
+  @override
   String get authErrDefault => '認証に失敗しました。';
 
   @override

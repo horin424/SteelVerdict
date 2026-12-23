@@ -415,6 +415,8 @@
   "authErrWeakPassword": "パスワードが弱すぎます。6文字以上にしてください。",
   "authErrInvalidEmail": "無効なメールアドレスです。",
   "authErrCredentialInUse": "この認証情報はすでに別のアカウントに連携されています。",
+  "authErrNoConnection": "接続できませんでした。通信状況を確認して、もう一度お試しください。",
+  "authErrTooMany": "試行回数が多すぎます。時間をおいて、もう一度お試しください。",
   "authErrDefault": "認証に失敗しました。",
   "authErrSignInFailed": "サインインに失敗しました。",
   "authErrSignOutFailed": "ログアウトに失敗しました。",
