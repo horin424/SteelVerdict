@@ -18,9 +18,26 @@ class SoundService {
     _enabled = enabled;
     if (bgmVolume != null) _bgmVolume = bgmVolume;
     if (sfxVolume != null) _sfxVolume = sfxVolume;
+    await _respectSilentMode(); // first, before any sound can start
     await _bgmPlayer.setVolume(enabled ? _bgmVolume : 0.0);
     await _sfxPlayer.setVolume(enabled ? _sfxVolume : 0.0);
     await _bgmPlayer.setReleaseMode(ReleaseMode.loop);
+  }
+
+  /// iPhone only. The player plugin's own setting (playback) plays on when the
+  /// phone is switched to silent. soloAmbient, the default of iOS itself, is
+  /// quiet then. On Android the media volume decides, so nothing is set there.
+  Future<void> _respectSilentMode() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    try {
+      await AudioPlayer.global.setAudioContext(
+        AudioContext(
+          iOS: AudioContextIOS(category: AVAudioSessionCategory.soloAmbient),
+        ),
+      );
+    } catch (e) {
+      debugPrint('SoundService.respectSilentMode error: $e');
+    }
   }
 
   Future<void> setEnabled(bool enabled) async {
