@@ -4,6 +4,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/one_line.dart';
 import '../../../core/utils/legal_links.dart';
 import '../../../core/widgets/link_text_button.dart';
 import '../../../features/auth/auth_providers.dart';
@@ -54,7 +55,7 @@ class ShopScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.darkBackground,
       appBar: AppBar(
-        title: Text(l10n.shopTitle, style: AppTextStyles.headlineMedium),
+        title: OneLine.pageTitle(l10n.shopTitle),
         actions: [
           TextButton(
             onPressed: purchaseState.isPurchasing

@@ -7,12 +7,14 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/route_names.dart';
 import '../../../core/widgets/error_snackbar.dart';
+import '../../../core/widgets/one_line.dart';
 import '../../../features/auth/auth_providers.dart';
 import '../../../features/game_mode_selection/game_mode_providers.dart';
 import '../../../features/settings/settings_providers.dart';
 import '../ad_tickets.dart';
 import '../home_providers.dart';
 import '../widgets/ad_ticket_button.dart';
+import '../widgets/world_row.dart';
 import '../../../services/sound/sound_service_provider.dart';
 import '../../../services/game_config/game_config_providers.dart';
 
@@ -127,7 +129,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      OneLine(
                         l10n.homeHello(displayName),
                         style: AppTextStyles.labelLarge.copyWith(
                           color: AppColors.textWhite,
@@ -583,66 +585,13 @@ class _WorldSettingBanner extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 8),
-        SizedBox(
-          height: 38,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.zero,
-            itemCount: worldviews.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (context, index) {
-              final entry = worldviews.entries.elementAt(index);
-              final isSelected =
-                  entry.key == selectedKey || (selectedKey.isEmpty && index == 0);
-              return GestureDetector(
-                onTap: () => ref
-                    .read(selectedWorldviewKeyProvider.notifier)
-                    .select(entry.key),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppColors.goldAccent.withValues(alpha: 0.15)
-                        : AppColors.navyMid,
-                    borderRadius: BorderRadius.circular(19),
-                    border: Border.all(
-                      color: isSelected
-                          ? AppColors.goldAccent
-                          : AppColors.borderSubtle,
-                      width: isSelected ? 1.5 : 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.public,
-                        size: 13,
-                        color: isSelected
-                            ? AppColors.goldAccent
-                            : AppColors.textMuted,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        entry.value.localizedTitle(locale),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: isSelected
-                              ? FontWeight.w600
-                              : FontWeight.normal,
-                          color: isSelected
-                              ? AppColors.goldAccent
-                              : AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
+        WorldRow(
+          titles: {
+            for (final MapEntry(:key, value: world) in worldviews.entries)
+              key: world.localizedTitle(locale),
+          },
+          selectedKey: selectedKey,
+          onSelect: ref.read(selectedWorldviewKeyProvider.notifier).select,
         ),
       ],
     );

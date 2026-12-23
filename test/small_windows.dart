@@ -34,14 +34,15 @@ Future<void> expectWithinReach(
   }
 }
 
-/// With the keyboard open, what is typed and the two buttons are in sight. A
-/// phone held sideways has hardly any room left: there the buttons may need
-/// scrolling.
+/// What to type can be read in full, and with the keyboard open, what is typed
+/// and the two buttons are in sight. A phone held sideways has hardly any room
+/// left: there the buttons may need scrolling.
 Future<void> expectUsableWithKeyboard(
   WidgetTester tester,
   List<String> buttons,
   String where,
 ) async {
+  expectNothingCut(tester, where);
   final field = find.descendant(
     of: find.byType(AlertDialog),
     matching: find.byType(EditableText),

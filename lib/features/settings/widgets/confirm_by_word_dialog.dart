@@ -60,6 +60,7 @@ class _ConfirmByWordDialogState extends State<ConfirmByWordDialog> {
           style: AppTextStyles.bodySmall,
           decoration: InputDecoration(
             hintText: l10n.deleteConfirmHint,
+            hintMaxLines: 3,
             hintStyle: AppTextStyles.bodySmall.copyWith(
               color: AppColors.textMuted,
             ),

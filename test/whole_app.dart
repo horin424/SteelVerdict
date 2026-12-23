@@ -19,6 +19,7 @@ import 'package:strategy_game/features/home/home_providers.dart';
 import 'package:strategy_game/features/settings/settings_providers.dart';
 import 'package:strategy_game/features/shop/shop_providers.dart';
 import 'package:strategy_game/features/splash/splash_providers.dart';
+import 'package:strategy_game/features/world_setting/world_setting_providers.dart';
 import 'package:strategy_game/models/battle_record_model.dart';
 import 'package:strategy_game/models/game_config_model.dart';
 import 'package:strategy_game/models/race_model.dart';
@@ -55,15 +56,21 @@ class _Auth implements AuthService {
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
 }
 
-/// What is saved on the phone: one race (or none), two battles and
-/// [strategies].
+/// The player's race: about as long as a name may be.
+const raceName = '黄昏の山脈を守る鋼鉄の誓約騎士団連合';
+const raceOverview = '山岳に住む鍛冶の民。守りを固め、相手の疲れを待って反撃する。';
+
+/// What is saved on the phone: one race (or none), the chosen [world], three
+/// battles and [strategies].
 class _Saved extends HiveStorageService {
   _Saved({
     required this.hasRace,
+    required this.world,
     required this.strategies,
     required this.deleted,
   });
   final bool hasRace;
+  final String? world;
   final Map<String, String> strategies;
   final List<String> deleted;
 
@@ -72,15 +79,16 @@ class _Saved extends HiveStorageService {
   @override
   Future<int> adoptUnownedData(String uid) async => 0;
   @override
-  dynamic getSetting(String key, {dynamic defaultValue}) => defaultValue;
+  dynamic getSetting(String key, {dynamic defaultValue}) =>
+      key == kSelectedWorldviewSetting ? world : defaultValue;
   @override
   Future<void> saveSetting(String key, dynamic value) async {}
   @override
   RaceModel? getRace(String worldviewKey) => hasRace
       ? RaceModel(
           id: 'r1',
-          raceName: '黄昏の山脈を守る鋼鉄の誓約騎士団連合',
-          overview: '山岳に住む鍛冶の民。守りを固め、相手の疲れを待って反撃する。',
+          raceName: raceName,
+          overview: raceOverview,
           worldviewKey: worldviewKey,
           stats: const {
             'strength': 5,
@@ -122,6 +130,19 @@ class _Saved extends HiveStorageService {
       scenarioTitle: 'ドラゴン谷の強襲',
       worldviewKey: '1830_fantasy',
       winRate: 63,
+    ),
+    BattleRecordModel(
+      id: 'b3',
+      scenarioId: 'history_001',
+      gameMode: 'history_puzzle',
+      playerStrategy: '峠道をふさぐ',
+      aiReport: '最後の一人まで峠を守った。',
+      playerStats: const {'strength': 5},
+      outcome: 'loss',
+      createdAt: DateTime.now().subtract(const Duration(days: 40)),
+      isFavorite: false,
+      scenarioTitle: 'The Last Stand',
+      worldviewKey: '1830_fantasy',
     ),
   ];
   @override
@@ -212,7 +233,8 @@ Future<void> loadAppFonts() async {
 /// another. [account] is what the server has about the player: it is read again
 /// whenever the app asks, and the first time once [accountArrives]. [store]
 /// answers with the prices, [claimDaily] is the server's answer to the daily
-/// ticket. What the app deletes is noted in [deleted].
+/// ticket. [world] is the world the player chose last time. What the app
+/// deletes is noted in [deleted].
 Future<void> openApp(
   WidgetTester tester,
   List<String> path, {
@@ -220,6 +242,7 @@ Future<void> openApp(
   String lang = 'ja',
   bool signedIn = true,
   bool hasRace = true,
+  String? world,
   Map<String, dynamic> account = const {},
   Future<void>? accountArrives,
   Map<String, String> strategies = const {},
@@ -248,7 +271,12 @@ Future<void> openApp(
           });
         }),
         hiveStorageServiceProvider.overrideWithValue(
-          _Saved(hasRace: hasRace, strategies: strategies, deleted: deleted),
+          _Saved(
+            hasRace: hasRace,
+            world: world,
+            strategies: strategies,
+            deleted: deleted,
+          ),
         ),
         deleteAccountCallProvider.overrideWithValue(
           () async => deleted!.add('account'),
@@ -378,6 +406,50 @@ void expectNoOverflow(WidgetTester tester, String where) {
 
   check(tester.renderObject(find.byType(App)));
   expect(tooBig, isEmpty, reason: '$where: runs past the edge of its place');
+}
+
+/// Fails when a text on the screen ends in "…". Allowed are descriptions, the
+/// examples in the big field and what the player wrote about their race.
+void expectNothingCut(WidgetTester tester, String where) {
+  const mayBeCut = {
+    'ExpandableDescription',
+    '_WorldviewDescription',
+    'StatAllocatorTile',
+    'StrategyInputField',
+  };
+  final cut = <String>[];
+  for (final element in find.byType(RichText).evaluate()) {
+    if (!(element.renderObject! as RenderParagraph).didExceedMaxLines) continue;
+    final text = (element.widget as RichText).text.toPlainText();
+    var allowed = text == raceName || text == raceOverview;
+    element.visitAncestorElements((above) {
+      allowed |= mayBeCut.contains('${above.widget.runtimeType}');
+      return !allowed;
+    });
+    if (!allowed) cut.add(text);
+  }
+  expect(cut, isEmpty, reason: '$where: ends in "…"');
+}
+
+/// Fails when [text] is cut, goes on in a second line or is too small to read.
+void expectOneLine(WidgetTester tester, String text, String where) {
+  final found = find.text(text);
+  for (var i = 0; i < found.evaluate().length; i++) {
+    final paragraph = tester.renderObject<RenderParagraph>(found.at(i));
+    expect(
+      paragraph.size.width,
+      greaterThan(paragraph.getMaxIntrinsicWidth(double.infinity) - 0.1),
+      reason: '$where: "$text" is not in one line',
+    );
+    final shrunk = tester.getSize(found.at(i)).height == 0
+        ? 0
+        : tester.getRect(found.at(i)).height / paragraph.size.height;
+    expect(
+      paragraph.textScaler.scale(paragraph.text.style!.fontSize!) * shrunk,
+      greaterThan(9.99),
+      reason: '$where: "$text" is too small',
+    );
+  }
 }
 
 String _textsIn(RenderObject object) {

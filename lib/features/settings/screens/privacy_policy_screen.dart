@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/one_line.dart';
 import '../../../core/l10n/app_localizations.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
@@ -16,10 +17,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
       backgroundColor: AppColors.darkBackground,
       appBar: AppBar(
         backgroundColor: AppColors.steelDark,
-        title: Text(
-          l10n.settingsPrivacyPolicy,
-          style: AppTextStyles.headlineMedium,
-        ),
+        title: OneLine.pageTitle(l10n.settingsPrivacyPolicy),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(2),
           child: Container(

@@ -5,6 +5,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/utils/mode_names.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/one_line.dart';
 import '../../../core/constants/route_names.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/error_snackbar.dart';
@@ -194,10 +195,7 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
         Scaffold(
           backgroundColor: AppColors.darkBackground,
           appBar: AppBar(
-            title: Text(
-              scenario?.localizedTitle(lang) ?? l10n.battleTitle,
-              style: AppTextStyles.headlineMedium,
-            ),
+            title: OneLine.pageTitle(scenario?.localizedTitle(lang) ?? l10n.battleTitle),
           ),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(16),

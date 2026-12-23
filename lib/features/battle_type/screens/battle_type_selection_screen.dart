@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/one_line.dart';
 import '../../../core/constants/route_names.dart';
 import '../../../features/auth/auth_providers.dart';
 import '../../../core/widgets/ticket_badge.dart';
@@ -36,7 +37,7 @@ class BattleTypeSelectionScreen extends ConsumerWidget {
       backgroundColor: AppColors.darkBackground,
       appBar: AppBar(
         leading: canPop ? null : BackButton(onPressed: goHome),
-        title: Text(l10n.battleTypeTitle, style: AppTextStyles.headlineMedium),
+        title: OneLine.pageTitle(l10n.battleTypeTitle),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),

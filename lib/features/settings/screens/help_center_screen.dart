@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/one_line.dart';
 
 class HelpCenterScreen extends StatelessWidget {
   const HelpCenterScreen({super.key});
@@ -16,10 +17,7 @@ class HelpCenterScreen extends StatelessWidget {
       backgroundColor: AppColors.darkBackground,
       appBar: AppBar(
         backgroundColor: AppColors.steelDark,
-        title: Text(
-          l10n.settingsHelpCenter,
-          style: AppTextStyles.headlineMedium,
-        ),
+        title: OneLine.pageTitle(l10n.settingsHelpCenter),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(2),
           child: Container(

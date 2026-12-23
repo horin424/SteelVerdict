@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/one_line.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/route_names.dart';
 import '../../../core/l10n/app_localizations.dart';
@@ -39,7 +40,7 @@ class ScenarioSelectionScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.darkBackground,
       appBar: AppBar(
-        title: Text(l10n.scenarioSelectionTitle, style: AppTextStyles.headlineMedium),
+        title: OneLine.pageTitle(l10n.scenarioSelectionTitle),
       ),
       body: scenarios.isEmpty
           ? Center(

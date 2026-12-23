@@ -1,7 +1,8 @@
 // Every page of the app on small phones, on phones held sideways and with
-// larger text: no label may run past the edge of its card. In English,
-// 「4 MODES」 stuck out of its card on an iPhone SE, and half of 「VS AI」 was
-// gone on the smallest phones.
+// larger text: no label may run past the edge of its card, and no heading may
+// end in "…". In English, 「4 MODES」 stuck out of its card on an iPhone SE, and
+// half of 「VS AI」 was gone on the smallest phones. The greeting of every
+// English guest read "Hello, Anonymous Comman…" on an iPhone SE.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:strategy_game/core/constants/route_names.dart';
@@ -19,7 +20,8 @@ void testSmallScreens(String lang) {
     'totalWins': 157,
     'totalLosses': 218,
   };
-  // The world whose stats have the longest names.
+  // The world whose stats have the longest names, with a scenario that has the
+  // longest title of the live game in each language.
   final airWar = GameConfigModel.fromJson({
     'worldviews': {
       '1830_fantasy': {
@@ -38,6 +40,16 @@ void testSmallScreens(String lang) {
         },
       },
     },
+    'scenarios': {
+      'aces_005': {
+        'title': 'The Heavy Bomber Armadas',
+        'titleJa': 'バトル・オブ・ブリテン',
+        'worldviewKey': '1830_fantasy',
+        'difficulty': 3,
+        'isFree': true,
+        'isUnlocked': true,
+      },
+    },
   });
 
   setUpAll(loadAppFonts);
@@ -51,6 +63,7 @@ void testSmallScreens(String lang) {
     bool hasRace = true,
     Map<String, dynamic> account = const {},
     GameConfigModel? config,
+    List<String> oneLine = const [],
     Future<void> Function(WidgetTester tester)? then,
   }) {
     testWidgets('$name ($lang)', (tester) async {
@@ -64,10 +77,19 @@ void testSmallScreens(String lang) {
         config: config,
       );
       await then?.call(tester);
-      await onEveryPhone(
-        tester,
-        (where) => scrollThrough(tester, () => expectNoOverflow(tester, where)),
-      );
+      await onEveryPhone(tester, (where) async {
+        final seen = <String>{};
+        await scrollThrough(tester, () {
+          expectNoOverflow(tester, where);
+          expectNothingCut(tester, where);
+          for (final text in oneLine) {
+            if (find.text(text).evaluate().isEmpty) continue;
+            expectOneLine(tester, text, where);
+            seen.add(text);
+          }
+        });
+        expect(seen, oneLine.toSet(), reason: '$where: seen on the page');
+      });
       await closeApp(tester);
     });
   }
@@ -107,7 +129,11 @@ void testSmallScreens(String lang) {
     signedIn: false,
     then: (tester) => tap(tester, l10n.authSignUpEmail),
   );
-  testPage('home', [RouteNames.home]);
+  testPage(
+    'home',
+    [RouteNames.home],
+    oneLine: [l10n.homeHello(l10n.anonymousCommander)],
+  );
   testPage('home of a subscriber', [RouteNames.home], account: subscriber);
   testPage('game', [RouteNames.gameHub]);
   testPage('game without a race', [RouteNames.gameHub], hasRace: false);
@@ -123,7 +149,6 @@ void testSmallScreens(String lang) {
     ('battle', '${RouteNames.battle}/scenario_001/normal'),
     ('worlds', RouteNames.worldSetting),
     ('history', RouteNames.warHistory),
-    ('shop', RouteNames.shop),
     ('help', RouteNames.helpCenter),
     ('privacy', RouteNames.privacyPolicy),
     ('link the account', RouteNames.accountLink),
@@ -131,14 +156,28 @@ void testSmallScreens(String lang) {
     testPage(name, [RouteNames.home, page]);
   }
   testPage(
+    'shop',
+    [RouteNames.home, RouteNames.shop],
+    oneLine: [
+      l10n.subscriptionCommander,
+      l10n.subscriptionGeneral,
+      l10n.subscriptionWarlord,
+    ],
+  );
+  testPage(
     'a new race',
     [RouteNames.home, RouteNames.raceCreation],
     hasRace: false,
     config: airWar,
   );
+  testPage('the longest title', [
+    RouteNames.home,
+    '${RouteNames.battle}/aces_005/normal',
+  ], config: airWar);
   testPage(
     'result',
     [RouteNames.home],
+    oneLine: [l10n.save, l10n.battlePlayAgain],
     then: (tester) =>
         openPage(tester, RouteNames.battleResult, extra: battleWon),
   );

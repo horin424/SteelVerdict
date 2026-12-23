@@ -43,6 +43,7 @@ class _StrategyNameDialogState extends State<StrategyNameDialog> {
           style: AppTextStyles.bodyMedium,
           decoration: InputDecoration(
             hintText: l10n.battleSaveStrategyNameHint,
+            hintMaxLines: 3,
           ),
           onChanged: (_) => setState(() {}),
         ),

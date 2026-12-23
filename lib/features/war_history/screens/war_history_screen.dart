@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/one_line.dart';
 import '../../../core/constants/route_names.dart';
 import '../../../core/widgets/error_snackbar.dart';
 import '../war_history_providers.dart';
@@ -41,7 +42,7 @@ class _WarHistoryScreenState extends ConsumerState<WarHistoryScreen>
     return Scaffold(
       backgroundColor: AppColors.darkBackground,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.warHistoryTitle, style: AppTextStyles.headlineMedium),
+        title: OneLine.pageTitle(AppLocalizations.of(context)!.warHistoryTitle),
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: AppColors.goldAccent,
