@@ -12,6 +12,7 @@ import 'package:strategy_game/features/shop/shop_providers.dart';
 import 'package:strategy_game/features/shop/widgets/one_time_purchase_tile.dart';
 import 'package:strategy_game/models/user_model.dart';
 import 'package:strategy_game/services/purchase/iap_purchase_service.dart';
+import 'contrast.dart';
 import 'purchase_service_test.dart' show FakeServer, FakeStore, noPurchase, purchase;
 
 ProductDetails product(String id, String price) => ProductDetails(
@@ -84,6 +85,19 @@ void main() {
     expect(find.text('プライバシーポリシー'), findsOneWidget);
     expect(find.text('サブスクリプションの管理'), findsOneWidget);
   });
+
+  for (final (locale, line) in const [
+    (Locale('ja'), 'サブスクリプションはキャンセルしない限り自動更新されます。価格は地域によって異なります。'),
+    (Locale('en'), 'Subscriptions auto-renew unless cancelled. Prices vary by region.'),
+  ]) {
+    testWidgets('the line about automatic renewal can be read ($locale)', (tester) async {
+      await pumpGeneralsShop(tester, FakeStore(), locale);
+      final style = tester.widget<Text>(find.text(line)).style!;
+      final behind = tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor!;
+      expect(contrast(style.color!, behind), greaterThanOrEqualTo(4.5));
+      expect(style.fontSize, greaterThanOrEqualTo(12));
+    });
+  }
 
   testWidgets('plan perks are what the game gives', (tester) async {
     await tester.pumpWidget(ProviderScope(

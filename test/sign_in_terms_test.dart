@@ -2,8 +2,6 @@
 // privacy policy: a new player has to be able to read that line and to open
 // both pages there. The line and the guest link were too faint (2.2 to 1), and
 // neither page could be opened before signing in.
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +12,8 @@ import 'package:strategy_game/core/theme/app_theme.dart';
 import 'package:strategy_game/features/auth/auth_providers.dart';
 import 'package:strategy_game/features/auth/screens/auth_screen.dart';
 import 'package:strategy_game/services/auth/auth_service.dart';
+
+import 'contrast.dart';
 
 const _site = 'https://steelverdict-81c34.web.app';
 
@@ -99,11 +99,6 @@ Future<void> _openBoth(WidgetTester tester, String lang) async {
   }
 }
 
-double _contrast(Color a, Color b) {
-  final x = a.computeLuminance(), y = b.computeLuminance();
-  return (max(x, y) + 0.05) / (min(x, y) + 0.05);
-}
-
 void main() {
   const pages = ['$_site/terms.html', '$_site/privacy.html'];
 
@@ -124,7 +119,7 @@ void main() {
       for (final text in [t.guest, t.line]) {
         final color = tester.widget<Text>(find.text(text)).style!.color!;
         for (final behind in background.colors) {
-          expect(_contrast(color, behind), greaterThanOrEqualTo(4.5));
+          expect(contrast(color, behind), greaterThanOrEqualTo(4.5));
         }
       }
     });

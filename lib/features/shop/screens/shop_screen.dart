@@ -175,7 +175,7 @@ class ShopScreen extends ConsumerWidget {
             // Legal text
             Text(
               l10n.shopAutoRenew,
-              style: AppTextStyles.labelSmall.copyWith(color: AppColors.textMuted),
+              style: AppTextStyles.bodySmall,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
