@@ -77,6 +77,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
 
     return Scaffold(
       body: Container(
+        // The whole screen, not only as tall as the content.
+        constraints: const BoxConstraints.expand(),
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             colors: [Color(0xFF04080F), Color(0xFF0D1B2A), Color(0xFF0D1B2A)],
