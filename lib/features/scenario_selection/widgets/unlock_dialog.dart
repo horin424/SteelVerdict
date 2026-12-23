@@ -86,7 +86,7 @@ class UnlockDialog extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            scenario.title,
+            scenario.localizedTitle(Localizations.localeOf(context).languageCode),
             style: AppTextStyles.headlineSmall.copyWith(color: AppColors.goldAccent),
           ),
           const SizedBox(height: 24),
