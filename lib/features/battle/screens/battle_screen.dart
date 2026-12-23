@@ -279,7 +279,7 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
                 const SizedBox(height: 8),
 
                 // Load / Save saved strategies
-                Row(
+                Wrap(
                   children: [
                     TextButton.icon(
                       onPressed: () {

@@ -1,0 +1,154 @@
+// Every page of the app on small phones, on phones held sideways and with
+// larger text: no label may run past the edge of its card. In English,
+// 「4 MODES」 stuck out of its card on an iPhone SE, and half of 「VS AI」 was
+// gone on the smallest phones.
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:strategy_game/core/constants/route_names.dart';
+import 'package:strategy_game/core/l10n/app_localizations.dart';
+import 'package:strategy_game/models/game_config_model.dart';
+import 'whole_app.dart';
+
+/// The tests, in [lang]. Each language has a test file of its own, so that both
+/// run at the same time.
+void testSmallScreens(String lang) {
+  const subscriber = {
+    'subscriptionTier': 'sub3000',
+    'isBossEnabled': true,
+    'ticketCount': 1234,
+    'totalWins': 157,
+    'totalLosses': 218,
+  };
+  // The world whose stats have the longest names.
+  final airWar = GameConfigModel.fromJson({
+    'worldviews': {
+      '1830_fantasy': {
+        'title': 'Aces High',
+        'titleJa': '制空戦',
+        'stats': [
+          'durability',
+          'maneuverability',
+          'maxSpeed',
+          'firepower',
+          'maxAltitude',
+          'acceleration',
+        ],
+        'statDescriptions': {
+          'maneuverability': {'en': 'Turn rate.', 'ja': '旋回性能。'},
+        },
+      },
+    },
+  });
+
+  setUpAll(loadAppFonts);
+
+  final l10n = lookupAppLocalizations(Locale(lang));
+
+  void testPage(
+    String name,
+    List<String> path, {
+    bool signedIn = true,
+    bool hasRace = true,
+    Map<String, dynamic> account = const {},
+    GameConfigModel? config,
+    Future<void> Function(WidgetTester tester)? then,
+  }) {
+    testWidgets('$name ($lang)', (tester) async {
+      await openApp(
+        tester,
+        path,
+        lang: lang,
+        signedIn: signedIn,
+        hasRace: hasRace,
+        account: account,
+        config: config,
+      );
+      await then?.call(tester);
+      await onEveryPhone(
+        tester,
+        (where) => scrollThrough(tester, () => expectNoOverflow(tester, where)),
+      );
+      await closeApp(tester);
+    });
+  }
+
+  Future<void> tap(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text));
+    await tester.tap(find.text(text));
+    await settle(tester);
+  }
+
+  testWidgets('the bar below, with the largest text ($lang)', (tester) async {
+    const phone = Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+    await openApp(tester, [RouteNames.gameHub], size: phone, lang: lang);
+    for (final label in [l10n.navHome, l10n.navGame, l10n.navProfile]) {
+      // The bar comes after the page: its title may be the same word.
+      final text = find.text(label).last;
+      final paragraph = tester.renderObject<RenderParagraph>(text);
+      expect(paragraph.didExceedMaxLines, isFalse, reason: '$label is cut');
+      final place = tester.getRect(text);
+      expect(place.top, greaterThan(phone.height - 60), reason: label);
+      expect(place.bottom, lessThan(phone.height), reason: label);
+    }
+    await closeApp(tester);
+  });
+
+  testPage('welcome', [RouteNames.auth], signedIn: false);
+  testPage(
+    'sign in',
+    [RouteNames.auth],
+    signedIn: false,
+    then: (tester) => tap(tester, l10n.authSignIn),
+  );
+  testPage(
+    'register',
+    [RouteNames.auth],
+    signedIn: false,
+    then: (tester) => tap(tester, l10n.authSignUpEmail),
+  );
+  testPage('home', [RouteNames.home]);
+  testPage('home of a subscriber', [RouteNames.home], account: subscriber);
+  testPage('game', [RouteNames.gameHub]);
+  testPage('game without a race', [RouteNames.gameHub], hasRace: false);
+  testPage('profile', [RouteNames.settings]);
+  testPage('profile without a race', [RouteNames.settings], hasRace: false);
+  testPage('profile of a subscriber', [
+    RouteNames.settings,
+  ], account: subscriber);
+  for (final (name, page) in [
+    ('battle types', RouteNames.battleType),
+    ('scenarios', '${RouteNames.scenarios}/standard'),
+    ('modes', '${RouteNames.gameModeSelection}/scenario_001'),
+    ('battle', '${RouteNames.battle}/scenario_001/normal'),
+    ('worlds', RouteNames.worldSetting),
+    ('history', RouteNames.warHistory),
+    ('shop', RouteNames.shop),
+    ('help', RouteNames.helpCenter),
+    ('privacy', RouteNames.privacyPolicy),
+    ('link the account', RouteNames.accountLink),
+  ]) {
+    testPage(name, [RouteNames.home, page]);
+  }
+  testPage(
+    'a new race',
+    [RouteNames.home, RouteNames.raceCreation],
+    hasRace: false,
+    config: airWar,
+  );
+  testPage(
+    'result',
+    [RouteNames.home],
+    then: (tester) =>
+        openPage(tester, RouteNames.battleResult, extra: battleWon),
+  );
+  testPage(
+    'a battle of the history',
+    [RouteNames.home, RouteNames.warHistory],
+    then: (tester) => openPage(
+      tester,
+      RouteNames.warHistoryDetail,
+      extra: const {'recordId': 'b1'},
+    ),
+  );
+}

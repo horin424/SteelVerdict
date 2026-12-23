@@ -43,7 +43,15 @@ class PrimaryButton extends StatelessWidget {
         children.add(Icon(icon, size: 18, color: effectiveForeground));
         children.add(const SizedBox(width: 8));
       }
-      children.add(Text(label, style: AppTextStyles.labelLarge.copyWith(color: effectiveForeground)));
+      children.add(
+        Flexible(
+          child: Text(
+            label,
+            style: AppTextStyles.labelLarge.copyWith(color: effectiveForeground),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
       if (ticketCost != null) {
         children.add(const SizedBox(width: 8));
         children.add(

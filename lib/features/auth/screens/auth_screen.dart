@@ -277,9 +277,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                         icon: const Icon(Icons.arrow_back,
                             color: AppColors.textSecondary),
                       ),
-                      Text(
-                        _isRegisterMode ? l10n.authCreateAccount : l10n.authSignIn,
-                        style: AppTextStyles.headlineMedium,
+                      Expanded(
+                        child: Text(
+                          _isRegisterMode ? l10n.authCreateAccount : l10n.authSignIn,
+                          style: AppTextStyles.headlineMedium,
+                        ),
                       ),
                     ],
                   ),

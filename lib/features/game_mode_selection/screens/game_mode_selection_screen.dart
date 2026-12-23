@@ -210,27 +210,32 @@ class GameModeSelectionScreen extends ConsumerWidget {
                       l10n.gameModeWorldview,
                       style: AppTextStyles.labelSmall,
                     ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.steelDark,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.borderColor),
-                      ),
-                      child: Text(
-                        worldviews.isEmpty
-                            ? '--'
-                            : (worldviews[selectedWorldviewKey]
-                                    ?.localizedTitle(locale) ??
-                                worldviews.values.first
-                                    .localizedTitle(locale)),
-                        style: AppTextStyles.labelSmall.copyWith(
-                          color: AppColors.parchmentBeige,
-                          fontSize: 11,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.steelDark,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: AppColors.borderColor),
+                          ),
+                          child: Text(
+                            worldviews.isEmpty
+                                ? '--'
+                                : (worldviews[selectedWorldviewKey]
+                                        ?.localizedTitle(locale) ??
+                                    worldviews.values.first
+                                        .localizedTitle(locale)),
+                            style: AppTextStyles.labelSmall.copyWith(
+                              color: AppColors.parchmentBeige,
+                              fontSize: 11,
+                            ),
+                          ),
                         ),
                       ),
                     ),

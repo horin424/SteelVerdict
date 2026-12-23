@@ -3,70 +3,13 @@
 // the unlock window lost its Cancel button, on the smallest phones the
 // purchase, and with the keyboard open the delete window fell apart.
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:strategy_game/app.dart';
 import 'package:strategy_game/core/constants/route_names.dart';
 import 'package:strategy_game/core/l10n/app_localizations.dart';
-import 'package:strategy_game/core/router/router_provider.dart';
 import 'package:strategy_game/features/reports/ai_report_sheet.dart';
 import 'package:strategy_game/features/settings/widgets/language_selector.dart';
 import 'package:strategy_game/models/scenario_model.dart';
 import 'whole_app.dart';
-
-const phones = {
-  'iPhone SE of 2016': Size(320, 568),
-  'iPhone SE': Size(375, 667),
-  'iPhone': Size(390, 844),
-  'iPhone SE of 2016 held sideways': Size(568, 320),
-  'iPhone SE held sideways': Size(667, 375),
-  'iPhone held sideways': Size(844, 390),
-};
-
-/// Looks at the window that is open on every phone, with normal and larger
-/// text. What the screen behind it does there is not looked at.
-Future<void> onEveryPhone(
-  WidgetTester tester,
-  Future<void> Function(String where) look,
-) async {
-  final report = FlutterError.onError!;
-  FlutterError.onError = (details) {
-    if (!'${details.exception}'.contains(' overflowed by ')) report(details);
-  };
-  try {
-    for (final MapEntry(key: phone, value: size) in phones.entries) {
-      for (final text in [1.0, 1.3]) {
-        final where = '$phone, text x $text';
-        tester.platformDispatcher.textScaleFactorTestValue = text;
-        holdPhone(tester, size);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 200));
-        expectNoOverflow(where);
-        await look(where);
-        expectNoOverflow(where);
-      }
-    }
-  } finally {
-    FlutterError.onError = report;
-  }
-}
-
-/// Fails when something in the open window runs past the edge of its place.
-void expectNoOverflow(String where) {
-  void check(RenderObject object) {
-    final name = object.toStringShort();
-    expect(name, isNot(contains('OVERFLOWING')), reason: where);
-    object.visitChildren(check);
-  }
-
-  final windows = find.byWidgetPredicate(
-    (widget) => widget is Dialog || widget is BottomSheet,
-  );
-  expect(windows, findsWidgets, reason: '$where: no window is open');
-  for (final window in windows.evaluate()) {
-    check(window.renderObject!);
-  }
-}
 
 Future<void> scrollTo(WidgetTester tester, Finder widget) async {
   await tester.ensureVisible(widget);
@@ -253,20 +196,7 @@ void testSmallWindows(String lang) {
 
   testWidgets('report what the AI wrote ($lang)', (tester) async {
     await openApp(tester, [RouteNames.home], lang: lang);
-    ProviderScope.containerOf(tester.element(find.byType(App)))
-        .read(routerProvider)
-        .push<void>(
-          RouteNames.battleResult,
-          extra: const {
-            'reportText': 'The ridge held until dawn.',
-            'outcome': 'win',
-            'shortSummary': 'The ridge held.',
-            'scenarioId': 'scenario_001',
-            'gameMode': 'normal',
-            'strategy': 'Hold the ridge.',
-          },
-        );
-    await settle(tester);
+    await openPage(tester, RouteNames.battleResult, extra: battleWon);
     await tester.tap(find.byTooltip(l10n.aiReportButton));
     await settle(tester);
     final sheet = find.byType(AiReportSheet);

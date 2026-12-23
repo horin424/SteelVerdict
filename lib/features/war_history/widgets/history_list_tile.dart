@@ -128,15 +128,15 @@ class HistoryListTile extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           _gameModeLabel(record.gameModeEnum, l10n),
                           style: AppTextStyles.labelSmall,
                         ),
-                        const SizedBox(width: 8),
                         const Text('·', style: TextStyle(color: AppColors.textMuted)),
-                        const SizedBox(width: 8),
                         Text(
                           GameDateUtils.timeAgo(record.createdAt, l10n),
                           style: AppTextStyles.labelSmall,

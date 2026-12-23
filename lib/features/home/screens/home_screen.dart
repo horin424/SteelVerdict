@@ -287,28 +287,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 size: 30,
                               ),
                               const SizedBox(width: 14),
-                              Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    l10n.homePlay,
-                                    style: AppTextStyles.headlineMedium.copyWith(
-                                      color: Colors.white,
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 4,
-                                    ),
-                                  ),
-                                  if (selectedWorldTitle.isNotEmpty)
+                              Flexible(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
                                     Text(
-                                      selectedWorldTitle,
-                                      style: AppTextStyles.labelSmall.copyWith(
-                                        color: AppColors.parchmentLight,
-                                        fontSize: 11,
-                                        letterSpacing: 1.5,
+                                      l10n.homePlay,
+                                      style: AppTextStyles.headlineMedium.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 4,
                                       ),
                                     ),
-                                ],
+                                    if (selectedWorldTitle.isNotEmpty)
+                                      Text(
+                                        selectedWorldTitle,
+                                        textAlign: TextAlign.center,
+                                        style: AppTextStyles.labelSmall.copyWith(
+                                          color: AppColors.parchmentLight,
+                                          fontSize: 11,
+                                          letterSpacing: 1.5,
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
                               const SizedBox(width: 14),
                               const Icon(

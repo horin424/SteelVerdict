@@ -6,9 +6,11 @@ import 'dart:math';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:strategy_game/app.dart';
 import 'package:strategy_game/core/router/router_provider.dart';
@@ -52,7 +54,8 @@ class _Auth implements AuthService {
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
 }
 
-/// What is saved on the phone: one race (or none), one battle and [strategies].
+/// What is saved on the phone: one race (or none), two battles and
+/// [strategies].
 class _Saved extends HiveStorageService {
   _Saved({
     required this.hasRace,
@@ -104,6 +107,21 @@ class _Saved extends HiveStorageService {
       scenarioTitle: '国境の小競り合い',
       worldviewKey: '1830_fantasy',
     ),
+    // The longest line in the list: 「テーブルトップ」 with a date.
+    BattleRecordModel(
+      id: 'b2',
+      scenarioId: 'scenario_003',
+      gameMode: 'tabletop',
+      playerStrategy: '谷の入口をふさぐ',
+      aiReport: '谷は日が沈む前に落ちた。',
+      playerStats: const {'strength': 5},
+      outcome: 'draw',
+      createdAt: DateTime.now().subtract(const Duration(days: 23)),
+      isFavorite: true,
+      scenarioTitle: 'ドラゴン谷の強襲',
+      worldviewKey: '1830_fantasy',
+      winRate: 63,
+    ),
   ];
   @override
   List<WarHistoryModel> getWarHistories() => const [];
@@ -141,9 +159,15 @@ Future<void> loadAppFonts() async {
     await rootBundle.loadString('FontManifest.json'),
   );
   for (final {'family': family as String, 'fonts': fonts} in families) {
+    // The font of the headings has no Japanese letters, a phone takes them from
+    // a font of its own. Here the app's Japanese font does that: google_fonts
+    // loads each weight under another name and falls back to this one.
+    final files = family == 'CinzelDecorative'
+        ? ['assets/fonts/NotoSerifJP-Bold.ttf']
+        : [for (final {'asset': asset as String} in fonts) asset];
     final loader = FontLoader(family);
-    for (final {'asset': asset as String} in fonts) {
-      loader.addFont(rootBundle.load(asset));
+    for (final file in files) {
+      loader.addFont(rootBundle.load(file));
     }
     await loader.load();
   }
@@ -162,6 +186,7 @@ Future<void> openApp(
   Map<String, dynamic> account = const {},
   Map<String, String> strategies = const {},
   List<String>? deleted,
+  GameConfigModel? config,
 }) async {
   deleted ??= [];
   tester.view.devicePixelRatio = 1;
@@ -184,7 +209,7 @@ Future<void> openApp(
         ),
         remoteConfigServiceProvider.overrideWithValue(_Remote()),
         gameConfigSourceProvider.overrideWithValue(
-          () => Stream.value(GameConfigModel.defaults()),
+          () => Stream.value(config ?? GameConfigModel.defaults()),
         ),
         localeProvider.overrideWith((ref) => Locale(lang)),
         purchaseServiceProvider.overrideWithValue(null),
@@ -207,15 +232,31 @@ Future<void> openApp(
     ),
   );
   await tester.pump(const Duration(milliseconds: 100));
-  final router = ProviderScope.containerOf(
-    tester.element(find.byType(App)),
-  ).read(routerProvider);
-  router.go(path.first);
+  _router(tester).go(path.first);
   await settle(tester);
   for (final page in path.skip(1)) {
-    router.push<void>(page);
-    await settle(tester);
+    await openPage(tester, page);
   }
+}
+
+GoRouter _router(WidgetTester tester) => ProviderScope.containerOf(
+  tester.element(find.byType(App)),
+).read(routerProvider);
+
+/// What the page with the result of a battle is opened with.
+const battleWon = {
+  'reportText': 'The ridge held until dawn.',
+  'outcome': 'win',
+  'shortSummary': 'The ridge held.',
+  'scenarioId': 'scenario_001',
+  'gameMode': 'normal',
+  'strategy': 'Hold the ridge.',
+};
+
+/// Opens [page] on top of the page in sight.
+Future<void> openPage(WidgetTester tester, String page, {Object? extra}) async {
+  _router(tester).push<void>(page, extra: extra);
+  await settle(tester);
 }
 
 /// Lets everything move into place. (Not pumpAndSettle: some screens have an
@@ -245,6 +286,96 @@ void holdPhone(WidgetTester tester, Size size) {
           bottom: notch ? 21 : 0,
         )
       : FakeViewPadding(top: notch ? 59 : 20, bottom: notch ? 34 : 0);
+}
+
+const phones = {
+  'iPhone SE of 2016': Size(320, 568),
+  'iPhone SE': Size(375, 667),
+  'iPhone': Size(390, 844),
+  'iPhone SE of 2016 held sideways': Size(568, 320),
+  'iPhone SE held sideways': Size(667, 375),
+  'iPhone held sideways': Size(844, 390),
+};
+
+/// Shows what is open on every phone, with normal and larger text, and calls
+/// [look] there. Nothing on the screen may run past the edge of its place.
+Future<void> onEveryPhone(
+  WidgetTester tester,
+  Future<void> Function(String where) look,
+) async {
+  final report = FlutterError.onError!;
+  FlutterError.onError = (details) {
+    // Flutter reports a row only once. [expectNoOverflow] sees it every time.
+    if (!'${details.exception}'.contains(' overflowed by ')) report(details);
+  };
+  try {
+    for (final MapEntry(key: phone, value: size) in phones.entries) {
+      for (final text in [1.0, 1.3]) {
+        final where = '$phone, text x $text';
+        tester.platformDispatcher.textScaleFactorTestValue = text;
+        holdPhone(tester, size);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        expectNoOverflow(tester, where);
+        await look(where);
+        expectNoOverflow(tester, where);
+      }
+    }
+  } finally {
+    FlutterError.onError = report;
+  }
+}
+
+/// Fails when a row or a column on the screen needs more room than it has.
+void expectNoOverflow(WidgetTester tester, String where) {
+  final tooBig = <String>[];
+  void check(RenderObject object) {
+    if (object.toStringShort().contains('OVERFLOWING')) {
+      tooBig.add(_textsIn(object));
+    } else {
+      object.visitChildren(check);
+    }
+  }
+
+  check(tester.renderObject(find.byType(App)));
+  expect(tooBig, isEmpty, reason: '$where: runs past the edge of its place');
+}
+
+String _textsIn(RenderObject object) {
+  final texts = <String>[];
+  void collect(RenderObject object) {
+    if (object is RenderParagraph) texts.add(object.text.toPlainText());
+    object.visitChildren(collect);
+  }
+
+  collect(object);
+  return texts.join(' ');
+}
+
+/// Scrolls the page from its top to its end and calls [look] on the way. (A
+/// list builds only what is near the screen.)
+Future<void> scrollThrough(WidgetTester tester, void Function() look) async {
+  ScrollPosition? page;
+  var largest = 0.0;
+  for (final element in find.byType(Scrollable).hitTestable().evaluate()) {
+    final position = (element as StatefulElement).state as ScrollableState;
+    final area = element.size!.width * element.size!.height;
+    if (position.position.axis == Axis.vertical && area > largest) {
+      page = position.position;
+      largest = area;
+    }
+  }
+  if (page == null) return look();
+  page.jumpTo(0);
+  await tester.pump();
+  look();
+  while (page.pixels < page.maxScrollExtent) {
+    page.jumpTo(
+      min(page.pixels + page.viewportDimension * 0.8, page.maxScrollExtent),
+    );
+    await tester.pump();
+    look();
+  }
 }
 
 /// Slides the keyboard in as a phone does, a little in every frame.

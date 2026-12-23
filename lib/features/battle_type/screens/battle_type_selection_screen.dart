@@ -7,6 +7,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/constants/route_names.dart';
 import '../../../features/auth/auth_providers.dart';
 import '../../../core/widgets/ticket_badge.dart';
+import '../../../core/widgets/title_with_badge.dart';
 
 class BattleTypeSelectionScreen extends ConsumerWidget {
   const BattleTypeSelectionScreen({super.key});
@@ -195,34 +196,10 @@ class _BattleTypeCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        title,
-                        style: AppTextStyles.headlineSmall.copyWith(
-                          color: Colors.white,
-                          fontSize: 18,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: badgeColor.withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: badgeColor.withValues(alpha: 0.6)),
-                        ),
-                        child: Text(
-                          badgeLabel,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                      ),
-                    ],
+                  TitleWithBadge(
+                    title: title,
+                    badge: badgeLabel,
+                    badgeColor: badgeColor,
                   ),
                   const SizedBox(height: 6),
                   Text(

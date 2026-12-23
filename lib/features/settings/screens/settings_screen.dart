@@ -558,7 +558,10 @@ class _ProfileHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -586,8 +589,7 @@ class _ProfileHeader extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (isAnonymous) ...[
-                      const SizedBox(width: 8),
+                    if (isAnonymous)
                       GestureDetector(
                         onTap: onLinkAccount,
                         child: Text(
@@ -599,11 +601,12 @@ class _ProfileHeader extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ],
                   ],
                 ),
                 const SizedBox(height: 8),
-                Row(
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 4,
                   children: [
                     _MiniStat(
                       icon: Icons.confirmation_number,
@@ -611,7 +614,6 @@ class _ProfileHeader extends StatelessWidget {
                       value: '${user?.ticketCount ?? 0}',
                       label: AppLocalizations.of(context)!.tickets,
                     ),
-                    const SizedBox(width: 16),
                     _MiniStat(
                       icon: Icons.emoji_events,
                       color: AppColors.victoryGreen,
@@ -623,6 +625,7 @@ class _ProfileHeader extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(width: 12),
           // Daily reward badge
           GestureDetector(
             onTap: onShop,
@@ -676,14 +679,17 @@ class _MiniStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, color: color, size: 12),
         const SizedBox(width: 4),
-        Text(
-          '$value $label',
-          style: AppTextStyles.labelSmall.copyWith(
-            color: AppColors.textSecondary,
-            fontSize: 11,
+        Flexible(
+          child: Text(
+            '$value $label',
+            style: AppTextStyles.labelSmall.copyWith(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+            ),
           ),
         ),
       ],
@@ -1027,7 +1033,12 @@ class _RaceCard extends ConsumerWidget {
               size: 20,
             ),
             const SizedBox(width: 12),
-            Text(l10n.settingsViewRaceNoRace, style: AppTextStyles.bodySmall),
+            Expanded(
+              child: Text(
+                l10n.settingsViewRaceNoRace,
+                style: AppTextStyles.bodySmall,
+              ),
+            ),
           ],
         ),
       );
