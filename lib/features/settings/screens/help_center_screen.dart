@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
-import '../../../core/widgets/link_text_button.dart';
 
 class HelpCenterScreen extends StatelessWidget {
   const HelpCenterScreen({super.key});
@@ -144,35 +143,6 @@ class _SubTitle extends StatelessWidget {
   }
 }
 
-/// The home music (bgm_home.mp3) is under CC BY 3.0: the app has to show the
-/// artist's own credit line, word for word, and the licence with its address.
-class _HomeMusicCredit extends StatelessWidget {
-  /// The licence's name in the reader's language.
-  final String license;
-  const _HomeMusicCredit({required this.license});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _Body('Dark Ambience Loop by Iwan Gabovitch'),
-        const LinkTextButton(
-          label: 'http://opengameart.org/users/qubodup',
-          url: 'https://opengameart.org/users/qubodup',
-          underText: true,
-        ),
-        _Body(license),
-        const LinkTextButton(
-          label: 'https://creativecommons.org/licenses/by/3.0/',
-          url: 'https://creativecommons.org/licenses/by/3.0/',
-          underText: true,
-        ),
-      ],
-    );
-  }
-}
-
 class _EnContent extends StatelessWidget {
   const _EnContent();
 
@@ -189,7 +159,7 @@ class _EnContent extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Support Guide  ·  Last updated: December 22, 2026',
+          'Support Guide  ·  Last updated: April 2, 2026',
           style: AppTextStyles.bodySmall.copyWith(
             color: AppColors.textSecondary,
           ),
@@ -254,17 +224,6 @@ class _EnContent extends StatelessWidget {
           ],
         ),
 
-        _Section(
-          title: '5. Credits',
-          children: [
-            const _SubTitle('Home screen music'),
-            const _HomeMusicCredit(
-              license:
-                  'License: CC BY 3.0\nCreative Commons Attribution 3.0 Unported',
-            ),
-          ],
-        ),
-
         const SizedBox(height: 32),
         Center(
           child: Text(
@@ -296,7 +255,7 @@ class _JaContent extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'サポートガイド  ·  最終更新日：2026年12月22日',
+          'サポートガイド  ·  最終更新日：2026年4月2日',
           style: AppTextStyles.bodySmall.copyWith(
             color: AppColors.textSecondary,
           ),
@@ -341,16 +300,6 @@ class _JaContent extends StatelessWidget {
           children: [
             const _Body(
               '困ったときはまずこのヘルプセンターをご覧ください。アカウントや規約に関する内容はプライバシーポリシーをご確認ください。バグ報告や要望は bluebirdsblackraven@gmail.com までお願いします。',
-            ),
-          ],
-        ),
-
-        _Section(
-          title: '5. クレジット',
-          children: [
-            const _SubTitle('ホーム画面のBGM'),
-            const _HomeMusicCredit(
-              license: 'ライセンス：CC BY 3.0\nクリエイティブ・コモンズ 表示 3.0 非移植',
             ),
           ],
         ),
