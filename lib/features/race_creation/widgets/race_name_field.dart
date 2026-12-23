@@ -49,7 +49,7 @@ class _RaceNameFieldState extends State<RaceNameField> {
           maxLength: AppConstants.maxRaceNameLength,
           decoration: InputDecoration(
             hintText: l10n.raceNamePlaceholder,
-            counterStyle: const TextStyle(color: AppColors.textMuted),
+            counterStyle: const TextStyle(color: AppColors.textSecondary),
             prefixIcon: const Icon(Icons.military_tech_outlined, color: AppColors.textMuted),
           ),
           onChanged: (value) {

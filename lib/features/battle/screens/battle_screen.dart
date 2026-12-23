@@ -242,7 +242,7 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
                         Text(
                           l10n.battleEnemyLabel(scenario.localizedEnemyName(lang)),
                           style: AppTextStyles.headlineSmall.copyWith(
-                            color: AppColors.warRed,
+                            color: AppColors.warRedLight,
                           ),
                         ),
                         const SizedBox(height: 4),

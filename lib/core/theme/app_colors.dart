@@ -20,6 +20,8 @@ class AppColors {
   // War colors
   static const Color warRed = Color(0xFF7A1010);
   static const Color warRedBright = Color(0xFFE02020);
+  // For text on the dark cards, where the two above are hard to read.
+  static const Color warRedLight = Color(0xFFF25C54);
   static const Color goldAccent = Color(0xFFD4A017);
   static const Color goldLight = Color(0xFFEDC038);
   static const Color goldBright = Color(0xFFF5C842);

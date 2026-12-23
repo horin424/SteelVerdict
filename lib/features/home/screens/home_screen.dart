@@ -303,7 +303,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     Text(
                                       selectedWorldTitle,
                                       style: AppTextStyles.labelSmall.copyWith(
-                                        color: AppColors.goldDim,
+                                        color: AppColors.parchmentLight,
                                         fontSize: 11,
                                         letterSpacing: 1.5,
                                       ),
@@ -341,8 +341,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.victoryGreen.withValues(
-                              alpha: 0.2,
+                            // As the green tags on the dark cards look: on the
+                            // blue of this button the green can't be read.
+                            color: Color.alphaBlend(
+                              AppColors.victoryGreen.withValues(alpha: 0.2),
+                              AppColors.cardBackground,
                             ),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: AppColors.victoryGreen),
@@ -351,7 +354,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             l10n.homeReady,
                             style: TextStyle(
                               color: AppColors.victoryGreen,
-                              fontSize: 9,
+                              fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -537,7 +540,7 @@ class _WorldSettingBanner extends ConsumerWidget {
     if (worldviews.isEmpty) {
       return Text(
         l10n.homeWorldSettingNone,
-        style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+        style: AppTextStyles.bodySmall,
       );
     }
 

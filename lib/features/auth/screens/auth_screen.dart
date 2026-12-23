@@ -148,9 +148,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                       const SizedBox(height: 8),
                       Text(
                         l10n.authContinueJourney,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: AppColors.textMuted,
-                        ),
+                        style: AppTextStyles.bodySmall,
                       ),
                     ],
                   ),

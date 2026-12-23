@@ -102,10 +102,7 @@ class GameModeSelectionScreen extends ConsumerWidget {
                         children: [
                           Text(
                             l10n.gameModeModelSelect,
-                            style: AppTextStyles.labelSmall.copyWith(
-                              color: AppColors.textMuted,
-                              fontSize: 10,
-                            ),
+                            style: AppTextStyles.labelSmall,
                           ),
                           const SizedBox(height: 4),
                           _StyledDropdown<ModelChoice>(
@@ -211,10 +208,7 @@ class GameModeSelectionScreen extends ConsumerWidget {
                     const SizedBox(width: 6),
                     Text(
                       l10n.gameModeWorldview,
-                      style: AppTextStyles.labelSmall.copyWith(
-                        color: AppColors.textMuted,
-                        fontSize: 10,
-                      ),
+                      style: AppTextStyles.labelSmall,
                     ),
                     const Spacer(),
                     Container(

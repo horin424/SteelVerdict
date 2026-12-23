@@ -38,7 +38,7 @@ class ScenarioCard extends StatelessWidget {
       case 4:
         return Colors.orange;
       case 5:
-        return AppColors.warRedBright;
+        return AppColors.warRedLight;
       default:
         return AppColors.textMuted;
     }
@@ -50,93 +50,92 @@ class ScenarioCard extends StatelessWidget {
     final lang = Localizations.localeOf(context).languageCode;
     final isLocked = !scenario.isUnlocked && !scenario.isFree;
     final diffColor = _difficultyColor(scenario.difficulty);
+    // A locked card is dimmed, but not its texts: they still have to be read.
+    final dimmed = AppColors.textMuted.withValues(alpha: 0.7);
 
-    return Opacity(
-      opacity: isLocked ? 0.7 : 1.0,
-      child: Material(
-        color: AppColors.cardBackground,
+    return Material(
+      color: AppColors.cardBackground.withValues(alpha: isLocked ? 0.7 : 1),
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: isLocked ? onUnlock : onTap,
         borderRadius: BorderRadius.circular(10),
-        child: InkWell(
-          onTap: isLocked ? onUnlock : onTap,
-          borderRadius: BorderRadius.circular(10),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: isLocked ? AppColors.textMuted : AppColors.borderColor,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: isLocked ? dimmed : AppColors.borderColor,
+            ),
+          ),
+          child: Row(
+            children: [
+              // Difficulty indicator
+              Container(
+                width: 4,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: isLocked ? dimmed : diffColor,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            child: Row(
-              children: [
-                // Difficulty indicator
-                Container(
-                  width: 4,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: isLocked ? AppColors.textMuted : diffColor,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                // Content
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
+              const SizedBox(width: 12),
+              // Content
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            scenario.localizedTitle(lang),
+                            style: AppTextStyles.headlineSmall.copyWith(
+                              color: isLocked ? AppColors.textSecondary : AppColors.parchmentBeige,
+                            ),
+                          ),
+                        ),
+                        if (scenario.isFree)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.victoryGreen.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(color: AppColors.victoryGreen),
+                            ),
                             child: Text(
-                              scenario.localizedTitle(lang),
-                              style: AppTextStyles.headlineSmall.copyWith(
-                                color: isLocked ? AppColors.textMuted : AppColors.parchmentBeige,
+                              l10n.scenarioFree,
+                              style: AppTextStyles.labelSmall.copyWith(
+                                color: AppColors.victoryGreen,
                               ),
                             ),
                           ),
-                          if (scenario.isFree)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: AppColors.victoryGreen.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(4),
-                                border: Border.all(color: AppColors.victoryGreen),
-                              ),
-                              child: Text(
-                                l10n.scenarioFree,
-                                style: AppTextStyles.labelSmall.copyWith(
-                                  color: AppColors.victoryGreen,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        l10n.scenarioVsEnemy(scenario.localizedEnemyName(lang)),
-                        style: AppTextStyles.bodySmall,
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Icon(Icons.whatshot, size: 12, color: diffColor),
-                          const SizedBox(width: 4),
-                          Text(
-                            _difficultyLabel(scenario.difficulty, l10n),
-                            style: AppTextStyles.labelSmall.copyWith(color: diffColor),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.scenarioVsEnemy(scenario.localizedEnemyName(lang)),
+                      style: AppTextStyles.bodySmall,
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Icon(Icons.whatshot, size: 12, color: diffColor),
+                        const SizedBox(width: 4),
+                        Text(
+                          _difficultyLabel(scenario.difficulty, l10n),
+                          style: AppTextStyles.labelSmall.copyWith(color: diffColor),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                // Lock indicator
-                if (isLocked)
-                  const Icon(Icons.lock, color: AppColors.textMuted, size: 20)
-                else
-                  const Icon(Icons.arrow_forward_ios, color: AppColors.goldAccent, size: 16),
-              ],
-            ),
+              ),
+              // Lock indicator
+              if (isLocked)
+                const Icon(Icons.lock, color: AppColors.textSecondary, size: 20)
+              else
+                const Icon(Icons.arrow_forward_ios, color: AppColors.goldAccent, size: 16),
+            ],
           ),
         ),
       ),

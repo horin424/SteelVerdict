@@ -46,7 +46,7 @@ class _WarHistoryScreenState extends ConsumerState<WarHistoryScreen>
           controller: _tabController,
           indicatorColor: AppColors.goldAccent,
           labelColor: AppColors.goldAccent,
-          unselectedLabelColor: AppColors.textMuted,
+          unselectedLabelColor: AppColors.textSecondary,
           tabs: [
             Tab(text: AppLocalizations.of(context)!.warHistorySoloBattles),
             Tab(text: AppLocalizations.of(context)!.warHistoryFavorites),

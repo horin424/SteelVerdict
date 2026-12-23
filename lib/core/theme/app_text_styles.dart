@@ -87,7 +87,7 @@ class AppTextStyles {
   static TextStyle get labelSmall => GoogleFonts.notoSerifJp(
         fontSize: 10,
         fontWeight: FontWeight.w500,
-        color: AppColors.textMuted,
+        color: AppColors.textSecondary,
       );
 
   // Special styles

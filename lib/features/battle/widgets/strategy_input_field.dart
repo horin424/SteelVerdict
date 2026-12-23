@@ -46,7 +46,7 @@ class _StrategyInputFieldState extends State<StrategyInputField> {
   Color _countColor() {
     if (_charCount > AppConstants.maxStrategyLength) return AppColors.warRedBright;
     if (_charCount > AppConstants.maxStrategyLength * 0.8) return AppColors.goldAccent;
-    return AppColors.textMuted;
+    return AppColors.textSecondary;
   }
 
   @override

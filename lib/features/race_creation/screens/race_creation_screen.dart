@@ -96,9 +96,7 @@ class RaceCreationScreen extends ConsumerWidget {
                   ),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.all(12),
-                  counterStyle: AppTextStyles.labelSmall.copyWith(
-                    color: AppColors.textMuted,
-                  ),
+                  counterStyle: AppTextStyles.labelSmall,
                 ),
               ),
             ),

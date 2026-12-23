@@ -365,7 +365,7 @@ class _NavItem extends StatelessWidget {
           children: [
             Icon(
               isSelected ? activeIcon : icon,
-              color: isSelected ? AppColors.orange : AppColors.textMuted,
+              color: isSelected ? AppColors.orange : AppColors.textSecondary,
               size: 24,
             ),
             const SizedBox(height: 4),
@@ -374,7 +374,7 @@ class _NavItem extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                color: isSelected ? AppColors.orange : AppColors.textMuted,
+                color: isSelected ? AppColors.orange : AppColors.textSecondary,
               ),
             ),
           ],

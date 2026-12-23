@@ -267,7 +267,7 @@ class _ChoiceRow extends StatelessWidget {
                         if (unlockedHere)
                           Text(
                             l10n.packPickPhoneOnly,
-                            style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+                            style: AppTextStyles.bodySmall,
                           ),
                       ],
                     ),

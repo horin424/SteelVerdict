@@ -226,12 +226,7 @@ class _EnContent extends StatelessWidget {
 
         const SizedBox(height: 32),
         Center(
-          child: Text(
-            'Steel Verdict Support',
-            style: AppTextStyles.labelSmall.copyWith(
-              color: AppColors.textMuted,
-            ),
-          ),
+          child: Text('Steel Verdict Support', style: AppTextStyles.labelSmall),
         ),
         const SizedBox(height: 16),
       ],
@@ -306,12 +301,7 @@ class _JaContent extends StatelessWidget {
 
         const SizedBox(height: 32),
         Center(
-          child: Text(
-            'Steel Verdict サポート',
-            style: AppTextStyles.labelSmall.copyWith(
-              color: AppColors.textMuted,
-            ),
-          ),
+          child: Text('Steel Verdict サポート', style: AppTextStyles.labelSmall),
         ),
         const SizedBox(height: 16),
       ],
