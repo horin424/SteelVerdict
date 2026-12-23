@@ -1,7 +1,5 @@
-// The iPhone app has to be quiet when the phone is switched to silent. The
-// player plugin's own setting plays on, so SoundService changes it. Here the
-// sound starts the way it does in the app, and the test reads what is sent to
-// the phone: the setting has to be there before the first sound.
+// What SoundService sends to the phone. The player plugin's messages end here
+// instead of on a phone, and the sound files are the app's own.
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -64,6 +62,8 @@ void main() {
     return sent.map((call) => call.method).toList();
   }
 
+  // The plugin's own setting plays on when the phone is switched to silent. The
+  // sound starts here the way it does in the app.
   test('iPhone: silent mode is respected from the first sound on', () async {
     final order = await startSoundOn(TargetPlatform.iOS);
 
@@ -84,5 +84,23 @@ void main() {
 
     expect(order, contains('resume'));
     expect(order, isNot(contains('setAudioContext')));
+  });
+
+  test('quickly in and out of a battle: the home music stays', () async {
+    final sound = SoundService();
+    await sound.init(true);
+    await sound.playBgm('bgm_home.mp3');
+    sent.clear();
+    final battle = sound.playBgm('bgm_battle.mp3'); // still loading when
+    final home = sound.playBgm('bgm_home.mp3'); // the player is back
+    await Future.wait([battle, home]);
+
+    final started = sent
+        .where((call) => call.method == 'setSourceUrl')
+        .map(
+          (call) => ((call.arguments as Map)['url'] as String).split('/').last,
+        );
+    expect(started, ['bgm_home.mp3']);
+    expect(sent.map((call) => call.method), contains('resume'));
   });
 }

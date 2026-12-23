@@ -69,6 +69,10 @@ class SoundService {
       await _bgmPlayer.stop();
       await _bgmPlayer.setReleaseMode(ReleaseMode.loop);
       await _bgmPlayer.setVolume(_enabled ? _bgmVolume : 0.0);
+      // The first load takes a moment. If other music (or none) was asked for
+      // meanwhile, like in and out of a battle, this one must not start any more.
+      await _bgmPlayer.audioCache.load('audio/$filename');
+      if (_currentBgm != filename) return;
       await _bgmPlayer.play(AssetSource('audio/$filename'));
     } catch (e) {
       debugPrint('SoundService.playBgm error: $e');
@@ -94,6 +98,15 @@ class SoundService {
       await _sfxPlayer.play(AssetSource('audio/$filename'));
     } catch (e) {
       debugPrint('SoundService.playSfx error: $e');
+    }
+  }
+
+  /// Ends the effect that is still playing, like the long victory sound.
+  Future<void> stopSfx() async {
+    try {
+      await _sfxPlayer.stop();
+    } catch (e) {
+      debugPrint('SoundService.stopSfx error: $e');
     }
   }
 

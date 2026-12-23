@@ -14,6 +14,7 @@ import '../../../features/scenario_selection/scenario_providers.dart';
 import '../../../features/splash/splash_providers.dart';
 import '../../../models/user_model.dart';
 import '../battle_providers.dart';
+import '../../../services/sound/sound_service.dart';
 import '../../../services/sound/sound_service_provider.dart';
 import '../widgets/strategy_input_field.dart';
 import '../widgets/saved_strategies_picker.dart';
@@ -38,20 +39,25 @@ class BattleScreen extends ConsumerStatefulWidget {
 
 class _BattleScreenState extends ConsumerState<BattleScreen> {
   final _strategyController = TextEditingController();
+  late final SoundService _sound;
   String? _validationError;
 
   @override
   void initState() {
     super.initState();
+    // Kept here because ref can't be used any more in dispose().
+    _sound = ref.read(soundServiceProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(soundServiceProvider).playBgm('bgm_battle.mp3');
+      if (mounted) _sound.playBgm('bgm_battle.mp3');
     });
   }
 
+  /// The battle is left: with Back, or from the result screen on top of it.
   @override
   void dispose() {
     _strategyController.dispose();
-    ref.read(soundServiceProvider).stopBgm();
+    _sound.stopSfx(); // the rest of the victory sound
+    _sound.playBgm('bgm_home.mp3');
     super.dispose();
   }
 
