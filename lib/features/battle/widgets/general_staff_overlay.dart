@@ -98,117 +98,122 @@ class _GeneralStaffOverlayState extends State<GeneralStaffOverlay>
 
     return FadeTransition(
       opacity: _fadeAnimation,
-      child: Stack(
-        children: [
-          // Backdrop
-          Container(
-            color: AppColors.darkBackground.withValues(alpha: 0.92),
-          ),
-          // Content
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Animated badge
-                AnimatedBuilder(
-                  animation: _pulseAnimation,
-                  builder: (context, child) => Opacity(
-                    opacity: _pulseAnimation.value,
-                    child: child,
+      // It lies over the page, not on it: without a Material of its own its
+      // texts get Flutter's two yellow lines.
+      child: Material(
+        type: MaterialType.transparency,
+        child: Stack(
+          children: [
+            // Backdrop
+            Container(
+              color: AppColors.darkBackground.withValues(alpha: 0.92),
+            ),
+            // Content
+            Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Animated badge
+                  AnimatedBuilder(
+                    animation: _pulseAnimation,
+                    builder: (context, child) => Opacity(
+                      opacity: _pulseAnimation.value,
+                      child: child,
+                    ),
+                    child: Container(
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.navyMid,
+                        border: Border.all(color: AppColors.goldAccent, width: 2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.goldAccent.withValues(alpha: 0.4),
+                            blurRadius: 20,
+                            spreadRadius: 4,
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.military_tech,
+                        size: 40,
+                        color: AppColors.goldAccent,
+                      ),
+                    ),
                   ),
-                  child: Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.navyMid,
-                      border: Border.all(color: AppColors.goldAccent, width: 2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.goldAccent.withValues(alpha: 0.4),
-                          blurRadius: 20,
-                          spreadRadius: 4,
-                        ),
+                  const SizedBox(height: 32),
+                  Text(
+                    l10n.generalStaffTitle,
+                    style: AppTextStyles.headlineLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.generalStaffAnalyzing,
+                    style: AppTextStyles.bodySmall,
+                  ),
+                  const SizedBox(height: 24),
+                  // Phase text
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 400),
+                    child: Text(
+                      widget.currentPhase ?? _phases(l10n)[_phaseIndex],
+                      key: ValueKey(widget.currentPhase ?? _phaseIndex),
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: AppColors.goldAccent,
+                        fontStyle: FontStyle.italic,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  // Watch Ad / Skip buttons (tabletop mode)
+                  if (widget.onWatchAd != null || widget.onSkip != null)
+                    // Below each other where one line is too narrow for both.
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 8,
+                      children: [
+                        if (widget.onWatchAd != null)
+                          TextButton.icon(
+                            onPressed: widget.onWatchAd,
+                            icon: const Icon(Icons.play_circle_outline, size: 16),
+                            label: Text(l10n.watchAdFree),
+                          ),
+                        if (widget.onSkip != null)
+                          TextButton.icon(
+                            onPressed: widget.onSkip,
+                            icon: const Icon(
+                              Icons.skip_next_outlined,
+                              size: 16,
+                              color: AppColors.textSecondary,
+                            ),
+                            label: Text(
+                              l10n.skipAdCost,
+                              style: const TextStyle(color: AppColors.textSecondary),
+                            ),
+                          ),
                       ],
                     ),
-                    child: const Icon(
-                      Icons.military_tech,
-                      size: 40,
-                      color: AppColors.goldAccent,
+                  const SizedBox(height: 16),
+                  // Loading bar
+                  Container(
+                    width: 200,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.divider,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                    child: const LinearProgressIndicator(
+                      backgroundColor: Colors.transparent,
+                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.goldAccent),
                     ),
                   ),
-                ),
-                const SizedBox(height: 32),
-                Text(
-                  l10n.generalStaffTitle,
-                  style: AppTextStyles.headlineLarge,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.generalStaffAnalyzing,
-                  style: AppTextStyles.bodySmall,
-                ),
-                const SizedBox(height: 24),
-                // Phase text
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 400),
-                  child: Text(
-                    widget.currentPhase ?? _phases(l10n)[_phaseIndex],
-                    key: ValueKey(widget.currentPhase ?? _phaseIndex),
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      color: AppColors.goldAccent,
-                      fontStyle: FontStyle.italic,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                // Watch Ad / Skip buttons (tabletop mode)
-                if (widget.onWatchAd != null || widget.onSkip != null)
-                  // Below each other where one line is too narrow for both.
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 8,
-                    children: [
-                      if (widget.onWatchAd != null)
-                        TextButton.icon(
-                          onPressed: widget.onWatchAd,
-                          icon: const Icon(Icons.play_circle_outline, size: 16),
-                          label: Text(l10n.watchAdFree),
-                        ),
-                      if (widget.onSkip != null)
-                        TextButton.icon(
-                          onPressed: widget.onSkip,
-                          icon: const Icon(
-                            Icons.skip_next_outlined,
-                            size: 16,
-                            color: AppColors.textSecondary,
-                          ),
-                          label: Text(
-                            l10n.skipAdCost,
-                            style: const TextStyle(color: AppColors.textSecondary),
-                          ),
-                        ),
-                    ],
-                  ),
-                const SizedBox(height: 16),
-                // Loading bar
-                Container(
-                  width: 200,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.divider,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                  child: const LinearProgressIndicator(
-                    backgroundColor: Colors.transparent,
-                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.goldAccent),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

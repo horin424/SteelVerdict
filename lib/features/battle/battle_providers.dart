@@ -137,7 +137,7 @@ class BattleController extends StateNotifier<BattleControllerState> {
         if (userModel != null && userModel.ticketCount < cost) {
           state = state.copyWith(
             isSubmitting: false,
-            errorMessage: 'err_not_enough_tickets:\$cost',
+            errorMessage: 'err_not_enough_tickets:$cost',
           );
           return null;
         }
