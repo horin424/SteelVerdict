@@ -42,6 +42,10 @@ void main() {
   test('Epic with Gemini costs the Epic price', () {
     expect(costFor('epic', ModelChoice.gemini), 3);
   });
+  test('a boss battle, which is not chosen on the mode screen, has its own price', () {
+    expect(battleTicketCost('boss', ModelChoice.gemini, liveCosts), 5);
+    expect(battleTicketCost('boss', ModelChoice.claude, liveCosts), 3);
+  });
   test('the model picker is locked for Practice and Tabletop only', () {
     expect(geminiOnlyModes, {'practice', 'tabletop'});
   });

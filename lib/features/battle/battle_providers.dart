@@ -128,13 +128,22 @@ class BattleController extends StateNotifier<BattleControllerState> {
         return null;
       }
 
-      // Check ticket cost — use effective cost (accounts for model choice)
-      final cost = _ref.read(effectiveTicketCostProvider);
-      final isFreeMode = gameMode == 'practice' || gameMode == 'tabletop' || gameMode == 'history_puzzle';
+      // Check the ticket cost of this battle (accounts for model choice)
+      final cost = battleTicketCost(
+        gameMode,
+        _ref.read(selectedModelProvider),
+        _ref.read(ticketCostsProvider),
+      );
 
-      if (!isFreeMode && cost > 0) {
+      if (cost > 0) {
         final userModel = await _ref.read(currentUserModelProvider.future);
-        if (userModel != null && userModel.ticketCount < cost) {
+        final modes = await _ref.read(modeAvailabilityProvider.future);
+        // The server looks at the plan before the tickets. Leave a mode the
+        // plan doesn't open to it: "not enough tickets" here would send the
+        // player to buy tickets that don't open the mode either.
+        final needsPlan = (gameMode == 'epic' && !modes.epicAvailable) ||
+            (gameMode == 'boss' && !modes.bossAvailable);
+        if (userModel != null && !needsPlan && userModel.ticketCount < cost) {
           state = state.copyWith(
             isSubmitting: false,
             errorMessage: 'err_not_enough_tickets:$cost',
@@ -205,18 +214,17 @@ class BattleController extends StateNotifier<BattleControllerState> {
       return response;
     } on FirebaseFunctionsException catch (e) {
       final msg = e.message ?? '';
-      final limit = aiLimitError(msg);
+      final refusal = aiLimitError(msg) ?? ticketError(msg);
       final String errorMessage;
-      if (limit != null) {
-        // A daily AI limit was reached (functions/src/limits).
-        errorMessage = limit;
+      if (refusal != null) {
+        // A daily AI limit was reached (functions/src/limits), or the account
+        // has fewer tickets than the app thought.
+        errorMessage = refusal;
       } else if (msg.contains('CONTENT_FILTER_BLOCKED')) {
         errorMessage = 'content_filter_blocked';
       } else if (msg.contains('OUTCOME_PARSE_FAILED') ||
           msg.contains('empty report')) {
         errorMessage = 'battle_failed_retry';
-      } else if (msg.contains('Not enough tickets')) {
-        errorMessage = msg;
       } else if (msg.contains('Authentication')) {
         errorMessage = 'battle_sign_in_required';
       } else if (msg.contains('MODE_LOCKED')) {

@@ -447,7 +447,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gameModeBossDesc => '伝説の敵と戦う。超高難易度。';
 
   @override
-  String get gameModeBossRequires => '特別なアンロックが必要';
+  String get gameModeBossRequires => '覇王サブスクリプションが必要';
 
   @override
   String get gameModeStartBattle => '戦闘開始';

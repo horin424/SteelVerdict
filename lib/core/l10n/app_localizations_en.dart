@@ -462,7 +462,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameModeBossDesc => 'Face a legendary enemy. Extreme difficulty.';
 
   @override
-  String get gameModeBossRequires => 'Requires special unlock';
+  String get gameModeBossRequires => 'Requires Warlord subscription';
 
   @override
   String get gameModeStartBattle => 'Start Battle';

@@ -442,8 +442,8 @@
   "gameModeBossDesc": "Face a legendary enemy. Extreme difficulty.",
   "@gameModeBossDesc": { "description": "Boss mode description" },
 
-  "gameModeBossRequires": "Requires special unlock",
-  "@gameModeBossRequires": { "description": "Boss mode unlock requirement" },
+  "gameModeBossRequires": "Requires Warlord subscription",
+  "@gameModeBossRequires": { "description": "Boss mode subscription requirement" },
 
   "gameModeStartBattle": "Start Battle",
   "@gameModeStartBattle": { "description": "Start battle button" },

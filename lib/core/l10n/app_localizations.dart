@@ -938,10 +938,10 @@ abstract class AppLocalizations {
   /// **'Face a legendary enemy. Extreme difficulty.'**
   String get gameModeBossDesc;
 
-  /// Boss mode unlock requirement
+  /// Boss mode subscription requirement
   ///
   /// In en, this message translates to:
-  /// **'Requires special unlock'**
+  /// **'Requires Warlord subscription'**
   String get gameModeBossRequires;
 
   /// Start battle button

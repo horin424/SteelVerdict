@@ -103,7 +103,7 @@ void main() {
           stats: const {'strength': 5},
           createdAt: DateTime(2026, 11, 22),
         )),
-        effectiveTicketCostProvider.overrideWithValue(0),
+        ticketCostsProvider.overrideWithValue(const {}),
         selectedWorldviewKeyProvider.overrideWith(_World.new),
         localeProvider.overrideWith((ref) => const Locale('ja')),
       ]);

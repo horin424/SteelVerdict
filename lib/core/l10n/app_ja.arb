@@ -149,7 +149,7 @@
   "gameModeEpicDesc": "キャンペーン形式のナラティブバトル。",
   "gameModeEpicRequires": "司令官サブスクリプション以上が必要",
   "gameModeBossDesc": "伝説の敵と戦う。超高難易度。",
-  "gameModeBossRequires": "特別なアンロックが必要",
+  "gameModeBossRequires": "覇王サブスクリプションが必要",
   "gameModeStartBattle": "戦闘開始",
   "gameModeFree": "無料",
   "gameModeLocked": "ロック中",
