@@ -102,11 +102,17 @@ class ParchmentRenderWidget extends StatelessWidget {
             ),
             const SizedBox(height: 24),
 
-            // Narrative
-            Text(
-              narrative,
-              style: AppTextStyles.battleReport,
-              textAlign: chronicleTextAlign(narrative),
+            // Narrative. It takes no touches: where a justified line ends in a
+            // long dash (two signs, drawn as one), a touch on the end of that
+            // line stops Flutter's text engine, and the whole app with it
+            // (Flutter 3.41.9, 23 Dec 2026). Nothing in it can be tapped, and a
+            // finger on it still scrolls the page.
+            IgnorePointer(
+              child: Text(
+                narrative,
+                style: AppTextStyles.battleReport,
+                textAlign: chronicleTextAlign(narrative),
+              ),
             ),
             const SizedBox(height: 24),
 

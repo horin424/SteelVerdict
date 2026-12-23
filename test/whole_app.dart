@@ -61,16 +61,18 @@ const raceName = '黄昏の山脈を守る鋼鉄の誓約騎士団連合';
 const raceOverview = '山岳に住む鍛冶の民。守りを固め、相手の疲れを待って反撃する。';
 
 /// What is saved on the phone: one race (or none), the chosen [world], three
-/// battles and [strategies].
+/// battles, a [chronicle] of the first one (or none) and [strategies].
 class _Saved extends HiveStorageService {
   _Saved({
     required this.hasRace,
     required this.world,
+    required this.chronicle,
     required this.strategies,
     required this.deleted,
   });
   final bool hasRace;
   final String? world;
+  final String? chronicle;
   final Map<String, String> strategies;
   final List<String> deleted;
 
@@ -146,7 +148,17 @@ class _Saved extends HiveStorageService {
     ),
   ];
   @override
-  List<WarHistoryModel> getWarHistories() => const [];
+  List<WarHistoryModel> getWarHistories() => [
+    if (chronicle != null)
+      WarHistoryModel(
+        id: 'w1',
+        sourceRecordId: 'b1',
+        longNarrative: chronicle!,
+        createdAt: DateTime.now(),
+        sharedToX: false,
+        title: '尾根の夜明け',
+      ),
+  ];
   @override
   List<MapEntry<String, String>> getStrategies() => strategies.entries.toList();
   @override
@@ -233,8 +245,9 @@ Future<void> loadAppFonts() async {
 /// another. [account] is what the server has about the player: it is read again
 /// whenever the app asks, and the first time once [accountArrives]. [store]
 /// answers with the prices, [claimDaily] is the server's answer to the daily
-/// ticket. [world] is the world the player chose last time. What the app
-/// deletes is noted in [deleted].
+/// ticket. [world] is the world the player chose last time, [chronicle] the
+/// text of a chronicle of the first battle. What the app deletes is noted in
+/// [deleted].
 Future<void> openApp(
   WidgetTester tester,
   List<String> path, {
@@ -243,6 +256,7 @@ Future<void> openApp(
   bool signedIn = true,
   bool hasRace = true,
   String? world,
+  String? chronicle,
   Map<String, dynamic> account = const {},
   Future<void>? accountArrives,
   Map<String, String> strategies = const {},
@@ -274,6 +288,7 @@ Future<void> openApp(
           _Saved(
             hasRace: hasRace,
             world: world,
+            chronicle: chronicle,
             strategies: strategies,
             deleted: deleted,
           ),

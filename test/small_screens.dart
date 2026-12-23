@@ -63,6 +63,7 @@ void testSmallScreens(String lang) {
     bool hasRace = true,
     Map<String, dynamic> account = const {},
     GameConfigModel? config,
+    String? chronicle,
     List<String> oneLine = const [],
     Future<void> Function(WidgetTester tester)? then,
   }) {
@@ -75,6 +76,7 @@ void testSmallScreens(String lang) {
         hasRace: hasRace,
         account: account,
         config: config,
+        chronicle: chronicle,
       );
       await then?.call(tester);
       await onEveryPhone(tester, (where) async {
@@ -184,6 +186,18 @@ void testSmallScreens(String lang) {
   testPage(
     'a battle of the history',
     [RouteNames.home, RouteNames.warHistory],
+    then: (tester) => openPage(
+      tester,
+      RouteNames.warHistoryDetail,
+      extra: const {'recordId': 'b1'},
+    ),
+  );
+  testPage(
+    'a battle with a chronicle',
+    [RouteNames.home, RouteNames.warHistory],
+    chronicle: lang == 'ja'
+        ? '夜明け前、王国の丘に霧が降りた。\n\n――誰も、退かなかった。'
+        : 'Before dawn, fog came down on the hill.\n\nNobody fell back.',
     then: (tester) => openPage(
       tester,
       RouteNames.warHistoryDetail,
