@@ -118,7 +118,7 @@ class SubscriptionPlanCard extends StatelessWidget {
                   ),
                   Text(
                     l10n.shopTicketsPerDay(plan.dailyTickets),
-                    style: AppTextStyles.labelSmall,
+                    style: AppTextStyles.bodySmall,
                   ),
                 ],
               ),

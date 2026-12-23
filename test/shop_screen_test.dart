@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:strategy_game/app.dart' show appScaffoldMessengerKey;
 import 'package:strategy_game/core/l10n/app_localizations.dart';
+import 'package:strategy_game/core/theme/app_colors.dart';
 import 'package:strategy_game/features/auth/auth_providers.dart';
 import 'package:strategy_game/features/shop/screens/shop_screen.dart';
 import 'package:strategy_game/features/shop/shop_providers.dart';
@@ -84,6 +85,15 @@ void main() {
     expect(find.text('利用規約'), findsOneWidget);
     expect(find.text('プライバシーポリシー'), findsOneWidget);
     expect(find.text('サブスクリプションの管理'), findsOneWidget);
+  });
+
+  testWidgets('the tickets per day on the plan cards can be read', (tester) async {
+    await pumpGeneralsShop(tester, FakeStore(), const Locale('ja'));
+    for (final tickets in ['10 チケット/日', '15 チケット/日', '50 チケット/日']) {
+      final style = tester.widget<Text>(find.text(tickets)).style!;
+      expect(contrast(style.color!, AppColors.cardBackground), greaterThanOrEqualTo(4.5));
+      expect(style.fontSize, greaterThanOrEqualTo(12));
+    }
   });
 
   for (final (locale, line) in const [

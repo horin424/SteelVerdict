@@ -189,8 +189,8 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
             },
           ),
           TextButton.icon(
-            icon: const Icon(Icons.skip_next_outlined, color: AppColors.textMuted),
-            label: Text(l10n.skipAdCost, style: const TextStyle(color: AppColors.textMuted)),
+            icon: const Icon(Icons.skip_next_outlined, color: AppColors.textSecondary),
+            label: Text(l10n.skipAdCost, style: const TextStyle(color: AppColors.textSecondary)),
             onPressed: () async {
               Navigator.pop(ctx);
               await ref.read(battleControllerProvider.notifier).skipPracticeAd();

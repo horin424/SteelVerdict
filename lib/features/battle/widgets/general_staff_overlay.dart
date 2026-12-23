@@ -165,29 +165,28 @@ class _GeneralStaffOverlayState extends State<GeneralStaffOverlay>
                 const SizedBox(height: 24),
                 // Watch Ad / Skip buttons (tabletop mode)
                 if (widget.onWatchAd != null || widget.onSkip != null)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  // Below each other where one line is too narrow for both.
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
                     children: [
                       if (widget.onWatchAd != null)
                         TextButton.icon(
                           onPressed: widget.onWatchAd,
                           icon: const Icon(Icons.play_circle_outline, size: 16),
-                          label: Text(
-                            AppLocalizations.of(context)!.watchAdFree,
-                            style: AppTextStyles.labelSmall,
-                          ),
+                          label: Text(l10n.watchAdFree),
                         ),
-                      if (widget.onWatchAd != null && widget.onSkip != null)
-                        const SizedBox(width: 8),
                       if (widget.onSkip != null)
                         TextButton.icon(
                           onPressed: widget.onSkip,
-                          icon: const Icon(Icons.skip_next_outlined, size: 16),
+                          icon: const Icon(
+                            Icons.skip_next_outlined,
+                            size: 16,
+                            color: AppColors.textSecondary,
+                          ),
                           label: Text(
-                            AppLocalizations.of(context)!.skipAdCost,
-                            style: AppTextStyles.labelSmall.copyWith(
-                              color: AppColors.textMuted,
-                            ),
+                            l10n.skipAdCost,
+                            style: const TextStyle(color: AppColors.textSecondary),
                           ),
                         ),
                     ],
