@@ -52,8 +52,10 @@ class SavedStrategiesPicker extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Text(AppLocalizations.of(context)!.savedStrategiesTitle, style: AppTextStyles.headlineMedium),
-              const Spacer(),
+              Expanded(
+                child: Text(AppLocalizations.of(context)!.savedStrategiesTitle, style: AppTextStyles.headlineMedium),
+              ),
+              const SizedBox(width: 12),
               Text(AppLocalizations.of(context)!.savedStrategiesCount(strategies.length), style: AppTextStyles.bodySmall),
             ],
           ),

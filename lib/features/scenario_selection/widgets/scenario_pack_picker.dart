@@ -128,6 +128,24 @@ class _ScenarioPackPickerState extends ConsumerState<ScenarioPackPicker> {
       ));
     }
 
+    final heading = [
+      Text(l10n.packPickTitle, style: AppTextStyles.headlineLarge),
+      const SizedBox(height: 8),
+      if (choices.isEmpty)
+        Text(l10n.packPickNothing, style: AppTextStyles.bodyMedium)
+      else ...[
+        Text(l10n.packPickBody(count), style: AppTextStyles.bodySmall),
+        const SizedBox(height: 12),
+        Text(
+          l10n.packPickCount(_picked.length, count),
+          style: AppTextStyles.labelLarge.copyWith(color: AppColors.goldAccent),
+        ),
+      ],
+    ];
+    // A phone held sideways has no room for the heading above the list, so
+    // there it scrolls with the list.
+    final sideways = MediaQuery.orientationOf(context) == Orientation.landscape;
+
     return SafeArea(
       child: SizedBox(
         height: MediaQuery.of(context).size.height * 0.85,
@@ -147,18 +165,9 @@ class _ScenarioPackPickerState extends ConsumerState<ScenarioPackPicker> {
                 ),
               ),
               const SizedBox(height: 20),
-              Text(l10n.packPickTitle, style: AppTextStyles.headlineLarge),
-              const SizedBox(height: 8),
-              if (choices.isEmpty)
-                Expanded(child: Text(l10n.packPickNothing, style: AppTextStyles.bodyMedium))
-              else ...[
-                Text(l10n.packPickBody(count), style: AppTextStyles.bodySmall),
-                const SizedBox(height: 12),
-                Text(
-                  l10n.packPickCount(_picked.length, count),
-                  style: AppTextStyles.labelLarge.copyWith(color: AppColors.goldAccent),
-                ),
-                Expanded(child: ListView(children: rows)),
+              if (!sideways) ...heading,
+              Expanded(child: ListView(children: [if (sideways) ...heading, ...rows])),
+              if (choices.isNotEmpty) ...[
                 if (unlockState.error != null) ...[
                   const SizedBox(height: 8),
                   Text(

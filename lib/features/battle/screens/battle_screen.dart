@@ -8,6 +8,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/constants/route_names.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/error_snackbar.dart';
+import '../../../core/widgets/input_dialog.dart';
 import '../../../features/auth/auth_providers.dart';
 import '../../../features/home/home_providers.dart';
 import '../../../features/scenario_selection/scenario_providers.dart';
@@ -85,19 +86,20 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
     final nameController = TextEditingController();
     final saved = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.navyMid,
-        title: Text(l10n.battleSaveStrategyDialogTitle, style: AppTextStyles.headlineSmall),
-        content: TextField(
-          controller: nameController,
-          autofocus: true,
-          // The name is the phone storage key, which has a byte limit
-          // (LocalDataKeys.maxKeyBytes); 40 characters fit with room to spare.
-          maxLength: 40,
-          style: AppTextStyles.bodyMedium,
-          decoration: InputDecoration(hintText: l10n.battleSaveStrategyNameHint),
-        ),
-        actions: [
+      builder: (ctx) => InputDialog(
+        title: l10n.battleSaveStrategyDialogTitle,
+        content: [
+          TextField(
+            controller: nameController,
+            autofocus: true,
+            // The name is the phone storage key, which has a byte limit
+            // (LocalDataKeys.maxKeyBytes); 40 characters fit with room to spare.
+            maxLength: 40,
+            style: AppTextStyles.bodyMedium,
+            decoration: InputDecoration(hintText: l10n.battleSaveStrategyNameHint),
+          ),
+        ],
+        buttons: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),

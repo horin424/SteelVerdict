@@ -17,6 +17,7 @@ import '../../../features/world_setting/world_setting_providers.dart';
 import '../../../services/game_config/game_config_providers.dart';
 import '../settings_providers.dart';
 import '../tier_display_name.dart';
+import '../widgets/confirm_by_word_dialog.dart';
 import '../widgets/language_selector.dart';
 import '../../../models/user_model.dart';
 
@@ -116,103 +117,31 @@ class SettingsScreen extends ConsumerWidget {
                             isDestructive: true,
                             isLoading: settingsState.isClearingData,
                             onTap: () async {
-                              final confirmed = await showDialog<bool>(
-                                context: context,
-                                builder: (ctx) {
-                                  final controller = TextEditingController();
-                                  final confirmWord = l10n.deleteConfirmWord;
-                                  return StatefulBuilder(
-                                    builder: (ctx, setState) => AlertDialog(
-                                      backgroundColor: AppColors.navyMid,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      title: Text(
-                                        l10n.settingsDeleteAccount,
-                                        style: AppTextStyles.headlineSmall,
-                                      ),
-                                      content: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            l10n.settingsDeleteAccountConfirm,
-                                            style: AppTextStyles.bodySmall,
-                                          ),
-                                          const SizedBox(height: 12),
-                                          // Store subscriptions are billed by the
-                                          // store and outlive the account.
-                                          Text(
-                                            l10n.settingsDeleteSubscriptionNote,
-                                            style: AppTextStyles.bodySmall
-                                                .copyWith(
-                                                  color: AppColors.goldAccent,
-                                                ),
-                                          ),
-                                          LinkTextButton(
-                                            label:
-                                                l10n.shopManageSubscriptions,
-                                            url: LegalLinks.manageSubscriptions,
-                                          ),
-                                          const SizedBox(height: 8),
-                                          TextField(
-                                            controller: controller,
-                                            autofocus: true,
-                                            style: AppTextStyles.bodySmall,
-                                            decoration: InputDecoration(
-                                              hintText: l10n.deleteConfirmHint,
-                                              hintStyle: AppTextStyles.bodySmall
-                                                  .copyWith(
-                                                    color: AppColors.textMuted,
-                                                  ),
-                                              enabledBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                  color: AppColors.textMuted,
-                                                ),
-                                              ),
-                                              focusedBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                  color: AppColors.defeatRed,
-                                                ),
-                                              ),
-                                            ),
-                                            onChanged: (_) => setState(() {}),
-                                          ),
-                                        ],
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.pop(ctx, false),
-                                          child: Text(
-                                            l10n.cancel,
-                                            style: AppTextStyles.labelMedium,
-                                          ),
-                                        ),
-                                        TextButton(
-                                          onPressed:
-                                              controller.text == confirmWord
-                                              ? () => Navigator.pop(ctx, true)
-                                              : null,
-                                          child: Text(
-                                            l10n.delete,
-                                            style: AppTextStyles.labelMedium
-                                                .copyWith(
-                                                  color:
-                                                      controller.text ==
-                                                          confirmWord
-                                                      ? AppColors.defeatRed
-                                                      : AppColors.textMuted,
-                                                ),
-                                          ),
-                                        ),
-                                      ],
+                              final confirmed = await ConfirmByWordDialog.show(
+                                context,
+                                title: l10n.settingsDeleteAccount,
+                                warning: [
+                                  Text(
+                                    l10n.settingsDeleteAccountConfirm,
+                                    style: AppTextStyles.bodySmall,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  // Store subscriptions are billed by the store and
+                                  // outlive the account.
+                                  Text(
+                                    l10n.settingsDeleteSubscriptionNote,
+                                    style: AppTextStyles.bodySmall.copyWith(
+                                      color: AppColors.goldAccent,
                                     ),
-                                  );
-                                },
+                                  ),
+                                  LinkTextButton(
+                                    label: l10n.shopManageSubscriptions,
+                                    url: LegalLinks.manageSubscriptions,
+                                  ),
+                                  const SizedBox(height: 8),
+                                ],
                               );
-                              if (confirmed == true && context.mounted) {
+                              if (confirmed && context.mounted) {
                                 final success = await settingsController
                                     .deleteAccount();
                                 if (success && context.mounted) {
@@ -313,88 +242,18 @@ class SettingsScreen extends ConsumerWidget {
                             isDestructive: true,
                             isLoading: settingsState.isClearingData,
                             onTap: () async {
-                              final confirmed = await showDialog<bool>(
-                                context: context,
-                                builder: (ctx) {
-                                  final controller = TextEditingController();
-                                  final confirmWord = l10n.deleteConfirmWord;
-                                  return StatefulBuilder(
-                                    builder: (ctx, setState) => AlertDialog(
-                                      backgroundColor: AppColors.navyMid,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      title: Text(
-                                        l10n.settingsClearData,
-                                        style: AppTextStyles.headlineSmall,
-                                      ),
-                                      content: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            l10n.settingsClearDataConfirm,
-                                            style: AppTextStyles.bodySmall,
-                                          ),
-                                          const SizedBox(height: 16),
-                                          TextField(
-                                            controller: controller,
-                                            autofocus: true,
-                                            style: AppTextStyles.bodySmall,
-                                            decoration: InputDecoration(
-                                              hintText: l10n.deleteConfirmHint,
-                                              hintStyle: AppTextStyles.bodySmall
-                                                  .copyWith(
-                                                    color: AppColors.textMuted,
-                                                  ),
-                                              enabledBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                  color: AppColors.textMuted,
-                                                ),
-                                              ),
-                                              focusedBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                  color: AppColors.defeatRed,
-                                                ),
-                                              ),
-                                            ),
-                                            onChanged: (_) => setState(() {}),
-                                          ),
-                                        ],
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.pop(ctx, false),
-                                          child: Text(
-                                            l10n.cancel,
-                                            style: AppTextStyles.labelMedium,
-                                          ),
-                                        ),
-                                        TextButton(
-                                          onPressed:
-                                              controller.text == confirmWord
-                                              ? () => Navigator.pop(ctx, true)
-                                              : null,
-                                          child: Text(
-                                            l10n.delete,
-                                            style: AppTextStyles.labelMedium
-                                                .copyWith(
-                                                  color:
-                                                      controller.text ==
-                                                          confirmWord
-                                                      ? AppColors.defeatRed
-                                                      : AppColors.textMuted,
-                                                ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                },
+                              final confirmed = await ConfirmByWordDialog.show(
+                                context,
+                                title: l10n.settingsClearData,
+                                warning: [
+                                  Text(
+                                    l10n.settingsClearDataConfirm,
+                                    style: AppTextStyles.bodySmall,
+                                  ),
+                                  const SizedBox(height: 16),
+                                ],
                               );
-                              if (confirmed == true && context.mounted) {
+                              if (confirmed && context.mounted) {
                                 final success = await settingsController
                                     .clearAllData();
                                 if (success && context.mounted) {
@@ -425,97 +284,18 @@ class SettingsScreen extends ConsumerWidget {
                               title: l10n.settingsChangeRace,
                               isDestructive: true,
                               onTap: () async {
-                                final confirmed = await showDialog<bool>(
-                                  context: context,
-                                  builder: (ctx) {
-                                    final controller = TextEditingController();
-                                    final confirmWord = l10n.deleteConfirmWord;
-                                    return StatefulBuilder(
-                                      builder: (ctx, setState) => AlertDialog(
-                                        backgroundColor: AppColors.navyMid,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            16,
-                                          ),
-                                        ),
-                                        title: Text(
-                                          l10n.settingsChangeRace,
-                                          style: AppTextStyles.headlineSmall,
-                                        ),
-                                        content: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              l10n.settingsChangeRaceConfirm,
-                                              style: AppTextStyles.bodySmall,
-                                            ),
-                                            const SizedBox(height: 16),
-                                            TextField(
-                                              controller: controller,
-                                              autofocus: true,
-                                              style: AppTextStyles.bodySmall,
-                                              decoration: InputDecoration(
-                                                hintText:
-                                                    l10n.deleteConfirmHint,
-                                                hintStyle: AppTextStyles
-                                                    .bodySmall
-                                                    .copyWith(
-                                                      color:
-                                                          AppColors.textMuted,
-                                                    ),
-                                                enabledBorder:
-                                                    OutlineInputBorder(
-                                                      borderSide: BorderSide(
-                                                        color:
-                                                            AppColors.textMuted,
-                                                      ),
-                                                    ),
-                                                focusedBorder:
-                                                    OutlineInputBorder(
-                                                      borderSide: BorderSide(
-                                                        color:
-                                                            AppColors.defeatRed,
-                                                      ),
-                                                    ),
-                                              ),
-                                              onChanged: (_) => setState(() {}),
-                                            ),
-                                          ],
-                                        ),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () =>
-                                                Navigator.pop(ctx, false),
-                                            child: Text(
-                                              l10n.cancel,
-                                              style: AppTextStyles.labelMedium,
-                                            ),
-                                          ),
-                                          TextButton(
-                                            onPressed:
-                                                controller.text == confirmWord
-                                                ? () => Navigator.pop(ctx, true)
-                                                : null,
-                                            child: Text(
-                                              l10n.delete,
-                                              style: AppTextStyles.labelMedium
-                                                  .copyWith(
-                                                    color:
-                                                        controller.text ==
-                                                            confirmWord
-                                                        ? AppColors.defeatRed
-                                                        : AppColors.textMuted,
-                                                  ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  },
+                                final confirmed = await ConfirmByWordDialog.show(
+                                  context,
+                                  title: l10n.settingsChangeRace,
+                                  warning: [
+                                    Text(
+                                      l10n.settingsChangeRaceConfirm,
+                                      style: AppTextStyles.bodySmall,
+                                    ),
+                                    const SizedBox(height: 16),
+                                  ],
                                 );
-                                if (confirmed == true && context.mounted) {
+                                if (confirmed && context.mounted) {
                                   final storage = ref.read(
                                     hiveStorageServiceProvider,
                                   );
@@ -672,11 +452,13 @@ class SettingsScreen extends ConsumerWidget {
   ) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: AppColors.navyMid,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => Padding(
+      builder: (_) => SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,

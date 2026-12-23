@@ -4,6 +4,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/widgets/input_dialog.dart';
 import '../auth_providers.dart';
 
 /// 「パスワードを忘れた方」 on the sign-in form: Firebase mails a link to a page
@@ -75,47 +76,48 @@ class _PasswordResetDialogState extends ConsumerState<PasswordResetDialog> {
     final sentTo = _sentTo;
     final problem = _problem;
 
-    return AlertDialog(
-      backgroundColor: AppColors.navyMid,
+    return InputDialog(
+      title: l10n.authResetTitle,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      scrollable: true,
-      title: Text(l10n.authResetTitle, style: AppTextStyles.headlineSmall),
-      content: sentTo != null
-          ? Text(l10n.authResetSent(sentTo), style: AppTextStyles.bodyMedium)
-          : Form(
-              key: _formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.authResetIntro, style: AppTextStyles.bodyMedium),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _emailController,
-                    enabled: !_sending,
-                    autofocus: widget.email.isEmpty,
-                    autocorrect: false,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.send,
-                    style: AppTextStyles.bodyMedium,
-                    decoration: InputDecoration(
-                      labelText: l10n.authEmail,
-                      errorMaxLines: 3,
-                    ),
-                    validator: (v) => Validators.validateEmail(v, l10n: l10n),
-                    onFieldSubmitted: (_) => _send(),
+      content: [
+        if (sentTo != null)
+          Text(l10n.authResetSent(sentTo), style: AppTextStyles.bodyMedium)
+        else
+          Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.authResetIntro, style: AppTextStyles.bodyMedium),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _emailController,
+                  enabled: !_sending,
+                  autofocus: widget.email.isEmpty,
+                  autocorrect: false,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.send,
+                  style: AppTextStyles.bodyMedium,
+                  decoration: InputDecoration(
+                    labelText: l10n.authEmail,
+                    errorMaxLines: 3,
                   ),
-                  if (problem != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      _problemText(l10n, problem),
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.warRedBright),
-                    ),
-                  ],
+                  validator: (v) => Validators.validateEmail(v, l10n: l10n),
+                  onFieldSubmitted: (_) => _send(),
+                ),
+                if (problem != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    _problemText(l10n, problem),
+                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.warRedBright),
+                  ),
                 ],
-              ),
+              ],
             ),
-      actions: [
+          ),
+      ],
+      buttons: [
         if (sentTo != null)
           TextButton(
             onPressed: () => Navigator.pop(context, sentTo),

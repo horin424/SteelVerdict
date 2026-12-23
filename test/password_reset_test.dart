@@ -225,9 +225,16 @@ void main() {
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         await show(tester, lang, const PasswordResetDialog(), size: const Size(320, 568));
 
+        Future<void> scrollTo(String label) async {
+          await tester.ensureVisible(dialogButton(label));
+          await tester.pump();
+          expect(dialogButton(label).hitTestable(), findsOneWidget);
+        }
+
         Future<void> send() async {
-          expect(dialogButton(t['cancel']!).hitTestable(), findsOneWidget);
-          await tester.tap(dialogButton(t['send']!).hitTestable());
+          await scrollTo(t['cancel']!);
+          await scrollTo(t['send']!);
+          await tester.tap(dialogButton(t['send']!));
           await tester.pumpAndSettle();
         }
 
