@@ -102,7 +102,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authCreateAccount => 'アカウント作成';
 
   @override
-  String get authTerms => '続けることで利用規約とプライバシーポリシーに同意します';
+  String get authTerms => '続けることで\n利用規約とプライバシーポリシーに同意します';
 
   @override
   String get authEmail => 'メールアドレス';

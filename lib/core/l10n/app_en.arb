@@ -94,7 +94,7 @@
   "authCreateAccount": "Create Account",
   "@authCreateAccount": { "description": "Create account button label" },
 
-  "authTerms": "By continuing, you agree to our Terms & Privacy Policy",
+  "authTerms": "By continuing, you agree to our\nTerms & Privacy Policy",
   "@authTerms": { "description": "Terms agreement text" },
 
   "authEmail": "Email",

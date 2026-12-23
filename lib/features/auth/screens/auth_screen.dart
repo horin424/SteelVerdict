@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/constants/route_names.dart';
+import '../../../core/utils/legal_links.dart';
 import '../../../core/widgets/error_snackbar.dart';
+import '../../../core/widgets/link_text_button.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../auth_providers.dart';
 import '../widgets/login_form.dart';
@@ -234,9 +236,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                           child: Text(
                             l10n.authContinueGuest,
                             style: AppTextStyles.bodySmall.copyWith(
-                              color: AppColors.textMuted,
+                              color: AppColors.textPrimary,
                               decoration: TextDecoration.underline,
-                              decorationColor: AppColors.textMuted,
+                              decorationColor: AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -312,18 +314,28 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                   ),
                 ],
 
-                const SizedBox(height: 32),
-                Center(
-                  child: Text(
-                    l10n.authTerms,
-                    style: AppTextStyles.labelSmall.copyWith(
-                      color: AppColors.textMuted,
-                      fontSize: 10,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
                 const SizedBox(height: 24),
+                Text(
+                  l10n.authTerms,
+                  style: AppTextStyles.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
+                // A new player has to be able to read both before agreeing.
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  children: [
+                    LinkTextButton(
+                      label: l10n.shopTermsOfUse,
+                      url: LegalLinks.termsOfUse,
+                      style: AppTextStyles.bodySmall,
+                    ),
+                    LinkTextButton(
+                      label: l10n.settingsPrivacyPolicy,
+                      url: LegalLinks.privacyPolicy,
+                      style: AppTextStyles.bodySmall,
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

@@ -287,7 +287,7 @@ abstract class AppLocalizations {
   /// Terms agreement text
   ///
   /// In en, this message translates to:
-  /// **'By continuing, you agree to our Terms & Privacy Policy'**
+  /// **'By continuing, you agree to our\nTerms & Privacy Policy'**
   String get authTerms;
 
   /// Email field label

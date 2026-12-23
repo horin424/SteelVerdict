@@ -34,7 +34,7 @@
   "authContinueGuest": "ゲストとして続ける",
   "authGuestWarning": "ゲストアカウントはアプリをアンインストールするとデータが失われる可能性があります。",
   "authCreateAccount": "アカウント作成",
-  "authTerms": "続けることで利用規約とプライバシーポリシーに同意します",
+  "authTerms": "続けることで\n利用規約とプライバシーポリシーに同意します",
   "authEmail": "メールアドレス",
   "authPassword": "パスワード",
   "authAnonymousWarning": "ゲストアカウントはデータが失われる可能性があります。メールを登録して進捗を保護してください。",

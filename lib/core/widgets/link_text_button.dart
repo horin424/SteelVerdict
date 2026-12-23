@@ -7,10 +7,13 @@ import 'error_snackbar.dart';
 
 /// A small underlined link that opens [url] outside the app.
 class LinkTextButton extends StatelessWidget {
-  const LinkTextButton({super.key, required this.label, required this.url});
+  const LinkTextButton({super.key, required this.label, required this.url, this.style});
 
   final String label;
   final String url;
+
+  /// The size of the text around it; the smallest one if not given.
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +27,7 @@ class LinkTextButton extends StatelessWidget {
       style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
       child: Text(
         label,
-        style: AppTextStyles.labelSmall.copyWith(
+        style: (style ?? AppTextStyles.labelSmall).copyWith(
           color: AppColors.goldAccent,
           decoration: TextDecoration.underline,
           decorationColor: AppColors.goldAccent,

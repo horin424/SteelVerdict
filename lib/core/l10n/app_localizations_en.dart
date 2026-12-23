@@ -104,7 +104,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authTerms =>
-      'By continuing, you agree to our Terms & Privacy Policy';
+      'By continuing, you agree to our\nTerms & Privacy Policy';
 
   @override
   String get authEmail => 'Email';
