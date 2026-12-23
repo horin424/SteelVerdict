@@ -187,6 +187,9 @@
   "homeDailyAlreadyClaimed": "Daily reward already claimed.",
   "@homeDailyAlreadyClaimed": { "description": "Daily reward already claimed message" },
 
+  "homeDailyFailed": "The daily reward couldn't be claimed. Check your connection and try again.",
+  "@homeDailyFailed": { "description": "The server couldn't add today's tickets, for example without a connection" },
+
   "homeDailySuccess": "Daily reward claimed! +{count} tickets",
   "@homeDailySuccess": {
     "description": "Daily reward success message; count = tickets the server added (depends on the plan)",
@@ -888,6 +891,9 @@
   "shopAutoRenew": "Subscriptions auto-renew unless cancelled. Prices vary by region.",
   "@shopAutoRenew": { "description": "Auto-renew disclaimer" },
 
+  "shopNoPrices": "The prices couldn't be loaded from the store. Check your connection and try again.",
+  "@shopNoPrices": { "description": "The app store gave no prices, so nothing can be bought; next to it the button 'retry'" },
+
   "shopMostPopular": "MOST POPULAR",
   "@shopMostPopular": { "description": "Most popular badge on subscription" },
 
@@ -1159,6 +1165,8 @@
   "@battleSaveStrategyNameHint": { "description": "Strategy name input hint" },
   "battleSaveStrategySuccess": "Strategy saved!",
   "@battleSaveStrategySuccess": { "description": "Strategy saved success message" },
+  "battleSaveStrategyEmpty": "Write your strategy first, then save it.",
+  "@battleSaveStrategyEmpty": { "description": "Save Strategy was pressed while the strategy field is empty" },
   "battleSaveStrategyLimitReached": "Save limit reached. Upgrade your plan to save more strategies.",
   "@battleSaveStrategyLimitReached": { "description": "Strategy save limit error" },
   "xShareRewardEarned": "+1 ticket earned for sharing to X!",

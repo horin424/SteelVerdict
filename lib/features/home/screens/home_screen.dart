@@ -43,6 +43,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }, fireImmediately: true);
   }
 
+  Future<void> _claimDailyReward() async {
+    final l10n = AppLocalizations.of(context)!;
+    final added = await ref.read(homeControllerProvider.notifier).claimDailyReward();
+    if (!mounted) return;
+    switch (added) {
+      case null:
+        ErrorSnackbar.showError(context, l10n.homeDailyFailed);
+      case 0:
+        ErrorSnackbar.showError(context, l10n.homeDailyAlreadyClaimed);
+      case final int tickets:
+        // The number the server added (1 on the free plan, 10 / 15 / 50 on the
+        // paid ones), not a fixed "+3".
+        ErrorSnackbar.showSuccess(context, l10n.homeDailySuccess(tickets));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -337,7 +353,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   gradient: const LinearGradient(
                     colors: [Color(0xFF3B82F6), Color(0xFF60A5FA)],
                   ),
-                  trailing: isDailyAvailable
+                  trailing: homeState.isClaimingReward
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : isDailyAvailable
                       ? Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
@@ -363,29 +385,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                         )
                       : null,
-                  onTap: () async {
-                    if (!isDailyAvailable) {
-                      ErrorSnackbar.showError(
-                        context,
-                        l10n.homeDailyAlreadyClaimed,
-                      );
-                      return;
-                    }
-                    final controller = ref.read(
-                      homeControllerProvider.notifier,
-                    );
-                    final added = await controller.claimDailyReward();
-                    if (added != null && context.mounted) {
-                      // The number the server added (1 on the free plan,
-                      // 10 / 15 / 50 on the paid ones), not a fixed "+3".
-                      ErrorSnackbar.showSuccess(
-                        context,
-                        l10n.homeDailySuccess(added),
-                      );
-                      ref.invalidate(currentUserModelProvider);
-                      ref.invalidate(dailyRewardAvailableProvider);
-                    }
-                  },
+                  onTap: homeState.isClaimingReward ? null : _claimDailyReward,
                 ),
                 if (AppConstants.pvpEnabled) ...[
                   const SizedBox(height: 10),
@@ -800,7 +800,7 @@ class _QuickActionButton extends StatelessWidget {
   final IconData icon;
   final LinearGradient gradient;
   final Widget? trailing;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _QuickActionButton({
     required this.label,

@@ -29,6 +29,7 @@ import 'package:strategy_game/services/auth/auth_service.dart';
 import 'package:strategy_game/services/game_config/game_config_providers.dart';
 import 'package:strategy_game/services/local_storage/hive_storage_service.dart';
 import 'package:strategy_game/services/purchase/iap_purchase_service.dart';
+import 'package:strategy_game/services/purchase/purchase_service.dart';
 import 'package:strategy_game/services/remote_config/remote_config_service.dart';
 import 'package:strategy_game/services/sound/sound_service.dart';
 import 'package:strategy_game/services/sound/sound_service_provider.dart';
@@ -128,10 +129,44 @@ class _Saved extends HiveStorageService {
   @override
   List<MapEntry<String, String>> getStrategies() => strategies.entries.toList();
   @override
+  Future<void> saveStrategy(String name, String text) async =>
+      strategies[name] = text;
+  @override
   Future<void> clearAll() async => deleted.add('all saved data');
   @override
   Future<void> deleteRace(String worldviewKey) async =>
       deleted.add('race of $worldviewKey');
+}
+
+/// What the store asks for each product.
+final storePrices = [
+  for (final (id, price) in const [
+    (ProductIds.sub500Monthly, '¥500'),
+    (ProductIds.sub1000Monthly, '¥1,000'),
+    (ProductIds.sub3000Monthly, '¥3,000'),
+    (ProductIds.tickets10, '¥240'),
+    (ProductIds.tickets30, '¥600'),
+    (ProductIds.scenarioPack1, '¥480'),
+  ])
+    ProductDetails(
+      id: id,
+      title: '',
+      description: '',
+      price: price,
+      rawPrice: 1,
+      currencyCode: 'JPY',
+    ),
+];
+
+class _Store implements PurchaseService {
+  _Store(this.answer);
+  final Future<List<ProductDetails>> Function() answer;
+  @override
+  Stream<PurchaseOutcome> get outcomes => const Stream.empty();
+  @override
+  Future<List<ProductDetails>> getProducts() => answer();
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
 }
 
 class _Remote implements RemoteConfigService {
@@ -174,8 +209,10 @@ Future<void> loadAppFonts() async {
 }
 
 /// Starts the app on a phone of [size] and opens the pages of [path] one after
-/// another. [account] is what the server has about the player. What the app
-/// deletes is noted in [deleted].
+/// another. [account] is what the server has about the player: it is read again
+/// whenever the app asks, and the first time once [accountArrives]. [store]
+/// answers with the prices, [claimDaily] is the server's answer to the daily
+/// ticket. What the app deletes is noted in [deleted].
 Future<void> openApp(
   WidgetTester tester,
   List<String> path, {
@@ -184,7 +221,10 @@ Future<void> openApp(
   bool signedIn = true,
   bool hasRace = true,
   Map<String, dynamic> account = const {},
+  Future<void>? accountArrives,
   Map<String, String> strategies = const {},
+  Future<List<ProductDetails>> Function()? store,
+  Future<Map<String, dynamic>> Function()? claimDaily,
   List<String>? deleted,
   GameConfigModel? config,
 }) async {
@@ -193,14 +233,20 @@ Future<void> openApp(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearAllTestValues);
   holdPhone(tester, size);
-  final user = UserModel.fromJson({'uid': 'u1', 'ticketCount': 3, ...account});
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         authServiceProvider.overrideWithValue(
           _Auth(signedIn ? _Guest() : null),
         ),
-        currentUserModelProvider.overrideWith((ref) async => user),
+        currentUserModelProvider.overrideWith((ref) async {
+          await accountArrives;
+          return UserModel.fromJson({
+            'uid': 'u1',
+            'ticketCount': 3,
+            ...account,
+          });
+        }),
         hiveStorageServiceProvider.overrideWithValue(
           _Saved(hasRace: hasRace, strategies: strategies, deleted: deleted),
         ),
@@ -212,18 +258,11 @@ Future<void> openApp(
           () => Stream.value(config ?? GameConfigModel.defaults()),
         ),
         localeProvider.overrideWith((ref) => Locale(lang)),
-        purchaseServiceProvider.overrideWithValue(null),
-        productsProvider.overrideWith(
-          (ref) async => [
-            ProductDetails(
-              id: ProductIds.scenarioPack1,
-              title: '',
-              description: '',
-              price: '¥480',
-              rawPrice: 480,
-              currencyCode: 'JPY',
-            ),
-          ],
+        purchaseServiceProvider.overrideWithValue(
+          _Store(store ?? () async => storePrices),
+        ),
+        claimDailyCallProvider.overrideWithValue(
+          claimDaily ?? () async => const {'ticketsAdded': 1},
         ),
         analyticsServiceProvider.overrideWithValue(_Analytics()),
         soundServiceProvider.overrideWithValue(_Silence()),

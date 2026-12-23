@@ -8,6 +8,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../scenario_providers.dart';
 import '../../shop/purchase_messages.dart';
 import '../../shop/shop_providers.dart';
+import '../../shop/widgets/no_prices_note.dart';
 import '../../../services/purchase/iap_purchase_service.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../auth/auth_providers.dart';
@@ -140,6 +141,7 @@ class UnlockDialog extends ConsumerWidget {
                 if (outcome.isGranted) await _choose(context);
               },
             ),
+            const NoPricesNote(margin: EdgeInsets.only(top: 12)),
           ],
 
           if (unlockState.error != null) ...[

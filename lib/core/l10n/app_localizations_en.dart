@@ -201,6 +201,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeDailyAlreadyClaimed => 'Daily reward already claimed.';
 
   @override
+  String get homeDailyFailed =>
+      'The daily reward couldn\'t be claimed. Check your connection and try again.';
+
+  @override
   String homeDailySuccess(int count) {
     return 'Daily reward claimed! +$count tickets';
   }
@@ -911,6 +915,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Subscriptions auto-renew unless cancelled. Prices vary by region.';
 
   @override
+  String get shopNoPrices =>
+      'The prices couldn\'t be loaded from the store. Check your connection and try again.';
+
+  @override
   String get shopMostPopular => 'MOST POPULAR';
 
   @override
@@ -1215,6 +1223,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get battleSaveStrategySuccess => 'Strategy saved!';
+
+  @override
+  String get battleSaveStrategyEmpty =>
+      'Write your strategy first, then save it.';
 
   @override
   String get battleSaveStrategyLimitReached =>

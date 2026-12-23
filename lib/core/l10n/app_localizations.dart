@@ -458,6 +458,12 @@ abstract class AppLocalizations {
   /// **'Daily reward already claimed.'**
   String get homeDailyAlreadyClaimed;
 
+  /// The server couldn't add today's tickets, for example without a connection
+  ///
+  /// In en, this message translates to:
+  /// **'The daily reward couldn\'t be claimed. Check your connection and try again.'**
+  String get homeDailyFailed;
+
   /// Daily reward success message; count = tickets the server added (depends on the plan)
   ///
   /// In en, this message translates to:
@@ -1772,6 +1778,12 @@ abstract class AppLocalizations {
   /// **'Subscriptions auto-renew unless cancelled. Prices vary by region.'**
   String get shopAutoRenew;
 
+  /// The app store gave no prices, so nothing can be bought; next to it the button 'retry'
+  ///
+  /// In en, this message translates to:
+  /// **'The prices couldn\'t be loaded from the store. Check your connection and try again.'**
+  String get shopNoPrices;
+
   /// Most popular badge on subscription
   ///
   /// In en, this message translates to:
@@ -2365,6 +2377,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Strategy saved!'**
   String get battleSaveStrategySuccess;
+
+  /// Save Strategy was pressed while the strategy field is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Write your strategy first, then save it.'**
+  String get battleSaveStrategyEmpty;
 
   /// Strategy save limit error
   ///

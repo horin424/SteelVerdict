@@ -64,6 +64,7 @@
   "homeDailyMissions": "デイリーミッション",
   "homeReady": "受取可",
   "homeDailyAlreadyClaimed": "デイリー報酬は既に受け取り済みです。",
+  "homeDailyFailed": "デイリー報酬を受け取れませんでした。通信状況を確認して、もう一度お試しください。",
   "homeDailySuccess": "デイリー報酬を受け取りました！+{count}チケット",
   "homeLeaderboard": "リーダーボード",
   "homeRecommended": "おすすめ",
@@ -306,6 +307,7 @@
   "shopAncientBattles": "古代バトルパック",
   "shopAncientBattlesDesc": "歴史的シナリオ5つを解放",
   "shopAutoRenew": "サブスクリプションはキャンセルしない限り自動更新されます。価格は地域によって異なります。",
+  "shopNoPrices": "ストアから価格を取得できませんでした。通信状況を確認して、もう一度お試しください。",
   "shopMostPopular": "人気No.1",
   "shopSubscribe": "登録する",
 
@@ -425,6 +427,7 @@
   "battleSaveStrategyDialogTitle": "戦略を保存",
   "battleSaveStrategyNameHint": "戦略名を入力...",
   "battleSaveStrategySuccess": "戦略を保存しました！",
+  "battleSaveStrategyEmpty": "戦略を入力してから保存してください。",
   "battleSaveStrategyLimitReached": "保存上限に達しました。上位プランにアップグレードするとより多く保存できます。",
   "xShareRewardEarned": "Xへのシェアでチケット+1獲得！",
   "xShareRewardAlreadyClaimed": "本日のXシェア報酬はすでに受け取り済みです。",

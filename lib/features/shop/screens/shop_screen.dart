@@ -12,6 +12,7 @@ import '../../../services/purchase/iap_purchase_service.dart';
 import '../../scenario_selection/widgets/scenario_pack_picker.dart';
 import '../purchase_messages.dart';
 import '../shop_providers.dart';
+import '../widgets/no_prices_note.dart';
 import '../widgets/subscription_plan_card.dart';
 import '../widgets/one_time_purchase_tile.dart';
 
@@ -71,6 +72,8 @@ class ShopScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const NoPricesNote(margin: EdgeInsets.only(bottom: 24)),
+
             // Subscriptions section
             Text(
               l10n.shopSubscriptions,

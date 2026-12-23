@@ -8,7 +8,6 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/constants/route_names.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/error_snackbar.dart';
-import '../../../core/widgets/input_dialog.dart';
 import '../../../features/auth/auth_providers.dart';
 import '../../../features/home/home_providers.dart';
 import '../../../features/scenario_selection/scenario_providers.dart';
@@ -18,6 +17,7 @@ import '../battle_providers.dart';
 import '../../../services/sound/sound_service.dart';
 import '../../../services/sound/sound_service_provider.dart';
 import '../widgets/strategy_input_field.dart';
+import '../widgets/strategy_name_dialog.dart';
 import '../widgets/saved_strategies_picker.dart';
 import '../widgets/battle_stats_summary.dart';
 import '../widgets/general_staff_overlay.dart';
@@ -65,7 +65,10 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
   Future<void> _saveCurrentStrategy() async {
     final l10n = AppLocalizations.of(context)!;
     final text = _strategyController.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty) {
+      ErrorSnackbar.showError(context, l10n.battleSaveStrategyEmpty);
+      return;
+    }
 
     // Check tier limit
     final storageService = ref.read(hiveStorageServiceProvider);
@@ -83,38 +86,10 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
       return;
     }
 
-    final nameController = TextEditingController();
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => InputDialog(
-        title: l10n.battleSaveStrategyDialogTitle,
-        content: [
-          TextField(
-            controller: nameController,
-            autofocus: true,
-            // The name is the phone storage key, which has a byte limit
-            // (LocalDataKeys.maxKeyBytes); 40 characters fit with room to spare.
-            maxLength: 40,
-            style: AppTextStyles.bodyMedium,
-            decoration: InputDecoration(hintText: l10n.battleSaveStrategyNameHint),
-          ),
-        ],
-        buttons: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.save, style: const TextStyle(color: AppColors.goldAccent)),
-          ),
-        ],
-      ),
-    );
-    final strategyName = nameController.text.trim();
-    nameController.dispose();
-
-    if (saved == true && strategyName.isNotEmpty && mounted) {
-      await storageService.saveStrategy(strategyName, text);
-      if (mounted) ErrorSnackbar.showSuccess(context, l10n.battleSaveStrategySuccess);
-    }
+    final name = await StrategyNameDialog.show(context);
+    if (name == null) return;
+    await storageService.saveStrategy(name, text);
+    if (mounted) ErrorSnackbar.showSuccess(context, l10n.battleSaveStrategySuccess);
   }
 
   Future<void> _submit() async {

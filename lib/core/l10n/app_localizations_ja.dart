@@ -196,6 +196,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeDailyAlreadyClaimed => 'デイリー報酬は既に受け取り済みです。';
 
   @override
+  String get homeDailyFailed => 'デイリー報酬を受け取れませんでした。通信状況を確認して、もう一度お試しください。';
+
+  @override
   String homeDailySuccess(int count) {
     return 'デイリー報酬を受け取りました！+$countチケット';
   }
@@ -883,6 +886,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shopAutoRenew => 'サブスクリプションはキャンセルしない限り自動更新されます。価格は地域によって異なります。';
 
   @override
+  String get shopNoPrices => 'ストアから価格を取得できませんでした。通信状況を確認して、もう一度お試しください。';
+
+  @override
   String get shopMostPopular => '人気No.1';
 
   @override
@@ -1180,6 +1186,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get battleSaveStrategySuccess => '戦略を保存しました！';
+
+  @override
+  String get battleSaveStrategyEmpty => '戦略を入力してから保存してください。';
 
   @override
   String get battleSaveStrategyLimitReached =>

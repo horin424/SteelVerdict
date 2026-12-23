@@ -58,11 +58,16 @@ void _announce(PurchaseOutcome outcome) {
   if (message != null) ErrorSnackbar.showSuccess(context, message);
 }
 
-// Products provider
-final productsProvider = FutureProvider<List<ProductDetails>>((ref) async {
+/// The products with the store's prices; empty when the store couldn't be
+/// asked. Kept once all are there. Until then the store is asked again whenever
+/// a page needs them: one failed try left the shop without prices until the app
+/// was restarted.
+final productsProvider = FutureProvider.autoDispose<List<ProductDetails>>((ref) async {
   final purchaseService = ref.watch(purchaseServiceProvider);
   if (purchaseService == null) return const [];
-  return await purchaseService.getProducts();
+  final products = await purchaseService.getProducts();
+  if ({for (final p in products) p.id}.containsAll(ProductIds.all)) ref.keepAlive();
+  return products;
 });
 
 // Purchase controller state
