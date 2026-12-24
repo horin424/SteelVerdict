@@ -7,6 +7,7 @@ import 'ad_tickets.dart';
 import '../../services/ads/ad_service.dart';
 import '../../services/ads/admob_ad_service.dart';
 import '../../services/analytics/analytics_service.dart';
+import '../../services/sound/sound_service_provider.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/date_utils.dart';
 import '../splash/splash_providers.dart';
@@ -18,8 +19,10 @@ final analyticsServiceProvider = Provider<AnalyticsService>((ref) {
 
 // Ad service provider
 final adServiceProvider = Provider<AdService>((ref) {
-  final remoteConfig = ref.watch(remoteConfigServiceProvider);
-  return AdMobAdService(remoteConfigService: remoteConfig);
+  return AdMobAdService(
+    remoteConfigService: ref.watch(remoteConfigServiceProvider),
+    soundService: ref.watch(soundServiceProvider),
+  );
 });
 
 // Ticket count provider (from user model)
