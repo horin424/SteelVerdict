@@ -20,7 +20,6 @@ class RouteNames {
   static const String settings = '/settings';
   static const String shop = '/shop';
   static const String helpCenter = '/help-center';
-  static const String privacyPolicy = '/privacy-policy';
   static const String adminPanel = '/admin';
   static const String adminWorldviews = '/admin/worldviews';
   static const String adminScenarios = '/admin/scenarios';

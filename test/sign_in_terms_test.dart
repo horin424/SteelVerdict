@@ -3,7 +3,6 @@
 // both pages there. The line and the guest link were too faint (2.2 to 1), and
 // neither page could be opened before signing in.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:strategy_game/app.dart' show appScaffoldMessengerKey;
@@ -14,8 +13,7 @@ import 'package:strategy_game/features/auth/screens/auth_screen.dart';
 import 'package:strategy_game/services/auth/auth_service.dart';
 
 import 'contrast.dart';
-
-const _site = 'https://steelverdict-81c34.web.app';
+import 'opened_links.dart';
 
 const _texts = {
   'ja': (
@@ -55,23 +53,7 @@ Future<List<String>> _show(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-  final opened = <String>[];
-  const channel = MethodChannel('plugins.flutter.io/url_launcher');
-  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
-    call,
-  ) async {
-    if (call.method == 'launch') {
-      opened.add((call.arguments as Map)['url'] as String);
-    }
-    return works;
-  });
-  addTearDown(
-    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      channel,
-      null,
-    ),
-  );
-
+  final opened = noteOpenedLinks(tester, works: works);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [authServiceProvider.overrideWithValue(_NoAuth())],
@@ -100,10 +82,11 @@ Future<void> _openBoth(WidgetTester tester, String lang) async {
 }
 
 void main() {
-  const pages = ['$_site/terms.html', '$_site/privacy.html'];
-
   for (final lang in _texts.keys) {
     final t = _texts[lang]!;
+    // The website's pages begin with the Japanese text.
+    final place = lang == 'en' ? '#en' : '';
+    final pages = ['$website/terms.html$place', '$website/privacy.html$place'];
 
     testWidgets('the guest link and the terms line are readable ($lang)', (
       tester,

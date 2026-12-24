@@ -21,7 +21,6 @@ import '../../features/war_history/screens/war_history_detail_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../features/shop/screens/shop_screen.dart';
 import '../../features/settings/screens/help_center_screen.dart';
-import '../../features/settings/screens/privacy_policy_screen.dart';
 import '../../features/admin/screens/admin_panel_screen.dart';
 import '../../features/admin/screens/admin_worldview_editor.dart';
 import '../../features/admin/screens/admin_scenario_editor.dart';
@@ -184,11 +183,6 @@ GoRouter createRouter(Ref ref) {
         path: RouteNames.helpCenter,
         name: 'helpCenter',
         builder: (context, state) => const HelpCenterScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.privacyPolicy,
-        name: 'privacyPolicy',
-        builder: (context, state) => const PrivacyPolicyScreen(),
       ),
       // Admin panel routes
       GoRoute(

@@ -152,7 +152,6 @@ void testSmallScreens(String lang) {
     ('worlds', RouteNames.worldSetting),
     ('history', RouteNames.warHistory),
     ('help', RouteNames.helpCenter),
-    ('privacy', RouteNames.privacyPolicy),
     ('link the account', RouteNames.accountLink),
   ]) {
     testPage(name, [RouteNames.home, page]);

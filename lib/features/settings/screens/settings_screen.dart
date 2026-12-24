@@ -215,7 +215,8 @@ class SettingsScreen extends ConsumerWidget {
                             icon: Icons.privacy_tip_outlined,
                             iconColor: AppColors.textSecondary,
                             title: l10n.settingsPrivacyPolicy,
-                            onTap: () => context.push(RouteNames.privacyPolicy),
+                            onTap: () =>
+                                openLink(context, LegalLinks.privacyPolicy),
                           ),
                           _Divider(),
                           _SettingRow(
