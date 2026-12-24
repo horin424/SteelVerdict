@@ -10,7 +10,6 @@ import '../../../core/constants/route_names.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/error_snackbar.dart';
 import '../../../features/auth/auth_providers.dart';
-import '../../../features/home/home_providers.dart';
 import '../../../features/scenario_selection/scenario_providers.dart';
 import '../../../features/splash/splash_providers.dart';
 import '../../../models/user_model.dart';
@@ -171,8 +170,13 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
             label: Text(l10n.skipAdCost, style: const TextStyle(color: AppColors.textSecondary)),
             onPressed: () async {
               Navigator.pop(ctx);
-              await ref.read(battleControllerProvider.notifier).skipPracticeAd();
-              if (mounted) await _runBattle(strategy);
+              final skipped = await ref.read(battleControllerProvider.notifier).skipPracticeAd();
+              if (!mounted) return;
+              if (skipped) {
+                await _runBattle(strategy);
+              } else {
+                ErrorSnackbar.showError(context, l10n.skipAdNoTickets);
+              }
             },
           ),
         ],
@@ -299,11 +303,7 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
         GeneralStaffOverlay(
           isVisible: battleState.isSubmitting && widget.gameMode == 'tabletop',
           onWatchAd: widget.gameMode == 'tabletop'
-              ? () async {
-                  final adService = ref.read(adServiceProvider);
-                  await adService.loadInterstitialAd();
-                  await adService.showInterstitialAd();
-                }
+              ? () => ref.read(battleControllerProvider.notifier).watchTabletopAd()
               : null,
           onSkip: widget.gameMode == 'tabletop'
               ? () async {

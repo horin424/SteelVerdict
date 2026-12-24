@@ -58,7 +58,7 @@ void main() {
               lang,
               GeneralStaffOverlay(
                 isVisible: true,
-                onWatchAd: () => chosen.add(0),
+                onWatchAd: () async => chosen.add(0),
                 onSkip: () => chosen.add(1),
               ),
             ),

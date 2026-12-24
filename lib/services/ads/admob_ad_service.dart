@@ -1,23 +1,36 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../remote_config/remote_config_service.dart';
 import '../sound/sound_service.dart';
 import 'ad_service.dart';
 
 class AdMobAdService implements AdService {
+  /// The longest wait for an interstitial ad the player has chosen to watch.
+  static const _longestWait = Duration(seconds: 8);
+
+  /// Google: "ads expire after an hour"
+  /// (https://developers.google.com/admob/android/interstitial).
+  static const _adLifetime = Duration(hours: 1);
+
   final RemoteConfigService _remoteConfigService;
   final SoundService _soundService;
+  final DateTime Function() _now;
 
   RewardedAd? _rewardedAd;
   InterstitialAd? _interstitialAd;
+  late DateTime _interstitialLoadedAt;
+  Future<void>? _interstitialRequest;
   bool _isRewardedLoaded = false;
-  bool _isInterstitialLoaded = false;
 
   AdMobAdService({
     required RemoteConfigService remoteConfigService,
     required SoundService soundService,
+    DateTime Function() now = DateTime.now,
   })  : _remoteConfigService = remoteConfigService,
-        _soundService = soundService {
+        _soundService = soundService,
+        _now = now {
     MobileAds.instance.initialize();
   }
 
@@ -110,53 +123,81 @@ class AdMobAdService implements AdService {
 
   @override
   Future<void> loadInterstitialAd() async {
+    final ad = _interstitialAd;
+    if (ad != null) {
+      if (_now().difference(_interstitialLoadedAt) < _adLifetime) return;
+      _interstitialAd = null;
+      ad.dispose();
+    }
+    await (_interstitialRequest ??= _requestInterstitialAd()
+        .whenComplete(() => _interstitialRequest = null));
+  }
+
+  /// Ends with Google's answer.
+  Future<void> _requestInterstitialAd() async {
+    final answer = Completer<void>();
     try {
       await InterstitialAd.load(
         adUnitId: _interstitialAdUnitId,
         request: const AdRequest(),
         adLoadCallback: InterstitialAdLoadCallback(
           onAdLoaded: (ad) {
+            _interstitialAd?.dispose(); // This one took more than a minute.
             _interstitialAd = ad;
-            _isInterstitialLoaded = true;
+            _interstitialLoadedAt = _now();
             debugPrint('Interstitial ad loaded');
+            answer.complete();
           },
           onAdFailedToLoad: (error) {
-            _isInterstitialLoaded = false;
             debugPrint('Interstitial ad failed to load: $error');
+            answer.complete();
           },
         ),
       );
+      // Without an answer the next try asks anew.
+      await answer.future.timeout(const Duration(minutes: 1));
     } catch (e) {
       debugPrint('loadInterstitialAd error: $e');
     }
   }
 
+  /// The player is in another app, or the screen is off.
+  bool get _appIsLeft {
+    final state = WidgetsBinding.instance.lifecycleState;
+    return state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused;
+  }
+
   @override
-  Future<void> showInterstitialAd() async {
-    if (_interstitialAd == null || !_isInterstitialLoaded) {
+  Future<void> showInterstitialAd({bool Function()? stillWanted}) async {
+    await loadInterstitialAd().timeout(
+      _longestWait,
+      onTimeout: () => debugPrint('Interstitial ad takes too long'),
+    );
+    final ad = _interstitialAd;
+    if (ad == null) {
       debugPrint('Interstitial ad not loaded');
       return;
     }
+    // Too late for this time. The ad is kept for the next.
+    if (_appIsLeft || !(stillWanted?.call() ?? true)) return;
 
-    _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
+    _interstitialAd = null; // It can be shown only once.
+    ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdShowedFullScreenContent: (_) => _soundService.adOpened(),
       onAdDismissedFullScreenContent: (ad) {
         _soundService.adClosed();
         ad.dispose();
-        _interstitialAd = null;
-        _isInterstitialLoaded = false;
         loadInterstitialAd(); // Pre-load next
       },
       onAdFailedToShowFullScreenContent: (ad, error) {
         ad.dispose();
-        _interstitialAd = null;
-        _isInterstitialLoaded = false;
         loadInterstitialAd();
       },
     );
 
     try {
-      await _interstitialAd!.show();
+      await ad.show();
     } catch (e) {
       debugPrint('showInterstitialAd error: $e');
     }
@@ -166,7 +207,7 @@ class AdMobAdService implements AdService {
   bool get isRewardedAdLoaded => _isRewardedLoaded;
 
   @override
-  bool get isInterstitialAdLoaded => _isInterstitialLoaded;
+  bool get isInterstitialAdLoaded => _interstitialAd != null;
 
   @override
   void dispose() {
