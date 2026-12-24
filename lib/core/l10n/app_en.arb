@@ -731,9 +731,6 @@
   "settingsProfile": "Profile",
   "@settingsProfile": { "description": "Settings profile section" },
 
-  "settingsEdit": "Edit",
-  "@settingsEdit": { "description": "Edit button in settings" },
-
   "settingsComingSoon": "Coming soon.",
   "@settingsComingSoon": { "description": "Coming soon placeholder in settings" },
 

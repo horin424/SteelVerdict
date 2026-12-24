@@ -43,21 +43,11 @@ class SettingsScreen extends ConsumerWidget {
             backgroundColor: AppColors.deepNavy,
             pinned: true,
             elevation: 0,
-            title: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(l10n.settingsProfile, style: AppTextStyles.headlineMedium),
-                TextButton(
-                  onPressed: () {},
-                  child: Text(
-                    l10n.settingsEdit,
-                    style: AppTextStyles.labelMedium.copyWith(
-                      color: AppColors.orange,
-                    ),
-                  ),
-                ),
-              ],
+            title: Text(
+              l10n.settingsProfile,
+              style: AppTextStyles.headlineMedium,
             ),
+            centerTitle: false,
             automaticallyImplyLeading: false,
           ),
 

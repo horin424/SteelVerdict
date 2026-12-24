@@ -1460,12 +1460,6 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get settingsProfile;
 
-  /// Edit button in settings
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get settingsEdit;
-
   /// Coming soon placeholder in settings
   ///
   /// In en, this message translates to:

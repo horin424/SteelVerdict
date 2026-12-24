@@ -751,9 +751,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsProfile => 'Profile';
 
   @override
-  String get settingsEdit => 'Edit';
-
-  @override
   String get settingsComingSoon => 'Coming soon.';
 
   @override

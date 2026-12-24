@@ -149,16 +149,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ],
             ),
-            actions: [
-              // Notification bell
-              IconButton(
-                icon: const Icon(
-                  Icons.notifications_outlined,
-                  color: AppColors.textSecondary,
-                ),
-                onPressed: () {},
-              ),
-            ],
           ),
 
           SliverPadding(

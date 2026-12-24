@@ -725,9 +725,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsProfile => 'プロフィール';
 
   @override
-  String get settingsEdit => '編集';
-
-  @override
   String get settingsComingSoon => '近日公開。';
 
   @override
