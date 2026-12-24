@@ -12,6 +12,7 @@ import 'package:google_mobile_ads/src/ad_instance_manager.dart'
 import 'package:strategy_game/core/constants/remote_config_keys.dart';
 import 'package:strategy_game/services/ads/admob_ad_service.dart';
 import 'package:strategy_game/services/remote_config/firebase_remote_config_service.dart';
+import 'package:strategy_game/services/sound/sound_service.dart';
 
 /// Which ad units the app uses, also after a start in which Remote Config
 /// could not be read. Google's test units must never be among them: their ads
@@ -140,7 +141,10 @@ void main() {
 
         final service = FirebaseRemoteConfigService(remoteConfig: _Remote());
         await service.fetchAndActivate();
-        final ads = AdMobAdService(remoteConfigService: service);
+        final ads = AdMobAdService(
+          remoteConfigService: service,
+          soundService: _NoSound(),
+        );
         await ads.loadRewardedAd();
         await ads.loadInterstitialAd();
         final rewarded = asked['loadRewardedAd']!;
@@ -177,6 +181,11 @@ void main() {
     }
     expect(units.length, 4);
   });
+}
+
+class _NoSound implements SoundService {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// Remote Config as the app sees it: a value comes from the last fetch that

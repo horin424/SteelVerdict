@@ -1,18 +1,23 @@
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../remote_config/remote_config_service.dart';
+import '../sound/sound_service.dart';
 import 'ad_service.dart';
 
 class AdMobAdService implements AdService {
   final RemoteConfigService _remoteConfigService;
+  final SoundService _soundService;
 
   RewardedAd? _rewardedAd;
   InterstitialAd? _interstitialAd;
   bool _isRewardedLoaded = false;
   bool _isInterstitialLoaded = false;
 
-  AdMobAdService({required RemoteConfigService remoteConfigService})
-      : _remoteConfigService = remoteConfigService {
+  AdMobAdService({
+    required RemoteConfigService remoteConfigService,
+    required SoundService soundService,
+  })  : _remoteConfigService = remoteConfigService,
+        _soundService = soundService {
     MobileAds.instance.initialize();
   }
 
@@ -64,7 +69,9 @@ class AdMobAdService implements AdService {
     final completer = _AsyncCompleter<bool>();
 
     _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
+      onAdShowedFullScreenContent: (_) => _soundService.adOpened(),
       onAdDismissedFullScreenContent: (ad) {
+        _soundService.adClosed();
         ad.dispose();
         _rewardedAd = null;
         _isRewardedLoaded = false;
@@ -132,7 +139,9 @@ class AdMobAdService implements AdService {
     }
 
     _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
+      onAdShowedFullScreenContent: (_) => _soundService.adOpened(),
       onAdDismissedFullScreenContent: (ad) {
+        _soundService.adClosed();
         ad.dispose();
         _interstitialAd = null;
         _isInterstitialLoaded = false;

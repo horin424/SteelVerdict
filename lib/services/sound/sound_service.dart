@@ -13,6 +13,9 @@ class SoundService {
   /// iPhone also while an ad covers it.
   bool _away = false;
 
+  /// A full-screen ad is open. It has a sound of its own.
+  bool _adOpen = false;
+
   /// The music that was asked for last.
   String? _currentBgm;
 
@@ -75,6 +78,20 @@ class SoundService {
     await _playOrPauseBgm();
   }
 
+  /// An ad takes the phone's sound for itself. Android then stops the music for
+  /// good, and the end of the ad isn't a return to the app there ([returnToApp]):
+  /// its screen is see-through. Google asks for silence before the ad is heard.
+  Future<void> adOpened() async {
+    _adOpen = true;
+    await _playOrPauseBgm();
+    await stopSfx();
+  }
+
+  Future<void> adClosed() async {
+    _adOpen = false;
+    await _playOrPauseBgm();
+  }
+
   Future<void> setBgmVolume(double volume) async {
     _bgmVolume = volume.clamp(0.0, 1.0);
     if (_enabled) {
@@ -112,13 +129,14 @@ class SoundService {
     }
   }
 
-  /// Music plays while the app is in sight and its sound is switched on. A player
-  /// that runs without a sound would still stop the music of other apps. While
-  /// new music loads there is nothing to do: playBgm comes here afterwards.
+  /// Music plays while the app is in sight, no ad is open and its sound is
+  /// switched on. A player that runs without a sound would still stop the music
+  /// of other apps. While new music loads there is nothing to do: playBgm comes
+  /// here afterwards.
   Future<void> _playOrPauseBgm() async {
     if (_currentBgm == null || _currentBgm != _loadedBgm) return;
     try {
-      if (_enabled && !_away) {
+      if (_enabled && !_away && !_adOpen) {
         await _bgmPlayer.resume();
       } else {
         await _bgmPlayer.pause();
@@ -144,7 +162,7 @@ class SoundService {
     try {
       await _sfxPlayer.stop();
       await _sfxPlayer.setVolume(_sfxVolume);
-      if (_away) return;
+      if (_away || _adOpen) return;
       await _sfxPlayer.play(AssetSource('audio/$filename'));
     } catch (e) {
       debugPrint('SoundService.playSfx error: $e');

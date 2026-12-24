@@ -1,13 +1,21 @@
 // What SoundService sends to the phone. The player plugin's messages end here
-// instead of on a phone, and the sound files are the app's own.
+// instead of on a phone, and the sound files are the app's own. So do the ad
+// plugin's: an ad opens and closes when a test says so.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+// ignore: implementation_imports
+import 'package:google_mobile_ads/src/ad_instance_manager.dart'
+    show instanceManager;
+import 'package:strategy_game/features/home/home_providers.dart';
 import 'package:strategy_game/features/splash/splash_providers.dart';
 import 'package:strategy_game/services/local_storage/hive_storage_service.dart';
+import 'package:strategy_game/services/remote_config/remote_config_service.dart';
 import 'package:strategy_game/services/sound/sound_service.dart';
 import 'package:strategy_game/services/sound/sound_service_provider.dart';
 
@@ -125,11 +133,12 @@ void main() {
     expect(sent.map((call) => call.method), contains('resume'));
   });
 
-  // Another app in front, the screen off, a full-screen ad: until 24 Dec 2026
-  // Android played on then, and an iPhone, which stops the sound by itself,
-  // stayed silent afterwards.
+  // Another app in front, the screen off: until 24 Dec 2026 Android played on
+  // then, and an iPhone, which stops the sound by itself, stayed silent
+  // afterwards.
   group('the app is left', () {
     late _Settings settings;
+    late ProviderContainer app;
     late SoundService sound;
 
     /// What the phone tells Flutter, which fills in the steps in between.
@@ -155,11 +164,14 @@ void main() {
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       await phoneReports(['resumed']);
       settings = _Settings()..values['sound'] = soundOn;
-      final container = ProviderContainer(
-        overrides: [hiveStorageServiceProvider.overrideWithValue(settings)],
+      app = ProviderContainer(
+        overrides: [
+          hiveStorageServiceProvider.overrideWithValue(settings),
+          remoteConfigServiceProvider.overrideWithValue(_RemoteConfig()),
+        ],
       );
-      addTearDown(container.dispose);
-      sound = container.read(soundServiceProvider);
+      addTearDown(app.dispose);
+      sound = app.read(soundServiceProvider);
     }
 
     for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
@@ -306,7 +318,190 @@ void main() {
       await sound.setEnabled(false);
       expect(playing(), isEmpty);
     });
+
+    // An ad takes the phone's sound for itself. Until 24 Dec 2026 the music ran
+    // on until then, and on Android it never came back: the phone had stopped it
+    // for good, and an ad isn't leaving the app there.
+    group('for an ad', () {
+      late int adId;
+      late Future<void> shown;
+
+      bool iPhone() => defaultTargetPlatform == TargetPlatform.iOS;
+
+      Future<void> adReports(String event) async {
+        final channel = instanceManager.channel;
+        await messenger.handlePlatformMessage(
+          channel.name,
+          channel.codec.encodeMethodCall(
+            MethodCall('onAdEvent', {
+              'adId': adId,
+              'eventName': event,
+              // ignore: invalid_use_of_protected_member
+              'error': AdError(0, 'test', 'not now'),
+            }),
+          ),
+          (_) {},
+        );
+        await pumpEventQueue();
+      }
+
+      Future<void> adOpens() => adReports(
+        iPhone()
+            ? 'adWillPresentFullScreenContent'
+            : 'onAdShowedFullScreenContent',
+      );
+      Future<void> adCloses() => adReports(
+        iPhone()
+            ? 'adDidDismissFullScreenContent'
+            : 'onAdDismissedFullScreenContent',
+      );
+      Future<void> adIsInFront() =>
+          phoneReports(iPhone() ? ['inactive', 'paused'] : ['inactive']);
+
+      /// The app with its music on, and an ad that is ready to be shown.
+      Future<void> openAppWithAd({
+        TargetPlatform on = TargetPlatform.android,
+        bool rewarded = true,
+        bool soundOn = true,
+      }) async {
+        messenger.setMockMethodCallHandler(instanceManager.channel, (
+          call,
+        ) async {
+          if (call.method == 'MobileAds#initialize') {
+            return InitializationStatus({});
+          }
+          if (call.method.startsWith('load')) {
+            adId = (call.arguments as Map)['adId'] as int;
+          }
+          return null;
+        });
+        addTearDown(
+          () =>
+              messenger.setMockMethodCallHandler(instanceManager.channel, null),
+        );
+        await openApp(on: on, soundOn: soundOn);
+        await sound.playBgm('bgm_home.mp3');
+        final ads = app.read(adServiceProvider);
+        unawaited(rewarded ? ads.loadRewardedAd() : ads.loadInterstitialAd());
+        await pumpEventQueue();
+        await adReports('onAdLoaded');
+        shown = rewarded ? ads.showRewardedAd() : ads.showInterstitialAd();
+        await pumpEventQueue();
+      }
+
+      for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+        for (final rewarded in [true, false]) {
+          final ad = rewarded ? 'rewarded' : 'interstitial';
+          test('${platform.name}, $ad: the music pauses', () async {
+            await openAppWithAd(on: platform, rewarded: rewarded);
+            expect(playing(), {'bgm_home.mp3'});
+
+            await adOpens();
+            expect(playing(), isEmpty, reason: 'before the ad is heard');
+            await adIsInFront();
+            expect(playing(), isEmpty);
+
+            sent.clear();
+            await adCloses();
+            await comeBack();
+            await shown;
+            expect(playing(), {'bgm_home.mp3'});
+            expect(
+              sent.map((call) => call.method),
+              isNot(anyOf(contains('setSourceUrl'), contains('seek'))),
+              reason: 'it goes on where it stopped, not from the start',
+            );
+          });
+
+          test('${platform.name}, $ad: it cannot be shown', () async {
+            await openAppWithAd(on: platform, rewarded: rewarded);
+            await adReports(
+              iPhone()
+                  ? 'didFailToPresentFullScreenContentWithError'
+                  : 'onFailedToShowFullScreenContent',
+            );
+            await shown;
+            expect(playing(), {'bgm_home.mp3'});
+          });
+        }
+
+        test('${platform.name}: the app is in front before the ad says it is '
+            'closed', () async {
+          await openAppWithAd(on: platform);
+          await adOpens();
+          await adIsInFront();
+
+          await comeBack();
+          await adCloses();
+          expect(playing(), {'bgm_home.mp3'});
+        });
+
+        test('${platform.name}: left during the ad, and back to it', () async {
+          await openAppWithAd(on: platform);
+          await adOpens();
+          await adIsInFront();
+          await leave();
+          // An iPhone can report this although the ad is still in front.
+          await phoneReports(iPhone() ? ['inactive', 'resumed'] : ['inactive']);
+          expect(playing(), isEmpty);
+
+          await adCloses();
+          await comeBack();
+          expect(playing(), {'bgm_home.mp3'});
+        });
+
+        test('${platform.name}: the ad closes out of sight', () async {
+          await openAppWithAd(on: platform);
+          await adOpens();
+          await adIsInFront();
+          await leave();
+          await adCloses();
+          expect(playing(), isEmpty);
+
+          await comeBack();
+          expect(playing(), {'bgm_home.mp3'});
+        });
+      }
+
+      test('a battle that is decided meanwhile makes no sound', () async {
+        await openAppWithAd(rewarded: false);
+        await adOpens();
+        await sound.stopBgm(); // what the result screen does
+        await sound.playVictory();
+        expect(playing(), isEmpty);
+
+        await adCloses();
+        await comeBack();
+        expect(playing(), isEmpty);
+      });
+
+      test('the victory sound ends when it opens', () async {
+        await openAppWithAd();
+        await sound.stopBgm();
+        await sound.playVictory();
+        expect(playing(), {'sfx_victory.wav'});
+
+        await adOpens();
+        expect(playing(), isEmpty);
+      });
+
+      test('with the sound switched off nothing starts after it', () async {
+        await openAppWithAd(soundOn: false);
+        await adOpens();
+        await adCloses();
+        await comeBack();
+        expect(playing(), isEmpty);
+      });
+    });
   });
+}
+
+class _RemoteConfig implements RemoteConfigService {
+  @override
+  String getAdUnitId(String slot) => slot;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Settings extends HiveStorageService {
