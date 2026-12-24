@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the phone shows until the app draws its own start screen, and the
+         window behind the app: the middle colour of the start screen's ground
+         (splash_screen.dart). As one plain colour, Android 12 and newer also
+         take it for their own start picture with the app's icon. -->
+    <color name="first_screen">#0D1B2A</color>
+</resources>
