@@ -1,10 +1,10 @@
 import 'dart:ui' show PlatformDispatcher;
 
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../auth/auth_providers.dart';
 import '../splash/splash_providers.dart';
+import '../../services/server_call.dart';
 import '../../services/sound/sound_service_provider.dart';
 
 /// The languages this app ships translations for. Keep in sync with
@@ -184,7 +184,7 @@ class SettingsController extends StateNotifier<SettingsControllerState> {
 /// Firestore user doc). Tests replace it.
 final deleteAccountCallProvider = Provider<Future<void> Function()>((ref) {
   return () async {
-    await FirebaseFunctions.instance.httpsCallable('deleteAccount').call();
+    await callServer('deleteAccount');
   };
 });
 

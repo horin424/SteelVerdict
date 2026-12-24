@@ -5,6 +5,7 @@ import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/error_snackbar.dart';
+import '../../services/server_call.dart';
 
 /// Reporting AI output (the 「報告」 button on the battle result and war
 /// history screens). Google Play's AI-Generated Content policy asks for a way
@@ -33,7 +34,7 @@ typedef AiReportSender = Future<AiReportResult> Function(Map<String, dynamic> pa
 /// Sends the report to reportAiContent.
 Future<AiReportResult> sendAiReportToServer(Map<String, dynamic> payload) async {
   try {
-    await FirebaseFunctions.instance.httpsCallable('reportAiContent').call(payload);
+    await callServer('reportAiContent', data: payload);
     return AiReportResult.sent;
   } on FirebaseFunctionsException catch (e) {
     return e.code == 'resource-exhausted' ? AiReportResult.limit : AiReportResult.failed;

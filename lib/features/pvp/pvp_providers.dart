@@ -2,6 +2,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/utils/error_messages.dart';
 import '../../models/pvp_match_model.dart';
+import '../../services/server_call.dart';
 import '../auth/auth_providers.dart';
 
 // Active PvP matches
@@ -66,17 +67,15 @@ class PvpMatchmakingController extends StateNotifier<PvpMatchmakingState> {
       }
 
       // Call Cloud Function — Admin SDK bypasses Firestore rules
-      final callable = FirebaseFunctions.instance.httpsCallable(
+      final data = await callServer(
         'findOrCreatePvpMatch',
-        options: HttpsCallableOptions(timeout: const Duration(seconds: 30)),
-      );
-      final result = await callable.call({
-        'raceName': race.raceName,
-        'raceStats': race.stats,
-        'worldviewKey': race.worldviewKey,
-      });
-
-      final data = result.data as Map<String, dynamic>;
+        data: {
+          'raceName': race.raceName,
+          'raceStats': race.stats,
+          'worldviewKey': race.worldviewKey,
+        },
+        limit: const Duration(seconds: 30),
+      ) as Map<String, dynamic>;
       final matchId = data['matchId'] as String;
       final isNewMatch = data['isNewMatch'] as bool;
       final now = DateTime.now();
@@ -154,14 +153,14 @@ class PvpBattleController extends StateNotifier<PvpBattleState> {
       }
 
       // Server-side: ticket deduction + strategy write (cannot be bypassed).
-      final callable = FirebaseFunctions.instance.httpsCallable(
+      await callServer(
         'submitPvpStrategy',
-        options: HttpsCallableOptions(timeout: const Duration(seconds: 30)),
+        data: {
+          'matchId': matchId,
+          'strategy': strategy,
+        },
+        limit: const Duration(seconds: 30),
       );
-      await callable.call({
-        'matchId': matchId,
-        'strategy': strategy,
-      });
 
       _ref.invalidate(activePvpMatchesProvider);
       _ref.invalidate(currentUserModelProvider);

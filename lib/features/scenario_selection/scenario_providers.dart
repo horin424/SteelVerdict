@@ -5,6 +5,7 @@ import '../../models/scenario_model.dart';
 import '../../services/game_config/game_config_providers.dart';
 import '../../services/purchase/iap_purchase_service.dart';
 import '../../services/purchase/purchase_service.dart';
+import '../../services/server_call.dart';
 import '../auth/auth_providers.dart';
 import '../splash/splash_providers.dart';
 import '../home/home_providers.dart';
@@ -158,9 +159,7 @@ class ScenarioUnlockController extends StateNotifier<ScenarioUnlockState> {
   Future<bool> choosePackScenarios(List<String> scenarioIds) async {
     state = state.copyWith(isUnlocking: true, error: null);
     try {
-      await FirebaseFunctions.instance
-          .httpsCallable('chooseScenarioPack')
-          .call({'scenarioIds': scenarioIds});
+      await callServer('chooseScenarioPack', data: {'scenarioIds': scenarioIds});
       _ref.invalidate(currentUserModelProvider);
       _ref.invalidate(scenariosProvider);
       state = state.copyWith(isUnlocking: false);

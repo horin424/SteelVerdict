@@ -6,6 +6,7 @@ import '../../core/utils/error_messages.dart';
 import '../../models/battle_record_model.dart';
 import '../../services/battle_api/battle_api_service.dart';
 import '../../services/battle_api/cloud_functions_battle_service.dart';
+import '../../services/server_call.dart';
 import '../auth/auth_providers.dart';
 import '../splash/splash_providers.dart';
 import '../home/home_providers.dart';
@@ -81,7 +82,7 @@ class BattleController extends StateNotifier<BattleControllerState> {
   Future<bool> skipPracticeAd() async {
     state = state.copyWith(showAdChoice: false, isSubmitting: true);
     try {
-      await FirebaseFunctions.instance.httpsCallable('skipAd').call();
+      await callServer('skipAd');
       _ref.invalidate(currentUserModelProvider);
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'failed-precondition') {
@@ -116,13 +117,15 @@ class BattleController extends StateNotifier<BattleControllerState> {
   // Called by tabletop overlay skip button
   Future<bool> skipTabletopAd() async {
     try {
-      await FirebaseFunctions.instance.httpsCallable('skipAd').call();
+      await callServer('skipAd');
       _ref.invalidate(currentUserModelProvider);
       return true;
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'failed-precondition') {
         state = state.copyWith(errorMessage: 'err_skip_no_tickets');
       }
+      return false;
+    } catch (_) {
       return false;
     }
   }
@@ -233,6 +236,7 @@ class BattleController extends StateNotifier<BattleControllerState> {
       _ref.read(battleResultProvider.notifier).state = response;
       return response;
     } on FirebaseFunctionsException catch (e) {
+      if (!mounted) return null; // The page was left: nobody to tell.
       final msg = e.message ?? '';
       final refusal = aiLimitError(msg) ?? ticketError(msg);
       final String errorMessage;
@@ -257,6 +261,7 @@ class BattleController extends StateNotifier<BattleControllerState> {
       state = state.copyWith(isSubmitting: false, errorMessage: errorMessage);
       return null;
     } catch (e) {
+      if (!mounted) return null;
       state = state.copyWith(isSubmitting: false, errorMessage: 'battle_failed_retry');
       return null;
     }
