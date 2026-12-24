@@ -6,12 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:strategy_game/app.dart' show appScaffoldMessengerKey;
 import 'package:strategy_game/core/l10n/app_localizations.dart';
+import 'package:strategy_game/core/theme/app_colors.dart';
 import 'package:strategy_game/features/auth/auth_providers.dart';
 import 'package:strategy_game/features/shop/screens/shop_screen.dart';
 import 'package:strategy_game/features/shop/shop_providers.dart';
 import 'package:strategy_game/features/shop/widgets/one_time_purchase_tile.dart';
 import 'package:strategy_game/models/user_model.dart';
 import 'package:strategy_game/services/purchase/iap_purchase_service.dart';
+import 'contrast.dart';
 import 'purchase_service_test.dart' show FakeServer, FakeStore, noPurchase, purchase;
 
 ProductDetails product(String id, String price) => ProductDetails(
@@ -84,6 +86,28 @@ void main() {
     expect(find.text('プライバシーポリシー'), findsOneWidget);
     expect(find.text('サブスクリプションの管理'), findsOneWidget);
   });
+
+  testWidgets('the tickets per day on the plan cards can be read', (tester) async {
+    await pumpGeneralsShop(tester, FakeStore(), const Locale('ja'));
+    for (final tickets in ['10 チケット/日', '15 チケット/日', '50 チケット/日']) {
+      final style = tester.widget<Text>(find.text(tickets)).style!;
+      expect(contrast(style.color!, AppColors.cardBackground), greaterThanOrEqualTo(4.5));
+      expect(style.fontSize, greaterThanOrEqualTo(12));
+    }
+  });
+
+  for (final (locale, line) in const [
+    (Locale('ja'), 'サブスクリプションはキャンセルしない限り自動更新されます。価格は地域によって異なります。'),
+    (Locale('en'), 'Subscriptions auto-renew unless cancelled. Prices vary by region.'),
+  ]) {
+    testWidgets('the line about automatic renewal can be read ($locale)', (tester) async {
+      await pumpGeneralsShop(tester, FakeStore(), locale);
+      final style = tester.widget<Text>(find.text(line)).style!;
+      final behind = tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor!;
+      expect(contrast(style.color!, behind), greaterThanOrEqualTo(4.5));
+      expect(style.fontSize, greaterThanOrEqualTo(12));
+    });
+  }
 
   testWidgets('plan perks are what the game gives', (tester) async {
     await tester.pumpWidget(ProviderScope(

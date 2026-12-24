@@ -44,9 +44,16 @@ class StatAllocatorTile extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(
-                      statLabel.toUpperCase(),
-                      style: AppTextStyles.labelLarge,
+                    // A long name gets smaller: it is one word and can't break.
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          statLabel.toUpperCase(),
+                          style: AppTextStyles.labelLarge,
+                        ),
+                      ),
                     ),
                     if (description != null) ...[
                       const SizedBox(width: 6),

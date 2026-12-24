@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/constants/route_names.dart';
+import '../../../core/utils/legal_links.dart';
 import '../../../core/widgets/error_snackbar.dart';
+import '../../../core/widgets/link_text_button.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../auth_providers.dart';
 import '../widgets/login_form.dart';
@@ -13,10 +15,13 @@ String _localizeAuthError(String code, AppLocalizations l10n) {
   switch (code) {
     case 'auth_err_no_account': return l10n.authErrNoAccount;
     case 'auth_err_wrong_password': return l10n.authErrWrongPassword;
+    case 'auth_err_wrong_login': return l10n.authErrWrongLogin;
     case 'auth_err_email_in_use': return l10n.authErrEmailInUse;
     case 'auth_err_weak_password': return l10n.authErrWeakPassword;
     case 'auth_err_invalid_email': return l10n.authErrInvalidEmail;
     case 'auth_err_credential_in_use': return l10n.authErrCredentialInUse;
+    case 'auth_err_no_connection': return l10n.authErrNoConnection;
+    case 'auth_err_too_many': return l10n.authErrTooMany;
     case 'auth_err_sign_in_failed': return l10n.authErrSignInFailed;
     case 'auth_err_sign_out_failed': return l10n.authErrSignOutFailed;
     default: return l10n.authErrDefault;
@@ -74,6 +79,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
 
     return Scaffold(
       body: Container(
+        // The whole screen, not only as tall as the content.
+        constraints: const BoxConstraints.expand(),
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             colors: [Color(0xFF04080F), Color(0xFF0D1B2A), Color(0xFF0D1B2A)],
@@ -141,9 +148,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                       const SizedBox(height: 8),
                       Text(
                         l10n.authContinueJourney,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: AppColors.textMuted,
-                        ),
+                        style: AppTextStyles.bodySmall,
                       ),
                     ],
                   ),
@@ -229,9 +234,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                           child: Text(
                             l10n.authContinueGuest,
                             style: AppTextStyles.bodySmall.copyWith(
-                              color: AppColors.textMuted,
+                              color: AppColors.textPrimary,
                               decoration: TextDecoration.underline,
-                              decorationColor: AppColors.textMuted,
+                              decorationColor: AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -272,9 +277,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                         icon: const Icon(Icons.arrow_back,
                             color: AppColors.textSecondary),
                       ),
-                      Text(
-                        _isRegisterMode ? l10n.authCreateAccount : l10n.authSignIn,
-                        style: AppTextStyles.headlineMedium,
+                      Expanded(
+                        child: Text(
+                          _isRegisterMode ? l10n.authCreateAccount : l10n.authSignIn,
+                          style: AppTextStyles.headlineMedium,
+                        ),
                       ),
                     ],
                   ),
@@ -307,18 +314,28 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                   ),
                 ],
 
-                const SizedBox(height: 32),
-                Center(
-                  child: Text(
-                    l10n.authTerms,
-                    style: AppTextStyles.labelSmall.copyWith(
-                      color: AppColors.textMuted,
-                      fontSize: 10,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
                 const SizedBox(height: 24),
+                Text(
+                  l10n.authTerms,
+                  style: AppTextStyles.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
+                // A new player has to be able to read both before agreeing.
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  children: [
+                    LinkTextButton(
+                      label: l10n.shopTermsOfUse,
+                      url: LegalLinks.termsOfUse,
+                      style: AppTextStyles.bodySmall,
+                    ),
+                    LinkTextButton(
+                      label: l10n.settingsPrivacyPolicy,
+                      url: LegalLinks.privacyPolicy,
+                      style: AppTextStyles.bodySmall,
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

@@ -5,6 +5,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/utils/mode_names.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/one_line.dart';
 import '../../../core/constants/route_names.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/error_snackbar.dart';
@@ -14,12 +15,15 @@ import '../../../features/scenario_selection/scenario_providers.dart';
 import '../../../features/splash/splash_providers.dart';
 import '../../../models/user_model.dart';
 import '../battle_providers.dart';
+import '../../../services/sound/sound_service.dart';
 import '../../../services/sound/sound_service_provider.dart';
 import '../widgets/strategy_input_field.dart';
+import '../widgets/strategy_name_dialog.dart';
 import '../widgets/saved_strategies_picker.dart';
 import '../widgets/battle_stats_summary.dart';
 import '../widgets/general_staff_overlay.dart';
 import '../../../core/utils/error_messages.dart';
+import '../../../features/ai_notice/ai_notice_dialog.dart';
 
 class BattleScreen extends ConsumerStatefulWidget {
   final String scenarioId;
@@ -37,27 +41,35 @@ class BattleScreen extends ConsumerStatefulWidget {
 
 class _BattleScreenState extends ConsumerState<BattleScreen> {
   final _strategyController = TextEditingController();
+  late final SoundService _sound;
   String? _validationError;
 
   @override
   void initState() {
     super.initState();
+    // Kept here because ref can't be used any more in dispose().
+    _sound = ref.read(soundServiceProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(soundServiceProvider).playBgm('bgm_battle.mp3');
+      if (mounted) _sound.playBgm('bgm_battle.mp3');
     });
   }
 
+  /// The battle is left: with Back, or from the result screen on top of it.
   @override
   void dispose() {
     _strategyController.dispose();
-    ref.read(soundServiceProvider).stopBgm();
+    _sound.stopSfx(); // the rest of the victory sound
+    _sound.playBgm('bgm_home.mp3');
     super.dispose();
   }
 
   Future<void> _saveCurrentStrategy() async {
     final l10n = AppLocalizations.of(context)!;
     final text = _strategyController.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty) {
+      ErrorSnackbar.showError(context, l10n.battleSaveStrategyEmpty);
+      return;
+    }
 
     // Check tier limit
     final storageService = ref.read(hiveStorageServiceProvider);
@@ -75,37 +87,10 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
       return;
     }
 
-    final nameController = TextEditingController();
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.navyMid,
-        title: Text(l10n.battleSaveStrategyDialogTitle, style: AppTextStyles.headlineSmall),
-        content: TextField(
-          controller: nameController,
-          autofocus: true,
-          // The name is the phone storage key, which has a byte limit
-          // (LocalDataKeys.maxKeyBytes); 40 characters fit with room to spare.
-          maxLength: 40,
-          style: AppTextStyles.bodyMedium,
-          decoration: InputDecoration(hintText: l10n.battleSaveStrategyNameHint),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.save, style: const TextStyle(color: AppColors.goldAccent)),
-          ),
-        ],
-      ),
-    );
-    final strategyName = nameController.text.trim();
-    nameController.dispose();
-
-    if (saved == true && strategyName.isNotEmpty && mounted) {
-      await storageService.saveStrategy(strategyName, text);
-      if (mounted) ErrorSnackbar.showSuccess(context, l10n.battleSaveStrategySuccess);
-    }
+    final name = await StrategyNameDialog.show(context);
+    if (name == null) return;
+    await storageService.saveStrategy(name, text);
+    if (mounted) ErrorSnackbar.showSuccess(context, l10n.battleSaveStrategySuccess);
   }
 
   Future<void> _submit() async {
@@ -115,6 +100,8 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
       return;
     }
     setState(() => _validationError = null);
+    // Nothing goes to the AI before the player has agreed (Apple 5.1.2(i)).
+    if (!await ensureAiNoticeAccepted(context, ref) || !mounted) return;
     await _runBattle(_strategyController.text);
   }
 
@@ -180,8 +167,8 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
             },
           ),
           TextButton.icon(
-            icon: const Icon(Icons.skip_next_outlined, color: AppColors.textMuted),
-            label: Text(l10n.skipAdCost, style: const TextStyle(color: AppColors.textMuted)),
+            icon: const Icon(Icons.skip_next_outlined, color: AppColors.textSecondary),
+            label: Text(l10n.skipAdCost, style: const TextStyle(color: AppColors.textSecondary)),
             onPressed: () async {
               Navigator.pop(ctx);
               await ref.read(battleControllerProvider.notifier).skipPracticeAd();
@@ -208,10 +195,7 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
         Scaffold(
           backgroundColor: AppColors.darkBackground,
           appBar: AppBar(
-            title: Text(
-              scenario?.localizedTitle(lang) ?? l10n.battleTitle,
-              style: AppTextStyles.headlineMedium,
-            ),
+            title: OneLine.pageTitle(scenario?.localizedTitle(lang) ?? l10n.battleTitle),
           ),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -233,7 +217,7 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
                         Text(
                           l10n.battleEnemyLabel(scenario.localizedEnemyName(lang)),
                           style: AppTextStyles.headlineSmall.copyWith(
-                            color: AppColors.warRed,
+                            color: AppColors.warRedLight,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -268,7 +252,7 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
                 const SizedBox(height: 8),
 
                 // Load / Save saved strategies
-                Row(
+                Wrap(
                   children: [
                     TextButton.icon(
                       onPressed: () {

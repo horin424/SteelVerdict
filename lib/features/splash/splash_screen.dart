@@ -321,9 +321,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 const SizedBox(height: 12),
                 Text(
                   l10n.loading,
-                  style: AppTextStyles.labelSmall.copyWith(
-                    color: AppColors.textMuted,
-                  ),
+                  style: AppTextStyles.labelSmall,
                 ),
               ],
             ),

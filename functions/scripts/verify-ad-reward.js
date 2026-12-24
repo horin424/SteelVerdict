@@ -97,12 +97,17 @@ check("missing values are empty", readReward("ad_network=1"),
   { adUnit: "", customData: "", userId: "", transactionId: "", rewardedAt: null });
 check("our ad unit, number only or full", [isRewardedAdUnit("9303443517"),
   isRewardedAdUnit("ca-app-pub-1628452493399507/9303443517")], [true, true]);
+check("the iOS rewarded unit, number only or full", [isRewardedAdUnit("4573861010"),
+  isRewardedAdUnit("ca-app-pub-1628452493399507/4573861010")], [true, true]);
 check("other ad units", [isRewardedAdUnit("8704677710"), isRewardedAdUnit("ca-app-pub-3940256099942544/5224354917"),
   isRewardedAdUnit(""), isRewardedAdUnit("ca-app-pub-1628452493399507/")], [false, false, false, false]);
+check("the iOS interstitial and banner: no tickets", [isRewardedAdUnit("9526938246"),
+  isRewardedAdUnit("ca-app-pub-1628452493399507/4765432705")], [false, false]);
 
 const refusal = (over) => rewardRefusal(readReward(splitSignedQuery(callback(reward(over))).message), NOW);
 check("a good reward: tickets", refusal({}), null);
 check("the interstitial or another unit: no tickets", refusal({ ad_unit: "8704677710" }), "unknown_ad_unit");
+check("a good reward from the iOS unit: tickets", refusal({ ad_unit: "4573861010" }), null);
 check("the scenario unlock's ad: no tickets", refusal({ custom_data: "unlock" }), "not_tickets");
 check("no custom_data: no tickets", refusal({ custom_data: undefined }), "not_tickets");
 check("no user_id: no tickets", refusal({ user_id: undefined }), "bad_user");

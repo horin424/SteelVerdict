@@ -25,6 +25,7 @@ abstract class AuthService {
   /// Check if current user is anonymous.
   bool get isAnonymous;
 
-  /// Send password reset email.
-  Future<void> sendPasswordResetEmail(String email);
+  /// Send password reset email. The email and the page behind its link come in
+  /// [languageCode].
+  Future<void> sendPasswordResetEmail(String email, {required String languageCode});
 }

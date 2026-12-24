@@ -1,5 +1,6 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/utils/error_messages.dart';
 import '../../models/pvp_match_model.dart';
 import '../auth/auth_providers.dart';
 
@@ -169,9 +170,7 @@ class PvpBattleController extends StateNotifier<PvpBattleState> {
     } on FirebaseFunctionsException catch (e) {
       state = state.copyWith(
         isSubmitting: false,
-        error: e.message?.contains('Not enough tickets') == true
-            ? e.message
-            : 'err_submit_failed',
+        error: ticketError(e.message) ?? 'err_submit_failed',
       );
       return false;
     } catch (e) {

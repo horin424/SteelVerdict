@@ -54,7 +54,9 @@ class FirebaseAuthService implements AuthService {
   bool get isAnonymous => _auth.currentUser?.isAnonymous ?? false;
 
   @override
-  Future<void> sendPasswordResetEmail(String email) async {
+  Future<void> sendPasswordResetEmail(String email, {required String languageCode}) async {
+    // Without this the email is in the project's default language, English.
+    await _auth.setLanguageCode(languageCode);
     await _auth.sendPasswordResetEmail(email: email);
   }
 }

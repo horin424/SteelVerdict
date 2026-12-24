@@ -7,12 +7,14 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/route_names.dart';
 import '../../../core/widgets/error_snackbar.dart';
+import '../../../core/widgets/one_line.dart';
 import '../../../features/auth/auth_providers.dart';
 import '../../../features/game_mode_selection/game_mode_providers.dart';
 import '../../../features/settings/settings_providers.dart';
 import '../ad_tickets.dart';
 import '../home_providers.dart';
 import '../widgets/ad_ticket_button.dart';
+import '../widgets/world_row.dart';
 import '../../../services/sound/sound_service_provider.dart';
 import '../../../services/game_config/game_config_providers.dart';
 
@@ -41,6 +43,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         }
       });
     }, fireImmediately: true);
+  }
+
+  Future<void> _claimDailyReward() async {
+    final l10n = AppLocalizations.of(context)!;
+    final added = await ref.read(homeControllerProvider.notifier).claimDailyReward();
+    if (!mounted) return;
+    switch (added) {
+      case null:
+        ErrorSnackbar.showError(context, l10n.homeDailyFailed);
+      case 0:
+        ErrorSnackbar.showError(context, l10n.homeDailyAlreadyClaimed);
+      case final int tickets:
+        // The number the server added (1 on the free plan, 10 / 15 / 50 on the
+        // paid ones), not a fixed "+3".
+        ErrorSnackbar.showSuccess(context, l10n.homeDailySuccess(tickets));
+    }
   }
 
   @override
@@ -111,7 +129,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      OneLine(
                         l10n.homeHello(displayName),
                         style: AppTextStyles.labelLarge.copyWith(
                           color: AppColors.textWhite,
@@ -131,16 +149,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ],
             ),
-            actions: [
-              // Notification bell
-              IconButton(
-                icon: const Icon(
-                  Icons.notifications_outlined,
-                  color: AppColors.textSecondary,
-                ),
-                onPressed: () {},
-              ),
-            ],
           ),
 
           SliverPadding(
@@ -287,28 +295,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 size: 30,
                               ),
                               const SizedBox(width: 14),
-                              Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    l10n.homePlay,
-                                    style: AppTextStyles.headlineMedium.copyWith(
-                                      color: Colors.white,
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 4,
-                                    ),
-                                  ),
-                                  if (selectedWorldTitle.isNotEmpty)
+                              Flexible(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
                                     Text(
-                                      selectedWorldTitle,
-                                      style: AppTextStyles.labelSmall.copyWith(
-                                        color: AppColors.goldDim,
-                                        fontSize: 11,
-                                        letterSpacing: 1.5,
+                                      l10n.homePlay,
+                                      style: AppTextStyles.headlineMedium.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 4,
                                       ),
                                     ),
-                                ],
+                                    if (selectedWorldTitle.isNotEmpty)
+                                      Text(
+                                        selectedWorldTitle,
+                                        textAlign: TextAlign.center,
+                                        style: AppTextStyles.labelSmall.copyWith(
+                                          color: AppColors.parchmentLight,
+                                          fontSize: 11,
+                                          letterSpacing: 1.5,
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
                               const SizedBox(width: 14),
                               const Icon(
@@ -334,15 +345,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   gradient: const LinearGradient(
                     colors: [Color(0xFF3B82F6), Color(0xFF60A5FA)],
                   ),
-                  trailing: isDailyAvailable
+                  trailing: homeState.isClaimingReward
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : isDailyAvailable
                       ? Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.victoryGreen.withValues(
-                              alpha: 0.2,
+                            // As the green tags on the dark cards look: on the
+                            // blue of this button the green can't be read.
+                            color: Color.alphaBlend(
+                              AppColors.victoryGreen.withValues(alpha: 0.2),
+                              AppColors.cardBackground,
                             ),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: AppColors.victoryGreen),
@@ -351,35 +371,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             l10n.homeReady,
                             style: TextStyle(
                               color: AppColors.victoryGreen,
-                              fontSize: 9,
+                              fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         )
                       : null,
-                  onTap: () async {
-                    if (!isDailyAvailable) {
-                      ErrorSnackbar.showError(
-                        context,
-                        l10n.homeDailyAlreadyClaimed,
-                      );
-                      return;
-                    }
-                    final controller = ref.read(
-                      homeControllerProvider.notifier,
-                    );
-                    final added = await controller.claimDailyReward();
-                    if (added != null && context.mounted) {
-                      // The number the server added (1 on the free plan,
-                      // 10 / 15 / 50 on the paid ones), not a fixed "+3".
-                      ErrorSnackbar.showSuccess(
-                        context,
-                        l10n.homeDailySuccess(added),
-                      );
-                      ref.invalidate(currentUserModelProvider);
-                      ref.invalidate(dailyRewardAvailableProvider);
-                    }
-                  },
+                  onTap: homeState.isClaimingReward ? null : _claimDailyReward,
                 ),
                 if (AppConstants.pvpEnabled) ...[
                   const SizedBox(height: 10),
@@ -537,7 +535,7 @@ class _WorldSettingBanner extends ConsumerWidget {
     if (worldviews.isEmpty) {
       return Text(
         l10n.homeWorldSettingNone,
-        style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+        style: AppTextStyles.bodySmall,
       );
     }
 
@@ -577,66 +575,13 @@ class _WorldSettingBanner extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 8),
-        SizedBox(
-          height: 38,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.zero,
-            itemCount: worldviews.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (context, index) {
-              final entry = worldviews.entries.elementAt(index);
-              final isSelected =
-                  entry.key == selectedKey || (selectedKey.isEmpty && index == 0);
-              return GestureDetector(
-                onTap: () => ref
-                    .read(selectedWorldviewKeyProvider.notifier)
-                    .select(entry.key),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppColors.goldAccent.withValues(alpha: 0.15)
-                        : AppColors.navyMid,
-                    borderRadius: BorderRadius.circular(19),
-                    border: Border.all(
-                      color: isSelected
-                          ? AppColors.goldAccent
-                          : AppColors.borderSubtle,
-                      width: isSelected ? 1.5 : 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.public,
-                        size: 13,
-                        color: isSelected
-                            ? AppColors.goldAccent
-                            : AppColors.textMuted,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        entry.value.localizedTitle(locale),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: isSelected
-                              ? FontWeight.w600
-                              : FontWeight.normal,
-                          color: isSelected
-                              ? AppColors.goldAccent
-                              : AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
+        WorldRow(
+          titles: {
+            for (final MapEntry(:key, value: world) in worldviews.entries)
+              key: world.localizedTitle(locale),
+          },
+          selectedKey: selectedKey,
+          onSelect: ref.read(selectedWorldviewKeyProvider.notifier).select,
         ),
       ],
     );
@@ -794,7 +739,7 @@ class _QuickActionButton extends StatelessWidget {
   final IconData icon;
   final LinearGradient gradient;
   final Widget? trailing;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _QuickActionButton({
     required this.label,

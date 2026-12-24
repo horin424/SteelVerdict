@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/one_line.dart';
 import '../../../core/constants/route_names.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/l10n/app_localizations.dart';
@@ -73,10 +74,7 @@ class GameModeSelectionScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.darkBackground,
       appBar: AppBar(
-        title: Text(
-          l10n.gameModeChooseMode,
-          style: AppTextStyles.headlineMedium,
-        ),
+        title: OneLine.pageTitle(l10n.gameModeChooseMode),
       ),
       body: Column(
         children: [
@@ -102,10 +100,7 @@ class GameModeSelectionScreen extends ConsumerWidget {
                         children: [
                           Text(
                             l10n.gameModeModelSelect,
-                            style: AppTextStyles.labelSmall.copyWith(
-                              color: AppColors.textMuted,
-                              fontSize: 10,
-                            ),
+                            style: AppTextStyles.labelSmall,
                           ),
                           const SizedBox(height: 4),
                           _StyledDropdown<ModelChoice>(
@@ -211,32 +206,34 @@ class GameModeSelectionScreen extends ConsumerWidget {
                     const SizedBox(width: 6),
                     Text(
                       l10n.gameModeWorldview,
-                      style: AppTextStyles.labelSmall.copyWith(
-                        color: AppColors.textMuted,
-                        fontSize: 10,
-                      ),
+                      style: AppTextStyles.labelSmall,
                     ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.steelDark,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.borderColor),
-                      ),
-                      child: Text(
-                        worldviews.isEmpty
-                            ? '--'
-                            : (worldviews[selectedWorldviewKey]
-                                    ?.localizedTitle(locale) ??
-                                worldviews.values.first
-                                    .localizedTitle(locale)),
-                        style: AppTextStyles.labelSmall.copyWith(
-                          color: AppColors.parchmentBeige,
-                          fontSize: 11,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.steelDark,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: AppColors.borderColor),
+                          ),
+                          child: Text(
+                            worldviews.isEmpty
+                                ? '--'
+                                : (worldviews[selectedWorldviewKey]
+                                        ?.localizedTitle(locale) ??
+                                    worldviews.values.first
+                                        .localizedTitle(locale)),
+                            style: AppTextStyles.labelSmall.copyWith(
+                              color: AppColors.parchmentBeige,
+                              fontSize: 11,
+                            ),
+                          ),
                         ),
                       ),
                     ),

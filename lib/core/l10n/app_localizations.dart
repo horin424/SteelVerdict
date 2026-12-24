@@ -287,7 +287,7 @@ abstract class AppLocalizations {
   /// Terms agreement text
   ///
   /// In en, this message translates to:
-  /// **'By continuing, you agree to our Terms & Privacy Policy'**
+  /// **'By continuing, you agree to our\nTerms & Privacy Policy'**
   String get authTerms;
 
   /// Email field label
@@ -368,6 +368,48 @@ abstract class AppLocalizations {
   /// **'Link Account →'**
   String get authLinkAccountArrow;
 
+  /// Sign-in form: opens the password reset dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get authForgotPassword;
+
+  /// Password reset dialog: title
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get authResetTitle;
+
+  /// Password reset dialog: what to do
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your account\'s email address. We\'ll send you an email to set a new password.'**
+  String get authResetIntro;
+
+  /// Password reset dialog: send button
+  ///
+  /// In en, this message translates to:
+  /// **'Send email'**
+  String get authResetSend;
+
+  /// Password reset dialog after sending. Firebase does not tell whether the address has an account.
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} is registered, you\'ll get an email with a link within a few minutes.\n\nIf it doesn\'t arrive, check your spam folder and the address above.'**
+  String authResetSent(String email);
+
+  /// Password reset refused: too many requests
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a while and try again.'**
+  String get authResetTooMany;
+
+  /// Password reset failed (network or server)
+  ///
+  /// In en, this message translates to:
+  /// **'The email couldn\'t be sent. Check your connection and try again.'**
+  String get authResetFailed;
+
   /// Home screen welcome message
   ///
   /// In en, this message translates to:
@@ -415,6 +457,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Daily reward already claimed.'**
   String get homeDailyAlreadyClaimed;
+
+  /// The server couldn't add today's tickets, for example without a connection
+  ///
+  /// In en, this message translates to:
+  /// **'The daily reward couldn\'t be claimed. Check your connection and try again.'**
+  String get homeDailyFailed;
 
   /// Daily reward success message; count = tickets the server added (depends on the plan)
   ///
@@ -896,10 +944,10 @@ abstract class AppLocalizations {
   /// **'Face a legendary enemy. Extreme difficulty.'**
   String get gameModeBossDesc;
 
-  /// Boss mode unlock requirement
+  /// Boss mode subscription requirement
   ///
   /// In en, this message translates to:
-  /// **'Requires special unlock'**
+  /// **'Requires Warlord subscription'**
   String get gameModeBossRequires;
 
   /// Start battle button
@@ -1412,12 +1460,6 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get settingsProfile;
 
-  /// Edit button in settings
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get settingsEdit;
-
   /// Coming soon placeholder in settings
   ///
   /// In en, this message translates to:
@@ -1729,6 +1771,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subscriptions auto-renew unless cancelled. Prices vary by region.'**
   String get shopAutoRenew;
+
+  /// The app store gave no prices, so nothing can be bought; next to it the button 'retry'
+  ///
+  /// In en, this message translates to:
+  /// **'The prices couldn\'t be loaded from the store. Check your connection and try again.'**
+  String get shopNoPrices;
 
   /// Most popular badge on subscription
   ///
@@ -2240,6 +2288,12 @@ abstract class AppLocalizations {
   /// **'Incorrect password.'**
   String get authErrWrongPassword;
 
+  /// No description provided for @authErrWrongLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'The email address or password is wrong.'**
+  String get authErrWrongLogin;
+
   /// No description provided for @authErrEmailInUse.
   ///
   /// In en, this message translates to:
@@ -2263,6 +2317,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This credential is already linked to another account.'**
   String get authErrCredentialInUse;
+
+  /// No description provided for @authErrNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect. Check your internet connection and try again.'**
+  String get authErrNoConnection;
+
+  /// No description provided for @authErrTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a while and try again.'**
+  String get authErrTooMany;
 
   /// No description provided for @authErrDefault.
   ///
@@ -2305,6 +2371,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Strategy saved!'**
   String get battleSaveStrategySuccess;
+
+  /// Save Strategy was pressed while the strategy field is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Write your strategy first, then save it.'**
+  String get battleSaveStrategyEmpty;
 
   /// Strategy save limit error
   ///
@@ -3403,6 +3475,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save your choice. Please try again.'**
   String get errPackChoiceFailed;
+
+  /// AI notice (Apple 5.1.2(i)) before the first battle or war chronicle: title; also the Profile row that shows it again
+  ///
+  /// In en, this message translates to:
+  /// **'About data sent to AI'**
+  String get aiNoticeTitle;
+
+  /// AI notice: why the player's text goes to AI companies
+  ///
+  /// In en, this message translates to:
+  /// **'Battle reports and war chronicles are written by AI.\nTo make them, the following is sent through our server to AI providers.'**
+  String get aiNoticeIntro;
+
+  /// AI notice: the AI companies
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to: Google (Gemini) and Anthropic (Claude)'**
+  String get aiNoticeSentTo;
+
+  /// AI notice: what a battle sends
+  ///
+  /// In en, this message translates to:
+  /// **'What is sent: the strategy you write and your race\'s name and stats'**
+  String get aiNoticeWhatIsSent;
+
+  /// AI notice: what a war chronicle sends as well
+  ///
+  /// In en, this message translates to:
+  /// **'For a war chronicle: also the battle\'s result and part of its battle report'**
+  String get aiNoticeChronicle;
+
+  /// AI notice: what is not sent
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: your email address or other account details'**
+  String get aiNoticeNotSent;
+
+  /// AI notice: advice, and where to read more (the Privacy Policy link follows)
+  ///
+  /// In en, this message translates to:
+  /// **'Please don\'t write personal information in your strategies.\nFor details, see the Privacy Policy.'**
+  String get aiNoticeAdvice;
+
+  /// AI notice: the button that agrees and starts the battle or chronicle
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and continue'**
+  String get aiNoticeAgree;
 }
 
 class _AppLocalizationsDelegate

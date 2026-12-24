@@ -85,7 +85,7 @@ class BattleStatsSummary extends StatelessWidget {
             children: [
               const Icon(Icons.military_tech, color: AppColors.goldAccent, size: 16),
               const SizedBox(width: 6),
-              Text(raceName, style: AppTextStyles.headlineSmall),
+              Expanded(child: Text(raceName, style: AppTextStyles.headlineSmall)),
             ],
           ),
           const SizedBox(height: 8),

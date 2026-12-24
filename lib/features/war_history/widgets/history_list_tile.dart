@@ -4,6 +4,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/date_utils.dart';
+import '../../../core/utils/mode_names.dart';
 import '../../../models/battle_record_model.dart';
 import '../../../services/game_config/game_config_providers.dart';
 import '../scenario_title.dart';
@@ -30,16 +31,6 @@ class HistoryListTile extends ConsumerWidget {
       case BattleOutcome.draw: return l10n.battleResultDraw;
       case BattleOutcome.survival:
         return l10n.battleSurvivedDays(record.survivalDays ?? 0);
-    }
-  }
-
-  String _gameModeLabel(GameMode mode, AppLocalizations l10n) {
-    switch (mode) {
-      case GameMode.normal: return l10n.gameModeNormal;
-      case GameMode.tabletop: return l10n.gameModeTabletop;
-      case GameMode.epic: return l10n.gameModeEpic;
-      case GameMode.boss: return l10n.gameModeBoss;
-      case GameMode.practice: return l10n.gameModePractice;
     }
   }
 
@@ -109,8 +100,6 @@ class HistoryListTile extends ConsumerWidget {
                                   Localizations.localeOf(context).languageCode,
                             ),
                             style: AppTextStyles.headlineSmall,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         Container(
@@ -128,15 +117,15 @@ class HistoryListTile extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          _gameModeLabel(record.gameModeEnum, l10n),
+                          localizedModeName(record.gameMode, l10n),
                           style: AppTextStyles.labelSmall,
                         ),
-                        const SizedBox(width: 8),
                         const Text('·', style: TextStyle(color: AppColors.textMuted)),
-                        const SizedBox(width: 8),
                         Text(
                           GameDateUtils.timeAgo(record.createdAt, l10n),
                           style: AppTextStyles.labelSmall,

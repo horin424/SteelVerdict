@@ -5,9 +5,11 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/utils/stat_names.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/one_line.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/route_names.dart';
 import '../../../core/widgets/ticket_badge.dart';
+import '../../../core/widgets/title_with_badge.dart';
 import '../../../features/auth/auth_providers.dart';
 import '../../../models/race_model.dart';
 
@@ -27,7 +29,7 @@ class GameHubScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.darkBackground,
       appBar: AppBar(
-        title: Text(l10n.gameHubTitle, style: AppTextStyles.headlineMedium),
+        title: OneLine.pageTitle(l10n.gameHubTitle),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
@@ -96,6 +98,11 @@ class GameHubScreen extends ConsumerWidget {
               subtitle: l10n.gameHubMyRaceDesc,
               trailing: race != null
                   ? Container(
+                      // A long name takes two lines: beside it, the texts of
+                      // this card need their room.
+                      constraints: BoxConstraints(
+                        maxWidth: MediaQuery.sizeOf(context).width * 0.36,
+                      ),
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         color: AppColors.goldAccent.withValues(alpha: 0.15),
@@ -103,6 +110,8 @@ class GameHubScreen extends ConsumerWidget {
                       ),
                       child: Text(
                         race.raceName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.labelSmall.copyWith(
                           color: AppColors.goldAccent,
                           fontSize: 11,
@@ -365,61 +374,41 @@ class _GameModeCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Text(
-                          title,
-                          style: AppTextStyles.headlineSmall.copyWith(
-                            color: Colors.white,
-                            fontSize: 18,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: badgeColor.withValues(alpha: 0.3),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: badgeColor.withValues(alpha: 0.6),
-                            ),
-                          ),
-                          child: Text(
-                            badgeLabel,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                        ),
-                      ],
+                    TitleWithBadge(
+                      title: title,
+                      badge: badgeLabel,
+                      badgeColor: badgeColor,
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      description,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
-                        fontSize: 12,
-                        height: 1.4,
+                    // Only the smaller texts keep away from the arrow: the
+                    // title and its badge need all the room there is.
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            subtitle,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.7),
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            description,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.85),
+                              fontSize: 12,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
               Icon(
                 Icons.arrow_forward_ios,
                 color: Colors.white.withValues(alpha: 0.7),
@@ -487,6 +476,7 @@ class _ProgressTile extends StatelessWidget {
                         ],
                       ),
                     ),
+                    const SizedBox(width: 8),
                     trailing,
                   ],
                 ),

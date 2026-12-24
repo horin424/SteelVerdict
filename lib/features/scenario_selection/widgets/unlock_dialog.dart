@@ -8,6 +8,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../scenario_providers.dart';
 import '../../shop/purchase_messages.dart';
 import '../../shop/shop_providers.dart';
+import '../../shop/widgets/no_prices_note.dart';
 import '../../../services/purchase/iap_purchase_service.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../auth/auth_providers.dart';
@@ -30,6 +31,8 @@ class UnlockDialog extends ConsumerWidget {
   }) {
     return showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: AppColors.navyMid,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -64,7 +67,7 @@ class UnlockDialog extends ConsumerWidget {
         .map((p) => p.price)
         .firstOrNull;
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -83,11 +86,13 @@ class UnlockDialog extends ConsumerWidget {
           Text(
             l10n.unlockScenarioTitle,
             style: AppTextStyles.headlineLarge,
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           Text(
-            scenario.title,
+            scenario.localizedTitle(Localizations.localeOf(context).languageCode),
             style: AppTextStyles.headlineSmall.copyWith(color: AppColors.goldAccent),
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
 
@@ -136,6 +141,7 @@ class UnlockDialog extends ConsumerWidget {
                 if (outcome.isGranted) await _choose(context);
               },
             ),
+            const NoPricesNote(margin: EdgeInsets.only(top: 12)),
           ],
 
           if (unlockState.error != null) ...[
@@ -143,6 +149,7 @@ class UnlockDialog extends ConsumerWidget {
             Text(
               localizedError(unlockState.error!, l10n),
               style: AppTextStyles.bodySmall.copyWith(color: AppColors.warRedBright),
+              textAlign: TextAlign.center,
             ),
           ],
           const SizedBox(height: 16),

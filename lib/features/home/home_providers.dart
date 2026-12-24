@@ -1,5 +1,6 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/auth/auth_providers.dart';
 import 'ad_tickets.dart';
@@ -40,26 +41,31 @@ final dailyRewardAvailableProvider = FutureProvider<bool>((ref) async {
 class HomeControllerState {
   final bool isClaimingReward;
   final bool isWatchingAd;
-  final String? message;
 
   const HomeControllerState({
     this.isClaimingReward = false,
     this.isWatchingAd = false,
-    this.message,
   });
 
   HomeControllerState copyWith({
     bool? isClaimingReward,
     bool? isWatchingAd,
-    String? message,
   }) {
     return HomeControllerState(
       isClaimingReward: isClaimingReward ?? this.isClaimingReward,
       isWatchingAd: isWatchingAd ?? this.isWatchingAd,
-      message: message,
     );
   }
 }
+
+/// Calls the server's claimDailyReward function, which adds today's tickets
+/// and answers how many ("ticketsAdded"). Tests replace it.
+final claimDailyCallProvider = Provider<Future<Map<String, dynamic>> Function()>((ref) {
+  return () async {
+    final result = await FirebaseFunctions.instance.httpsCallable('claimDailyReward').call();
+    return Map<String, dynamic>.from(result.data as Map);
+  };
+});
 
 class HomeController extends StateNotifier<HomeControllerState> {
   final Ref _ref;
@@ -67,38 +73,38 @@ class HomeController extends StateNotifier<HomeControllerState> {
   HomeController(this._ref) : super(const HomeControllerState());
 
   /// Claims today's tickets; returns how many the server added (it depends on
-  /// the plan: 1, 10, 15 or 50), or null if nothing was added.
+  /// the plan: 1, 10, 15 or 50; 0 if today's were claimed before), or null if
+  /// that failed, for example without a connection.
   Future<int?> claimDailyReward() async {
+    // Not from dailyRewardAvailableProvider: in an app left open since
+    // yesterday it still says "claimed".
+    final last = _ref.read(currentUserModelProvider).valueOrNull?.lastDailyRewardAt;
+    if (last != null && GameDateUtils.isTodayInJapan(last)) return 0;
+
     state = state.copyWith(isClaimingReward: true);
     try {
-      // Must go through Cloud Function — Firestore rules block direct ticket writes
-      final callable = FirebaseFunctions.instance.httpsCallable('claimDailyReward');
-      final result = await callable.call();
-      final data = Map<String, dynamic>.from(result.data as Map);
-      final ticketsAdded = (data['ticketsAdded'] as num?)?.toInt() ??
-          AppConstants.dailyTicketsFree;
+      var ticketsAdded = 0;
+      try {
+        // Must go through Cloud Function — Firestore rules block direct ticket writes
+        final data = await _ref.read(claimDailyCallProvider)();
+        ticketsAdded = (data['ticketsAdded'] as num?)?.toInt() ??
+            AppConstants.dailyTicketsFree;
 
-      final analytics = _ref.read(analyticsServiceProvider);
-      await analytics.logTicketEarned(ticketsAdded, 'daily_reward');
-
+        final analytics = _ref.read(analyticsServiceProvider);
+        await analytics.logTicketEarned(ticketsAdded, 'daily_reward');
+      } on FirebaseFunctionsException catch (e) {
+        // Claimed on another phone, say.
+        if (e.code != 'already-exists') rethrow;
+      }
+      // The number of tickets changes together with the message.
       _ref.invalidate(currentUserModelProvider);
-      state = state.copyWith(
-        isClaimingReward: false,
-        message: 'Claimed $ticketsAdded daily tickets!',
-      );
+      await _ref.read(currentUserModelProvider.future);
       return ticketsAdded;
-    } on FirebaseFunctionsException catch (e) {
-      final msg = e.code == 'already-exists'
-          ? 'Already claimed today!'
-          : 'Failed to claim reward.';
-      state = state.copyWith(isClaimingReward: false, message: msg);
-      return null;
     } catch (e) {
-      state = state.copyWith(
-        isClaimingReward: false,
-        message: 'Failed to claim reward.',
-      );
+      debugPrint('claimDailyReward failed: $e');
       return null;
+    } finally {
+      state = state.copyWith(isClaimingReward: false);
     }
   }
 
@@ -134,7 +140,7 @@ class HomeController extends StateNotifier<HomeControllerState> {
     } catch (e) {
       return AdTicketOutcome.failed;
     } finally {
-      state = state.copyWith(isWatchingAd: false, message: null);
+      state = state.copyWith(isWatchingAd: false);
     }
   }
 }

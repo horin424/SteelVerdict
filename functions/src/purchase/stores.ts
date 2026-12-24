@@ -167,6 +167,18 @@ function httpsGet(url: string, headers: Record<string, string>): Promise<{ statu
 // ─── Apple ───────────────────────────────────────────────────────────────────
 
 /**
+ * Ledger row ID of an iOS purchase. A ticket pack is one transaction. A
+ * subscription or the scenario pack keeps its original transaction ID across
+ * renewals, plan changes and restores, so it is one row.
+ */
+export function appleLedgerId(
+  kind: Product["kind"],
+  t: { transactionId: string; originalTransactionId: string },
+): string {
+  return kind === "consumable" ? `ios_${t.transactionId}` : `ios_${t.originalTransactionId}`;
+}
+
+/**
  * On iOS the app sends the signed transaction (JWS) that StoreKit 2 gave it.
  * Its signature, bundle ID, App Apple ID and environment are checked in
  * appleVerifier.ts; this maps the decoded transaction.
@@ -181,11 +193,7 @@ export async function verifyApple(jws: string, product: Product): Promise<Verifi
   return {
     platform: "ios",
     productId: t.productId,
-    // A consumable is one transaction. A subscription or the scenario pack keeps
-    // its original transaction ID across renewals and restores, so it is one row.
-    ledgerId: product.kind === "consumable"
-      ? `ios_${t.transactionId}`
-      : `ios_${t.originalTransactionId}`,
+    ledgerId: appleLedgerId(product.kind, t),
     accountId: t.appAccountToken?.toLowerCase(),
     state,
     expiresAt: t.expiresDate,

@@ -22,14 +22,12 @@ class ExpandableDescription extends StatefulWidget {
 
 class _ExpandableDescriptionState extends State<ExpandableDescription> {
   bool _expanded = false;
-  bool _needsToggle = false;
 
   @override
   void didUpdateWidget(covariant ExpandableDescription oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.text != widget.text) {
       _expanded = false;
-      _needsToggle = false;
     }
   }
 
@@ -48,18 +46,20 @@ class _ExpandableDescriptionState extends State<ExpandableDescription> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        // The lines are counted with the letters [Text] shows: it adds the
+        // style of the page and the text size of the phone.
         final painter = TextPainter(
-          text: TextSpan(text: widget.text, style: style),
+          text: TextSpan(
+            text: widget.text,
+            style: DefaultTextStyle.of(context).style.merge(style),
+          ),
           maxLines: widget.collapsedMaxLines,
           textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          locale: Localizations.maybeLocaleOf(context),
         )..layout(maxWidth: constraints.maxWidth);
-
-        final overflows = painter.didExceedMaxLines;
-        if (overflows != _needsToggle) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) setState(() => _needsToggle = overflows);
-          });
-        }
+        final isCut = painter.didExceedMaxLines;
+        painter.dispose();
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,7 +70,7 @@ class _ExpandableDescriptionState extends State<ExpandableDescription> {
               maxLines: _expanded ? null : widget.collapsedMaxLines,
               overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
             ),
-            if (_needsToggle || _expanded)
+            if (isCut || _expanded)
               GestureDetector(
                 onTap: () => setState(() => _expanded = !_expanded),
                 child: Padding(

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/one_line.dart';
 import '../../../core/constants/route_names.dart';
 import '../../../core/widgets/error_snackbar.dart';
 import '../widgets/battle_report_display.dart';
@@ -104,7 +105,7 @@ class _BattleResultScreenState extends ConsumerState<BattleResultScreen> {
     return Scaffold(
       backgroundColor: AppColors.darkBackground,
       appBar: AppBar(
-        title: Text(l10n.battleResultTitle, style: AppTextStyles.headlineMedium),
+        title: OneLine.pageTitle(l10n.battleResultTitle),
         leading: IconButton(
           icon: const Icon(Icons.home),
           onPressed: () => context.go(RouteNames.home),
@@ -197,8 +198,16 @@ class _BattleResultScreenState extends ConsumerState<BattleResultScreen> {
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: () => context.go(RouteNames.battleType),
+                    // Room for 「もう一度プレイ」 in one line. On the smallest
+                    // phones it gets a little smaller as well.
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    ),
                     icon: const Icon(Icons.replay, size: 18),
-                    label: Text(l10n.battlePlayAgain),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(l10n.battlePlayAgain),
+                    ),
                   ),
                 ),
               ],

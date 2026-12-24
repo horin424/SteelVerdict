@@ -18,9 +18,26 @@ class SoundService {
     _enabled = enabled;
     if (bgmVolume != null) _bgmVolume = bgmVolume;
     if (sfxVolume != null) _sfxVolume = sfxVolume;
+    await _respectSilentMode(); // first, before any sound can start
     await _bgmPlayer.setVolume(enabled ? _bgmVolume : 0.0);
     await _sfxPlayer.setVolume(enabled ? _sfxVolume : 0.0);
     await _bgmPlayer.setReleaseMode(ReleaseMode.loop);
+  }
+
+  /// iPhone only. The player plugin's own setting (playback) plays on when the
+  /// phone is switched to silent. soloAmbient, the default of iOS itself, is
+  /// quiet then. On Android the media volume decides, so nothing is set there.
+  Future<void> _respectSilentMode() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    try {
+      await AudioPlayer.global.setAudioContext(
+        AudioContext(
+          iOS: AudioContextIOS(category: AVAudioSessionCategory.soloAmbient),
+        ),
+      );
+    } catch (e) {
+      debugPrint('SoundService.respectSilentMode error: $e');
+    }
   }
 
   Future<void> setEnabled(bool enabled) async {
@@ -52,6 +69,10 @@ class SoundService {
       await _bgmPlayer.stop();
       await _bgmPlayer.setReleaseMode(ReleaseMode.loop);
       await _bgmPlayer.setVolume(_enabled ? _bgmVolume : 0.0);
+      // The first load takes a moment. If other music (or none) was asked for
+      // meanwhile, like in and out of a battle, this one must not start any more.
+      await _bgmPlayer.audioCache.load('audio/$filename');
+      if (_currentBgm != filename) return;
       await _bgmPlayer.play(AssetSource('audio/$filename'));
     } catch (e) {
       debugPrint('SoundService.playBgm error: $e');
@@ -77,6 +98,15 @@ class SoundService {
       await _sfxPlayer.play(AssetSource('audio/$filename'));
     } catch (e) {
       debugPrint('SoundService.playSfx error: $e');
+    }
+  }
+
+  /// Ends the effect that is still playing, like the long victory sound.
+  Future<void> stopSfx() async {
+    try {
+      await _sfxPlayer.stop();
+    } catch (e) {
+      debugPrint('SoundService.stopSfx error: $e');
     }
   }
 

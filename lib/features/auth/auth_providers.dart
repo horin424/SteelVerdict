@@ -96,6 +96,9 @@ class AuthControllerState {
   }
 }
 
+/// How asking for a password reset email went.
+enum PasswordResetResult { sent, invalidEmail, tooMany, failed }
+
 class AuthController extends StateNotifier<AuthControllerState> {
   final AuthService _authService;
 
@@ -108,9 +111,10 @@ class AuthController extends StateNotifier<AuthControllerState> {
       state = state.copyWith(isLoading: false);
       return true;
     } catch (e) {
+      final error = _parseAuthError(e);
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'auth_err_sign_in_failed',
+        errorMessage: error == 'auth_err_default' ? 'auth_err_sign_in_failed' : error,
       );
       return false;
     }
@@ -161,6 +165,34 @@ class AuthController extends StateNotifier<AuthControllerState> {
     }
   }
 
+  /// Has Firebase mail a link to set a new password. The sign-in state stays as
+  /// it is: the dialog shows its own progress and problems.
+  Future<PasswordResetResult> sendPasswordReset(
+    String email, {
+    required String languageCode,
+  }) async {
+    try {
+      await _authService.sendPasswordResetEmail(email, languageCode: languageCode);
+      return PasswordResetResult.sent;
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        // The live project hides whether an address has an account and reports
+        // success. A project that doesn't hide it must not give it away either.
+        case 'user-not-found':
+          return PasswordResetResult.sent;
+        case 'invalid-email':
+          return PasswordResetResult.invalidEmail;
+        case 'too-many-requests':
+        case 'quota-exceeded':
+          return PasswordResetResult.tooMany;
+        default:
+          return PasswordResetResult.failed;
+      }
+    } catch (_) {
+      return PasswordResetResult.failed;
+    }
+  }
+
   Future<void> signOut() async {
     state = state.copyWith(isLoading: true);
     try {
@@ -179,6 +211,10 @@ class AuthController extends StateNotifier<AuthControllerState> {
           return 'auth_err_no_account';
         case 'wrong-password':
           return 'auth_err_wrong_password';
+        // The live project answers both cases above with this one code, so that
+        // nobody can find out which addresses have an account.
+        case 'invalid-credential':
+          return 'auth_err_wrong_login';
         case 'email-already-in-use':
           return 'auth_err_email_in_use';
         case 'weak-password':
@@ -187,6 +223,11 @@ class AuthController extends StateNotifier<AuthControllerState> {
           return 'auth_err_invalid_email';
         case 'credential-already-in-use':
           return 'auth_err_credential_in_use';
+        case 'network-request-failed':
+          return 'auth_err_no_connection';
+        case 'too-many-requests':
+        case 'quota-exceeded':
+          return 'auth_err_too_many';
         default:
           return 'auth_err_default';
       }

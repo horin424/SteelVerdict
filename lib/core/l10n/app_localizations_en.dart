@@ -104,7 +104,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authTerms =>
-      'By continuing, you agree to our Terms & Privacy Policy';
+      'By continuing, you agree to our\nTerms & Privacy Policy';
 
   @override
   String get authEmail => 'Email';
@@ -149,6 +149,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLinkAccountArrow => 'Link Account →';
 
   @override
+  String get authForgotPassword => 'Forgot password?';
+
+  @override
+  String get authResetTitle => 'Reset password';
+
+  @override
+  String get authResetIntro =>
+      'Enter your account\'s email address. We\'ll send you an email to set a new password.';
+
+  @override
+  String get authResetSend => 'Send email';
+
+  @override
+  String authResetSent(String email) {
+    return 'If $email is registered, you\'ll get an email with a link within a few minutes.\n\nIf it doesn\'t arrive, check your spam folder and the address above.';
+  }
+
+  @override
+  String get authResetTooMany =>
+      'Too many attempts. Please wait a while and try again.';
+
+  @override
+  String get authResetFailed =>
+      'The email couldn\'t be sent. Check your connection and try again.';
+
+  @override
   String get homeWelcome => 'Welcome, Commander';
 
   @override
@@ -173,6 +199,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeDailyAlreadyClaimed => 'Daily reward already claimed.';
+
+  @override
+  String get homeDailyFailed =>
+      'The daily reward couldn\'t be claimed. Check your connection and try again.';
 
   @override
   String homeDailySuccess(int count) {
@@ -436,7 +466,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameModeBossDesc => 'Face a legendary enemy. Extreme difficulty.';
 
   @override
-  String get gameModeBossRequires => 'Requires special unlock';
+  String get gameModeBossRequires => 'Requires Warlord subscription';
 
   @override
   String get gameModeStartBattle => 'Start Battle';
@@ -721,9 +751,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsProfile => 'Profile';
 
   @override
-  String get settingsEdit => 'Edit';
-
-  @override
   String get settingsComingSoon => 'Coming soon.';
 
   @override
@@ -883,6 +910,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shopAutoRenew =>
       'Subscriptions auto-renew unless cancelled. Prices vary by region.';
+
+  @override
+  String get shopNoPrices =>
+      'The prices couldn\'t be loaded from the store. Check your connection and try again.';
 
   @override
   String get shopMostPopular => 'MOST POPULAR';
@@ -1145,6 +1176,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authErrWrongPassword => 'Incorrect password.';
 
   @override
+  String get authErrWrongLogin => 'The email address or password is wrong.';
+
+  @override
   String get authErrEmailInUse => 'This email is already in use.';
 
   @override
@@ -1157,6 +1191,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authErrCredentialInUse =>
       'This credential is already linked to another account.';
+
+  @override
+  String get authErrNoConnection =>
+      'Couldn\'t connect. Check your internet connection and try again.';
+
+  @override
+  String get authErrTooMany =>
+      'Too many attempts. Please wait a while and try again.';
 
   @override
   String get authErrDefault => 'Authentication failed.';
@@ -1178,6 +1220,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get battleSaveStrategySuccess => 'Strategy saved!';
+
+  @override
+  String get battleSaveStrategyEmpty =>
+      'Write your strategy first, then save it.';
 
   @override
   String get battleSaveStrategyLimitReached =>
@@ -1824,4 +1870,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errPackChoiceFailed =>
       'Couldn\'t save your choice. Please try again.';
+
+  @override
+  String get aiNoticeTitle => 'About data sent to AI';
+
+  @override
+  String get aiNoticeIntro =>
+      'Battle reports and war chronicles are written by AI.\nTo make them, the following is sent through our server to AI providers.';
+
+  @override
+  String get aiNoticeSentTo =>
+      'Sent to: Google (Gemini) and Anthropic (Claude)';
+
+  @override
+  String get aiNoticeWhatIsSent =>
+      'What is sent: the strategy you write and your race\'s name and stats';
+
+  @override
+  String get aiNoticeChronicle =>
+      'For a war chronicle: also the battle\'s result and part of its battle report';
+
+  @override
+  String get aiNoticeNotSent =>
+      'Not sent: your email address or other account details';
+
+  @override
+  String get aiNoticeAdvice =>
+      'Please don\'t write personal information in your strategies.\nFor details, see the Privacy Policy.';
+
+  @override
+  String get aiNoticeAgree => 'Agree and continue';
 }

@@ -95,3 +95,13 @@ String? aiLimitError(String? serverMessage) {
       return 'err_ai_app_limit';
   }
 }
+
+/// The server's refusal for too few tickets ("Not enough tickets. Need 5, have
+/// 3.", functions/src/utils/firestore.ts) as the code [localizedError] shows
+/// for it ("err_not_enough_tickets:5"), or null when the message is not one.
+String? ticketError(String? serverMessage) {
+  final need = RegExp(r'Not enough tickets\. Need (\d+)')
+      .firstMatch(serverMessage ?? '')
+      ?.group(1);
+  return need == null ? null : 'err_not_enough_tickets:$need';
+}

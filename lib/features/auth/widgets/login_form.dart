@@ -3,6 +3,7 @@ import '../../../core/utils/validators.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/l10n/app_localizations.dart';
+import 'password_reset_dialog.dart';
 
 class LoginForm extends StatefulWidget {
   final bool isRegisterMode;
@@ -37,6 +38,15 @@ class _LoginFormState extends State<LoginForm> {
     if (_formKey.currentState?.validate() ?? false) {
       widget.onSubmit(_emailController.text.trim(), _passwordController.text);
     }
+  }
+
+  Future<void> _forgotPassword() async {
+    final sentTo = await showDialog<String>(
+      context: context,
+      builder: (_) => PasswordResetDialog(email: _emailController.text.trim()),
+    );
+    // The player comes back to sign in: their address is already filled in.
+    if (sentTo != null && mounted) _emailController.text = sentTo;
   }
 
   @override
@@ -94,6 +104,22 @@ class _LoginFormState extends State<LoginForm> {
                     style: AppTextStyles.labelLarge.copyWith(color: AppColors.inkBrown),
                   ),
           ),
+          if (!widget.isRegisterMode) ...[
+            const SizedBox(height: 8),
+            Center(
+              child: TextButton(
+                onPressed: widget.isLoading ? null : _forgotPassword,
+                child: Text(
+                  l10n.authForgotPassword,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.goldAccent,
+                    decoration: TextDecoration.underline,
+                    decorationColor: AppColors.goldAccent,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

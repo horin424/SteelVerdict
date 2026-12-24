@@ -1,0 +1,76 @@
+# Codemagic builds of the iPhone app (https://codemagic.io). They run only when started by hand.
+workflows:
+  ios-check:
+    name: iOS build check (unsigned)
+    # Proves the iPhone app compiles on a Mac (Xcode, CocoaPods, Firebase, AdMob) and that the app's
+    # tests pass. Needs no Apple account. ios/Podfile is not in the repo: Flutter writes it here.
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      flutter: 3.41.9
+      # Xcode 26.6, not latest (27.x): Xcode 27 stops at pods set below iOS 15, which Flutter handles
+      # only from 3.47 (flutter/flutter#190677). Apple accepts Xcode 26 builds until April 2027.
+      xcode: 26.6
+      cocoapods: default
+    scripts:
+      - name: Packages
+        script: flutter pub get
+      - name: App analysis and tests
+        # The analysis stops the build on errors only; the older warnings are known.
+        script: |
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+          flutter test
+      - name: Build for iOS (no code signing)
+        script: flutter build ios --release --no-codesign
+    artifacts:
+      - /tmp/xcodebuild_logs/*.log
+
+  # The workflow below needs, from the client's Apple account:
+  #   - the app in App Store Connect (bundle ID app.steelverdict.game);
+  #   - App Store Connect API access, which only the Account Holder can request.
+  # And in Codemagic:
+  #   - "Steel Verdict ASC": an App Store Connect team API key from that account
+  #     (Team settings > Integrations > Developer Portal);
+  #   - the variable group "steelverdict_signing" with CERTIFICATE_PRIVATE_KEY (Secret), the RSA key
+  #     Codemagic signs the distribution certificate with.
+
+  ios-testflight:
+    name: iOS to TestFlight
+    # Builds the App Store version and uploads it to App Store Connect. Internal testers get it in
+    # TestFlight without Apple's beta review.
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Steel Verdict ASC
+    environment:
+      groups:
+        - steelverdict_signing
+      vars:
+        BUNDLE_ID: app.steelverdict.game
+      flutter: 3.41.9
+      xcode: 26.6 # Same as ios-check, see there.
+      cocoapods: default
+    scripts:
+      - name: Packages
+        script: flutter pub get
+      - name: App tests
+        script: flutter test
+      - name: Code signing
+        # Creates the distribution certificate and the App Store profile the first time.
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --strict-match-identifier --create
+          keychain add-certificates
+          xcode-project use-profiles
+      - name: Build the App Store version
+        # The version comes from pubspec.yaml; the build number is this workflow's run count in Codemagic.
+        script: |
+          flutter build ipa --release \
+            --build-number="$BUILD_NUMBER" \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration

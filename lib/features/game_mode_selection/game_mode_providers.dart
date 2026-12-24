@@ -89,14 +89,10 @@ const geminiOnlyModes = {'practice', 'tabletop'};
 /// Modes the server charges the Practice price for (free today).
 const practicePricedModes = {'practice', 'tabletop', 'history_puzzle'};
 
-// Effective ticket cost considering model choice. It must match what
-// submitBattle charges: Tabletop with Claude picked showed Claude's 3 tickets,
-// though the server runs it free on Gemini (B22).
-final effectiveTicketCostProvider = Provider<int>((ref) {
-  final mode = ref.watch(selectedGameModeProvider);
-  final model = ref.watch(selectedModelProvider);
-  final costs = ref.watch(ticketCostsProvider);
-
+/// What a battle in [mode] costs, considering the model choice. It must match
+/// what submitBattle charges: Tabletop with Claude picked showed Claude's 3
+/// tickets, though the server runs it free on Gemini (B22).
+int battleTicketCost(String mode, ModelChoice model, Map<String, int> costs) {
   if (practicePricedModes.contains(mode)) return costs['practice'] ?? 0;
 
   // Claude has its own cost
@@ -106,4 +102,14 @@ final effectiveTicketCostProvider = Provider<int>((ref) {
 
   // Otherwise use mode-based cost
   return costs[mode] ?? 1;
+}
+
+/// The cost of the mode chosen on the mode page. A boss battle is not chosen
+/// there, so the battle itself asks [battleTicketCost].
+final effectiveTicketCostProvider = Provider<int>((ref) {
+  return battleTicketCost(
+    ref.watch(selectedGameModeProvider),
+    ref.watch(selectedModelProvider),
+    ref.watch(ticketCostsProvider),
+  );
 });

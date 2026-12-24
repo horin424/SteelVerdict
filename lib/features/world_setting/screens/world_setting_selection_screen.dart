@@ -6,6 +6,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/utils/stat_names.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/one_line.dart';
 import '../../../core/widgets/expandable_description.dart';
 import '../../../features/auth/auth_providers.dart';
 import '../../../features/game_mode_selection/game_mode_providers.dart';
@@ -29,7 +30,7 @@ class WorldSettingSelectionScreen extends ConsumerWidget {
         backgroundColor: AppColors.deepNavy,
         appBar: AppBar(
           backgroundColor: AppColors.deepNavy,
-          title: Text(l10n.worldSettingChoose, style: AppTextStyles.headlineSmall),
+          title: OneLine.pageTitle(l10n.worldSettingChoose),
         ),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -48,10 +49,7 @@ class WorldSettingSelectionScreen extends ConsumerWidget {
       backgroundColor: AppColors.darkBackground,
       appBar: AppBar(
         backgroundColor: AppColors.steelDark,
-        title: Text(
-          l10n.worldSettingChoose,
-          style: AppTextStyles.headlineMedium,
-        ),
+        title: OneLine.pageTitle(l10n.worldSettingChoose),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(2),
           child: Container(

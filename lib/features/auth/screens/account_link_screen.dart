@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/one_line.dart';
 import '../../../core/widgets/error_snackbar.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../auth_providers.dart';
@@ -16,6 +17,8 @@ String _localizeAuthError(String code, AppLocalizations l10n) {
     case 'auth_err_weak_password': return l10n.authErrWeakPassword;
     case 'auth_err_invalid_email': return l10n.authErrInvalidEmail;
     case 'auth_err_credential_in_use': return l10n.authErrCredentialInUse;
+    case 'auth_err_no_connection': return l10n.authErrNoConnection;
+    case 'auth_err_too_many': return l10n.authErrTooMany;
     case 'auth_err_sign_in_failed': return l10n.authErrSignInFailed;
     case 'auth_err_sign_out_failed': return l10n.authErrSignOutFailed;
     default: return l10n.authErrDefault;
@@ -36,7 +39,7 @@ class AccountLinkScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.darkBackground,
       appBar: AppBar(
-        title: Text(l10n.authLinkTitle, style: AppTextStyles.headlineMedium),
+        title: OneLine.pageTitle(l10n.authLinkTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),

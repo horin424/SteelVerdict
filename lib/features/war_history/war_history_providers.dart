@@ -164,11 +164,11 @@ class WarHistoryController extends StateNotifier<WarHistoryControllerState> {
     } on FirebaseFunctionsException catch (e) {
       state = state.copyWith(
         isGenerating: false,
-        // A daily AI limit (functions/src/limits) names itself; otherwise as before.
+        // A daily AI limit (functions/src/limits) and too few tickets have
+        // their own messages.
         error: aiLimitError(e.message) ??
-            (e.message?.contains('Not enough tickets') == true
-                ? e.message
-                : 'err_chronicle_failed'),
+            ticketError(e.message) ??
+            'err_chronicle_failed',
       );
       return null;
     } catch (e) {

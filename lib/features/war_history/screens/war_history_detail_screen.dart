@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/one_line.dart';
 import '../../../core/widgets/error_snackbar.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../models/battle_record_model.dart';
@@ -16,6 +17,8 @@ import '../widgets/parchment_render_widget.dart';
 import '../../../features/battle/widgets/battle_report_display.dart';
 import '../../../features/reports/ai_report_sheet.dart';
 import '../../../core/utils/error_messages.dart';
+import '../../../core/utils/mode_names.dart';
+import '../../../features/ai_notice/ai_notice_dialog.dart';
 
 class WarHistoryDetailScreen extends ConsumerStatefulWidget {
   final String recordId;
@@ -83,23 +86,10 @@ class _WarHistoryDetailScreenState
   Color _bannerBg(BattleOutcome outcome) =>
       _bannerFg(outcome).withValues(alpha: 0.1);
 
-  String _gameModeLabel(GameMode mode, AppLocalizations l10n) {
-    switch (mode) {
-      case GameMode.normal:
-        return l10n.gameModeNormal;
-      case GameMode.tabletop:
-        return l10n.gameModeTabletop;
-      case GameMode.epic:
-        return l10n.gameModeEpic;
-      case GameMode.boss:
-        return l10n.gameModeBoss;
-      case GameMode.practice:
-        return l10n.gameModePractice;
-    }
-  }
-
   Future<void> _generateAndShare() async {
     if (_record == null) return;
+    // Nothing goes to the AI before the player has agreed (Apple 5.1.2(i)).
+    if (!await ensureAiNoticeAccepted(context, ref) || !mounted) return;
 
     final controller = ref.read(warHistoryControllerProvider.notifier);
     final history = await controller.generateWarChronicle(_record!);
@@ -151,10 +141,7 @@ class _WarHistoryDetailScreenState
       // If _loadFinished but record is null → not found.
       return Scaffold(
         appBar: AppBar(
-          title: Text(
-            AppLocalizations.of(context)!.warHistoryBattleDetail,
-            style: AppTextStyles.headlineMedium,
-          ),
+          title: OneLine.pageTitle(AppLocalizations.of(context)!.warHistoryBattleDetail),
         ),
         backgroundColor: AppColors.darkBackground,
         body: Center(
@@ -189,10 +176,7 @@ class _WarHistoryDetailScreenState
     return Scaffold(
       backgroundColor: AppColors.darkBackground,
       appBar: AppBar(
-        title: Text(
-          AppLocalizations.of(context)!.warHistoryBattleDetail,
-          style: AppTextStyles.headlineMedium,
-        ),
+        title: OneLine.pageTitle(AppLocalizations.of(context)!.warHistoryBattleDetail),
         actions: [
           // Report the AI output (Google Play's AI-Generated Content policy):
           // the battle report, or the chronicle if one was made.
@@ -254,7 +238,7 @@ class _WarHistoryDetailScreenState
                     textAlign: TextAlign.center,
                   ),
                   Text(
-                    '${_gameModeLabel(record.gameModeEnum, AppLocalizations.of(context)!)} • ${scenarioDisplayTitle(
+                    '${localizedModeName(record.gameMode, AppLocalizations.of(context)!)} • ${scenarioDisplayTitle(
                       config: ref.read(gameConfigProvider),
                       scenarioId: record.scenarioId,
                       storedTitle: record.scenarioTitle,

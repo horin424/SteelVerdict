@@ -21,7 +21,6 @@ import '../../features/war_history/screens/war_history_detail_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../features/shop/screens/shop_screen.dart';
 import '../../features/settings/screens/help_center_screen.dart';
-import '../../features/settings/screens/privacy_policy_screen.dart';
 import '../../features/admin/screens/admin_panel_screen.dart';
 import '../../features/admin/screens/admin_worldview_editor.dart';
 import '../../features/admin/screens/admin_scenario_editor.dart';
@@ -185,11 +184,6 @@ GoRouter createRouter(Ref ref) {
         name: 'helpCenter',
         builder: (context, state) => const HelpCenterScreen(),
       ),
-      GoRoute(
-        path: RouteNames.privacyPolicy,
-        name: 'privacyPolicy',
-        builder: (context, state) => const PrivacyPolicyScreen(),
-      ),
       // Admin panel routes
       GoRoute(
         path: RouteNames.adminPanel,
@@ -297,7 +291,6 @@ class _ShellScaffold extends StatelessWidget {
           child: SizedBox(
             height: 60,
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _NavItem(
                   icon: Icons.home_outlined,
@@ -355,26 +348,32 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 72,
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               isSelected ? activeIcon : icon,
-              color: isSelected ? AppColors.orange : AppColors.textMuted,
+              color: isSelected ? AppColors.orange : AppColors.textSecondary,
               size: 24,
             ),
             const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                color: isSelected ? AppColors.orange : AppColors.textMuted,
+            // The bar has a fixed height, so its labels grow only a little with
+            // the phone's text size, as in Flutter's own NavigationBar.
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                  color: isSelected ? AppColors.orange : AppColors.textSecondary,
+                ),
               ),
             ),
           ],

@@ -102,7 +102,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authCreateAccount => 'アカウント作成';
 
   @override
-  String get authTerms => '続けることで利用規約とプライバシーポリシーに同意します';
+  String get authTerms => '続けることで\n利用規約とプライバシーポリシーに同意します';
 
   @override
   String get authEmail => 'メールアドレス';
@@ -147,6 +147,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authLinkAccountArrow => 'アカウント連携 →';
 
   @override
+  String get authForgotPassword => 'パスワードを忘れた方';
+
+  @override
+  String get authResetTitle => 'パスワードの再設定';
+
+  @override
+  String get authResetIntro => '再設定用のメールをお送りします。\n登録したアドレスを入力してください。';
+
+  @override
+  String get authResetSend => 'メールを送信';
+
+  @override
+  String authResetSent(String email) {
+    return '$email\nこのアドレスが登録されていれば、数分以内に再設定用のメールが届きます。\n\n届かないときは、迷惑メールフォルダとアドレスをご確認ください。';
+  }
+
+  @override
+  String get authResetTooMany => '送信回数が多すぎます。時間をおいて、もう一度お試しください。';
+
+  @override
+  String get authResetFailed => '送信できませんでした。通信状況を確認して、もう一度お試しください。';
+
+  @override
   String get homeWelcome => 'ようこそ、司令官';
 
   @override
@@ -171,6 +194,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeDailyAlreadyClaimed => 'デイリー報酬は既に受け取り済みです。';
+
+  @override
+  String get homeDailyFailed => 'デイリー報酬を受け取れませんでした。通信状況を確認して、もう一度お試しください。';
 
   @override
   String homeDailySuccess(int count) {
@@ -424,7 +450,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gameModeBossDesc => '伝説の敵と戦う。超高難易度。';
 
   @override
-  String get gameModeBossRequires => '特別なアンロックが必要';
+  String get gameModeBossRequires => '覇王サブスクリプションが必要';
 
   @override
   String get gameModeStartBattle => '戦闘開始';
@@ -699,9 +725,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsProfile => 'プロフィール';
 
   @override
-  String get settingsEdit => '編集';
-
-  @override
   String get settingsComingSoon => '近日公開。';
 
   @override
@@ -858,6 +881,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shopAutoRenew => 'サブスクリプションはキャンセルしない限り自動更新されます。価格は地域によって異なります。';
+
+  @override
+  String get shopNoPrices => 'ストアから価格を取得できませんでした。通信状況を確認して、もう一度お試しください。';
 
   @override
   String get shopMostPopular => '人気No.1';
@@ -1117,6 +1143,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authErrWrongPassword => 'パスワードが違います。';
 
   @override
+  String get authErrWrongLogin => 'メールアドレスまたはパスワードが違います。';
+
+  @override
   String get authErrEmailInUse => 'このメールアドレスはすでに使用されています。';
 
   @override
@@ -1127,6 +1156,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get authErrCredentialInUse => 'この認証情報はすでに別のアカウントに連携されています。';
+
+  @override
+  String get authErrNoConnection => '接続できませんでした。通信状況を確認して、もう一度お試しください。';
+
+  @override
+  String get authErrTooMany => '試行回数が多すぎます。時間をおいて、もう一度お試しください。';
 
   @override
   String get authErrDefault => '認証に失敗しました。';
@@ -1148,6 +1183,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get battleSaveStrategySuccess => '戦略を保存しました！';
+
+  @override
+  String get battleSaveStrategyEmpty => '戦略を入力してから保存してください。';
 
   @override
   String get battleSaveStrategyLimitReached =>
@@ -1752,4 +1790,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get errPackChoiceFailed => '選択を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get aiNoticeTitle => 'AIへの送信について';
+
+  @override
+  String get aiNoticeIntro =>
+      '戦闘レポートと戦記はAIが作成します。\nそのため次の内容を当社サーバーを経由してAI事業者に送信します。';
+
+  @override
+  String get aiNoticeSentTo => '送信先：Google（Gemini）とAnthropic（Claude）';
+
+  @override
+  String get aiNoticeWhatIsSent => '送信する内容：入力した戦略と種族名・能力値';
+
+  @override
+  String get aiNoticeChronicle => '戦記の作成時：その戦闘の結果と戦闘レポートの一部も送信します';
+
+  @override
+  String get aiNoticeNotSent => '送信しない内容：メールアドレスなどのアカウント情報';
+
+  @override
+  String get aiNoticeAdvice => '戦略には個人情報を書かないでください。\n詳しくはプライバシーポリシーをご覧ください。';
+
+  @override
+  String get aiNoticeAgree => '同意して続ける';
 }

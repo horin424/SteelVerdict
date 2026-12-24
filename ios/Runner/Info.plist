@@ -77,8 +77,6 @@
 	<!-- AdMob — must match Android APPLICATION_ID / Firebase AdMob app -->
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-1628452493399507~6377897276</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>This identifier will be used to deliver personalized ads to you.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
@@ -86,5 +84,8 @@
 			<string>cstr6suwn9.skadnetwork</string>
 		</dict>
 	</array>
+	<!-- No personalized ads from Analytics data: the app never asks to track (App Privacy: no tracking). -->
+	<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS</key>
+	<false/>
 </dict>
 </plist>
