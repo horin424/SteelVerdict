@@ -25,6 +25,38 @@ workflows:
     artifacts:
       - /tmp/xcodebuild_logs/*.log
 
+  ios-simulator:
+    name: iOS simulator (does the app open?)
+    # Opens the app on iPhone and iPad simulators, up to the sign-in page, and keeps pictures and the
+    # app's messages (ios/simulator_check.sh). Taps nothing, signs in to nothing. Needs no Apple account.
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      flutter: 3.41.9
+      xcode: 26.6 # Same as ios-check, see there.
+      cocoapods: default
+    scripts:
+      - name: Packages
+        script: flutter pub get
+      - name: No visit in the app's statistics
+        # In this build only: Firebase Analytics stays off.
+        script: /usr/libexec/PlistBuddy -c "Add :FIREBASE_ANALYTICS_COLLECTION_ENABLED bool false" ios/Runner/Info.plist
+      - name: Build for the simulator
+        # Flutter builds only the debug kind for simulators. arm64 alone, the Mac's own processor type:
+        # half the work.
+        script: FLUTTER_XCODE_ARCHS=arm64 flutter build ios --simulator --debug
+      - name: Open the app and take pictures
+        script: bash ios/simulator_check.sh
+    artifacts:
+      - build/simulator_check/*
+    publishing:
+      scripts:
+        - name: Result
+          # Down here, because a step that fails further up could cost the pictures.
+          script: |
+            cat "$CM_BUILD_DIR/build/simulator_check/result.txt"
+            grep -q "^RESULT: OK" "$CM_BUILD_DIR/build/simulator_check/result.txt"
+
   # The workflow below needs, from the client's Apple account:
   #   - the app in App Store Connect (bundle ID app.steelverdict.game);
   #   - App Store Connect API access, which only the Account Holder can request.

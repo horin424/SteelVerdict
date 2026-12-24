@@ -7,7 +7,8 @@ abstract class RemoteConfigService {
   /// Get the full game config from Remote Config.
   GameConfigModel getGameConfig();
 
-  /// Get an ad unit ID for the given slot ('rewarded' or 'interstitial').
+  /// Get this platform's ad unit ID for the given slot ('rewarded' or
+  /// 'interstitial'). Never empty, also when Remote Config cannot be read.
   String getAdUnitId(String slot);
 
   /// Get the ticket cost for a specific game mode.
