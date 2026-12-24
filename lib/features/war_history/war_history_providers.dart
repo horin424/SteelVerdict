@@ -11,6 +11,7 @@ import '../auth/auth_providers.dart';
 import '../world_setting/world_setting_providers.dart';
 import 'scenario_title.dart';
 import '../../services/game_config/game_config_providers.dart';
+import '../../services/server_call.dart';
 
 // Battle records provider
 // The signed-in account's only (localDataUidProvider).
@@ -105,12 +106,7 @@ class WarHistoryController extends StateNotifier<WarHistoryControllerState> {
           ? record.worldviewKey
           : (_ref.read(selectedWorldviewKeyProvider));
 
-      final callable = FirebaseFunctions.instance.httpsCallable(
-        'generateWarHistory',
-        options: HttpsCallableOptions(timeout: const Duration(seconds: 120)),
-      );
-
-      final result = await callable.call({
+      final answer = await callServer('generateWarHistory', data: {
         'battleTitle': scenarioDisplayTitle(
           config: config,
           scenarioId: record.scenarioId,
@@ -131,9 +127,9 @@ class WarHistoryController extends StateNotifier<WarHistoryControllerState> {
         if (record.survivalDays != null) 'survivalDays': record.survivalDays,
         // Tabletop: told as a war game at this win rate, not as a stalemate.
         if (record.winRate != null) 'winRate': record.winRate,
-      });
+      }, limit: const Duration(seconds: 120));
 
-      final data = Map<String, dynamic>.from(result.data as Map);
+      final data = Map<String, dynamic>.from(answer as Map);
       final narrative = data['chronicleText'] as String? ?? '';
       if (narrative.isEmpty) {
         state = state.copyWith(isGenerating: false, error: 'err_chronicle_failed');

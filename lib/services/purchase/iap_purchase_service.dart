@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import '../server_call.dart';
 import 'purchase_account_id.dart';
 import 'purchase_service.dart';
 import 'store_gateway.dart';
@@ -65,12 +65,8 @@ typedef PurchaseValidator = Future<Map<String, dynamic>> Function(
 
 Future<Map<String, dynamic>> _callValidatePurchase(
     Map<String, dynamic> request) async {
-  final callable = FirebaseFunctions.instance.httpsCallable(
-    'validatePurchase',
-    options: HttpsCallableOptions(timeout: const Duration(seconds: 60)),
-  );
-  final result = await callable.call(request);
-  return Map<String, dynamic>.from(result.data as Map);
+  final answer = await callServer('validatePurchase', data: request);
+  return Map<String, dynamic>.from(answer as Map);
 }
 
 /// Buys, restores and checks purchases for one signed-in user.

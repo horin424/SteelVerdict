@@ -7,6 +7,7 @@ import 'ad_tickets.dart';
 import '../../services/ads/ad_service.dart';
 import '../../services/ads/admob_ad_service.dart';
 import '../../services/analytics/analytics_service.dart';
+import '../../services/server_call.dart';
 import '../../services/sound/sound_service_provider.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/date_utils.dart';
@@ -65,8 +66,8 @@ class HomeControllerState {
 /// and answers how many ("ticketsAdded"). Tests replace it.
 final claimDailyCallProvider = Provider<Future<Map<String, dynamic>> Function()>((ref) {
   return () async {
-    final result = await FirebaseFunctions.instance.httpsCallable('claimDailyReward').call();
-    return Map<String, dynamic>.from(result.data as Map);
+    final data = await callServer('claimDailyReward');
+    return Map<String, dynamic>.from(data as Map);
   };
 });
 
