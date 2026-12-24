@@ -5,6 +5,16 @@ import '../../models/game_config_model.dart';
 import '../../core/constants/remote_config_keys.dart';
 import 'remote_config_service.dart';
 
+/// The app's own ad units, used as long as Remote Config names no others. Not
+/// Google's test units: their ads bring the player no tickets and the developer
+/// no income. AdMob has one app per platform, each with its own units.
+const _builtInAdUnits = {
+  RemoteConfigKeys.rcAdUnitRewarded: 'ca-app-pub-1628452493399507/9303443517',
+  RemoteConfigKeys.rcAdUnitInterstitial: 'ca-app-pub-1628452493399507/8704677710',
+  RemoteConfigKeys.rcAdUnitRewardedIos: 'ca-app-pub-1628452493399507/4573861010',
+  RemoteConfigKeys.rcAdUnitInterstitialIos: 'ca-app-pub-1628452493399507/9526938246',
+};
+
 class FirebaseRemoteConfigService implements RemoteConfigService {
   final FirebaseRemoteConfig _remoteConfig;
   GameConfigModel _cachedConfig = GameConfigModel.defaults();
@@ -26,12 +36,7 @@ class FirebaseRemoteConfigService implements RemoteConfigService {
         RemoteConfigKeys.rcScenarios: '{}',
         RemoteConfigKeys.rcModeAddons: '{}',
         RemoteConfigKeys.rcTicketCosts: '{"normal":1,"tabletop":2,"epic":3,"boss":5,"practice":0,"pvp":1,"claude":3}',
-        RemoteConfigKeys.rcAdUnitRewarded: 'ca-app-pub-3940256099942544/5224354917',
-        RemoteConfigKeys.rcAdUnitInterstitial: 'ca-app-pub-3940256099942544/1033173712',
-        // The iOS AdMob app's units, so iOS needs no Remote Config entry;
-        // ad_unit_rewarded_ios / ad_unit_interstitial_ios there override them.
-        RemoteConfigKeys.rcAdUnitRewardedIos: 'ca-app-pub-1628452493399507/4573861010',
-        RemoteConfigKeys.rcAdUnitInterstitialIos: 'ca-app-pub-1628452493399507/9526938246',
+        ..._builtInAdUnits,
         RemoteConfigKeys.rcMaintenanceMode: false,
         RemoteConfigKeys.rcMinAppVersion: '',
       });
@@ -50,16 +55,10 @@ class FirebaseRemoteConfigService implements RemoteConfigService {
       final scenariosJson = _remoteConfig.getString(RemoteConfigKeys.rcScenarios);
       final modeAddonsJson = _remoteConfig.getString(RemoteConfigKeys.rcModeAddons);
       final ticketCostsJson = _remoteConfig.getString(RemoteConfigKeys.rcTicketCosts);
-      // AdMob has one app per platform, each with its own ad units.
-      final ios = defaultTargetPlatform == TargetPlatform.iOS;
-      final adRewarded = _remoteConfig.getString(
-          ios ? RemoteConfigKeys.rcAdUnitRewardedIos : RemoteConfigKeys.rcAdUnitRewarded);
-      final adInterstitial = _remoteConfig.getString(
-          ios ? RemoteConfigKeys.rcAdUnitInterstitialIos : RemoteConfigKeys.rcAdUnitInterstitial);
 
       final configMap = <String, dynamic>{
-        'adUnitRewarded': adRewarded.isNotEmpty ? adRewarded : null,
-        'adUnitInterstitial': adInterstitial.isNotEmpty ? adInterstitial : null,
+        'adUnitRewarded': getAdUnitId('rewarded'),
+        'adUnitInterstitial': getAdUnitId('interstitial'),
       };
 
       if (worldviewsJson.isNotEmpty && worldviewsJson != '{}') {
@@ -87,14 +86,25 @@ class FirebaseRemoteConfigService implements RemoteConfigService {
 
   @override
   String getAdUnitId(String slot) {
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    final String key;
     switch (slot) {
       case 'rewarded':
-        return _cachedConfig.adUnitRewarded;
+        key = ios ? RemoteConfigKeys.rcAdUnitRewardedIos : RemoteConfigKeys.rcAdUnitRewarded;
       case 'interstitial':
-        return _cachedConfig.adUnitInterstitial;
+        key = ios ? RemoteConfigKeys.rcAdUnitInterstitialIos : RemoteConfigKeys.rcAdUnitInterstitial;
       default:
         return '';
     }
+    // Asked for each ad, not once at the start: after a start without a
+    // connection these are the units of the last good one.
+    try {
+      final unit = _remoteConfig.getString(key);
+      if (unit.isNotEmpty) return unit;
+    } catch (e) {
+      debugPrint('RemoteConfig ad unit error: $e');
+    }
+    return _builtInAdUnits[key]!;
   }
 
   @override

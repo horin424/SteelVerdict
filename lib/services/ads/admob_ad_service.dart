@@ -16,28 +16,9 @@ class AdMobAdService implements AdService {
     MobileAds.instance.initialize();
   }
 
-  String get _rewardedAdUnitId {
-    final id = _remoteConfigService.getAdUnitId('rewarded');
-    if (id.isNotEmpty) return id;
-    // Test ad unit IDs
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'ca-app-pub-3940256099942544/5224354917';
-    } else if (defaultTargetPlatform == TargetPlatform.iOS) {
-      return 'ca-app-pub-3940256099942544/1712485313';
-    }
-    return 'ca-app-pub-3940256099942544/5224354917';
-  }
+  String get _rewardedAdUnitId => _remoteConfigService.getAdUnitId('rewarded');
 
-  String get _interstitialAdUnitId {
-    final id = _remoteConfigService.getAdUnitId('interstitial');
-    if (id.isNotEmpty) return id;
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'ca-app-pub-3940256099942544/1033173712';
-    } else if (defaultTargetPlatform == TargetPlatform.iOS) {
-      return 'ca-app-pub-3940256099942544/4411468910';
-    }
-    return 'ca-app-pub-3940256099942544/1033173712';
-  }
+  String get _interstitialAdUnitId => _remoteConfigService.getAdUnitId('interstitial');
 
   @override
   Future<void> loadRewardedAd() async {
