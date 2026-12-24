@@ -15,11 +15,14 @@ abstract class AdService {
     String? serverCustomData,
   });
 
-  /// Load an interstitial ad.
+  /// Ask for an interstitial ad ahead of time: it needs some seconds to come.
+  /// One that is ready or on its way is not asked for again.
   Future<void> loadInterstitialAd();
 
-  /// Show the loaded interstitial ad.
-  Future<void> showInterstitialAd();
+  /// Show an interstitial ad. If it isn't there yet, the player waits for it,
+  /// but not for long. Nothing is shown if [stillWanted] says no by then, or if
+  /// the player has left the app.
+  Future<void> showInterstitialAd({bool Function()? stillWanted});
 
   /// Whether a rewarded ad is loaded and ready.
   bool get isRewardedAdLoaded;

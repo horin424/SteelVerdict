@@ -70,31 +70,47 @@ class BattleController extends StateNotifier<BattleControllerState> {
 
   // Called by the UI when user picks "Watch Ad" during practice ad prompt
   Future<void> watchPracticeAd() async {
-    state = state.copyWith(showAdChoice: false);
-    try {
-      final adService = _ref.read(adServiceProvider);
-      await adService.loadInterstitialAd();
-      await adService.showInterstitialAd();
-    } catch (_) {}
+    // Busy already: the page shows that something is coming, and the strategy
+    // can't be sent a second time meanwhile.
+    state = state.copyWith(showAdChoice: false, isSubmitting: true);
+    await _showAd(stillWanted: () => mounted);
   }
 
-  // Called by the UI when user picks "Skip (-1 ticket)" during practice ad prompt
-  Future<void> skipPracticeAd() async {
-    state = state.copyWith(showAdChoice: false);
+  // Called by the UI when user picks "Skip (-1 ticket)" during practice ad
+  // prompt. False without a ticket: then the next try brings the choice again.
+  Future<bool> skipPracticeAd() async {
+    state = state.copyWith(showAdChoice: false, isSubmitting: true);
     try {
       await FirebaseFunctions.instance.httpsCallable('skipAd').call();
       _ref.invalidate(currentUserModelProvider);
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'failed-precondition') {
-        state = state.copyWith(errorMessage: 'err_skip_no_tickets');
-        // Show ad anyway since they can't skip
-        try {
-          final adService = _ref.read(adServiceProvider);
-          await adService.loadInterstitialAd();
-          await adService.showInterstitialAd();
-        } catch (_) {}
+        _ref.read(practicePlayCountProvider.notifier).state--;
+        if (mounted) state = state.copyWith(isSubmitting: false);
+        return false;
       }
-    }
+    } catch (_) {}
+    return true;
+  }
+
+  // Called by tabletop overlay "Watch Ad" button
+  Future<void> watchTabletopAd() =>
+      // The battle may be over before the ad is there: not over its result.
+      _showAd(stillWanted: () => mounted && state.isSubmitting);
+
+  Future<void> _showAd({required bool Function() stillWanted}) async {
+    try {
+      await _ref
+          .read(adServiceProvider)
+          .showInterstitialAd(stillWanted: stillWanted);
+    } catch (_) {}
+  }
+
+  /// Nothing about an ad may stop the battle.
+  void _askForAd() {
+    try {
+      _ref.read(adServiceProvider).loadInterstitialAd();
+    } catch (_) {}
   }
 
   // Called by tabletop overlay skip button
@@ -162,6 +178,10 @@ class BattleController extends StateNotifier<BattleControllerState> {
           state = state.copyWith(isSubmitting: false, showAdChoice: true);
           return null; // Battle will resume after user makes a choice
         }
+        // The prompt says that an ad is ready, so it is asked for one play ahead.
+        if (newCount % 3 == 2) _askForAd();
+      } else if (gameMode == 'tabletop') {
+        _askForAd(); // The overlay offers it.
       }
 
       final selectedModel = _ref.read(selectedModelProvider);

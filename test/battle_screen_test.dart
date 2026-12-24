@@ -71,7 +71,8 @@ Future<void> settle(WidgetTester tester) async {
 
 /// Opens a battle in [mode] and sends a strategy. The battle costs [cost]
 /// tickets, the player has [tickets] and the plan [tier]. The server refuses
-/// the battle with [refusal], if given.
+/// the battle with [refusal], if given. A test can bring its own [judge], and
+/// [more] stand-ins.
 Future<SlowJudge> sendStrategy(
   WidgetTester tester,
   String lang,
@@ -82,8 +83,10 @@ Future<SlowJudge> sendStrategy(
   ModelChoice model = ModelChoice.gemini,
   String? refusal,
   int practiceBattlesBefore = 0,
+  SlowJudge? judge,
+  List<Override> more = const [],
 }) async {
-  final judge = SlowJudge(refusal);
+  judge ??= SlowJudge(refusal);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -115,6 +118,7 @@ Future<SlowJudge> sendStrategy(
         selectedModelProvider.overrideWith((ref) => model),
         practicePlayCountProvider.overrideWith((ref) => practiceBattlesBefore),
         battleApiServiceProvider.overrideWithValue(judge),
+        ...more,
       ],
       child: MaterialApp(
         scaffoldMessengerKey: appScaffoldMessengerKey,

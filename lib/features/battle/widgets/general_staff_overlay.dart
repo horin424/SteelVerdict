@@ -6,7 +6,7 @@ import '../../../core/theme/app_text_styles.dart';
 class GeneralStaffOverlay extends StatefulWidget {
   final bool isVisible;
   final String? currentPhase;
-  final VoidCallback? onWatchAd;
+  final Future<void> Function()? onWatchAd;
   final VoidCallback? onSkip;
 
   const GeneralStaffOverlay({
@@ -29,6 +29,15 @@ class _GeneralStaffOverlayState extends State<GeneralStaffOverlay>
   late Animation<double> _fadeAnimation;
 
   int _phaseIndex = 0;
+
+  /// The player wants the ad, and it isn't there yet.
+  bool _waitingForAd = false;
+
+  Future<void> _watchAd() async {
+    setState(() => _waitingForAd = true);
+    await widget.onWatchAd!();
+    if (mounted) setState(() => _waitingForAd = false);
+  }
 
   List<String> _phases(AppLocalizations l10n) => [
     l10n.generalStaffMsg1,
@@ -176,22 +185,23 @@ class _GeneralStaffOverlayState extends State<GeneralStaffOverlay>
                       children: [
                         if (widget.onWatchAd != null)
                           TextButton.icon(
-                            onPressed: widget.onWatchAd,
-                            icon: const Icon(Icons.play_circle_outline, size: 16),
+                            onPressed: _waitingForAd ? null : _watchAd,
+                            icon: _waitingForAd
+                                ? const SizedBox.square(
+                                    dimension: 16,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  )
+                                : const Icon(Icons.play_circle_outline, size: 16),
                             label: Text(l10n.watchAdFree),
                           ),
                         if (widget.onSkip != null)
                           TextButton.icon(
-                            onPressed: widget.onSkip,
-                            icon: const Icon(
-                              Icons.skip_next_outlined,
-                              size: 16,
-                              color: AppColors.textSecondary,
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.textSecondary,
                             ),
-                            label: Text(
-                              l10n.skipAdCost,
-                              style: const TextStyle(color: AppColors.textSecondary),
-                            ),
+                            onPressed: _waitingForAd ? null : widget.onSkip,
+                            icon: const Icon(Icons.skip_next_outlined, size: 16),
+                            label: Text(l10n.skipAdCost),
                           ),
                       ],
                     ),
