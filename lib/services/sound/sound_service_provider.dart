@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'sound_service.dart';
 import '../../features/splash/splash_providers.dart';
@@ -11,6 +12,15 @@ final soundServiceProvider = Provider<SoundService>((ref) {
   final service = SoundService();
   service.init(enabled, bgmVolume: bgmVol, sfxVolume: sfxVol);
 
-  ref.onDispose(() => service.dispose());
+  // Not onShow: on older Android phones the lock screen can still be in front then.
+  final listener = AppLifecycleListener(
+    onHide: service.leaveApp,
+    onResume: service.returnToApp,
+  );
+
+  ref.onDispose(() {
+    listener.dispose();
+    service.dispose();
+  });
   return service;
 });
