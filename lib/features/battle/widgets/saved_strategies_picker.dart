@@ -5,7 +5,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../features/splash/splash_providers.dart';
 
-class SavedStrategiesPicker extends ConsumerWidget {
+/// The player's saved strategies, to load one or to delete it.
+class SavedStrategiesPicker extends ConsumerStatefulWidget {
   final ValueChanged<String> onSelected;
 
   const SavedStrategiesPicker({super.key, required this.onSelected});
@@ -33,7 +34,36 @@ class SavedStrategiesPicker extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SavedStrategiesPicker> createState() => _SavedStrategiesPickerState();
+}
+
+class _SavedStrategiesPickerState extends ConsumerState<SavedStrategiesPicker> {
+  Future<void> _delete(String name) async {
+    final l10n = AppLocalizations.of(context)!;
+    final storageService = ref.read(hiveStorageServiceProvider);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.navyMid,
+        scrollable: true, // A long name on a phone held sideways.
+        title: Text(l10n.savedStrategyDeleteConfirm, style: AppTextStyles.headlineSmall),
+        content: Text(name, style: AppTextStyles.bodyMedium),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.delete, style: const TextStyle(color: AppColors.warRedLight)),
+          ),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    await storageService.deleteStrategy(name);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final storageService = ref.read(hiveStorageServiceProvider);
     final strategies = storageService.getStrategies();
 
@@ -90,9 +120,19 @@ class SavedStrategiesPicker extends ConsumerWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.goldAccent),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline, size: 20, color: AppColors.textSecondary),
+                        tooltip: AppLocalizations.of(context)!.delete,
+                        onPressed: () => _delete(entry.key),
+                      ),
+                      const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.goldAccent),
+                    ],
+                  ),
                   onTap: () {
-                    onSelected(entry.value);
+                    widget.onSelected(entry.value);
                     Navigator.pop(context);
                   },
                 );

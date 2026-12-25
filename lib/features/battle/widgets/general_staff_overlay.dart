@@ -7,14 +7,12 @@ class GeneralStaffOverlay extends StatefulWidget {
   final bool isVisible;
   final String? currentPhase;
   final Future<void> Function()? onWatchAd;
-  final VoidCallback? onSkip;
 
   const GeneralStaffOverlay({
     super.key,
     required this.isVisible,
     this.currentPhase,
     this.onWatchAd,
-    this.onSkip,
   });
 
   @override
@@ -176,34 +174,17 @@ class _GeneralStaffOverlayState extends State<GeneralStaffOverlay>
                     ),
                   ),
                   const SizedBox(height: 24),
-                  // Watch Ad / Skip buttons (tabletop mode)
-                  if (widget.onWatchAd != null || widget.onSkip != null)
-                    // Below each other where one line is too narrow for both.
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: 8,
-                      children: [
-                        if (widget.onWatchAd != null)
-                          TextButton.icon(
-                            onPressed: _waitingForAd ? null : _watchAd,
-                            icon: _waitingForAd
-                                ? const SizedBox.square(
-                                    dimension: 16,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  )
-                                : const Icon(Icons.play_circle_outline, size: 16),
-                            label: Text(l10n.watchAdFree),
-                          ),
-                        if (widget.onSkip != null)
-                          TextButton.icon(
-                            style: TextButton.styleFrom(
-                              foregroundColor: AppColors.textSecondary,
-                            ),
-                            onPressed: _waitingForAd ? null : widget.onSkip,
-                            icon: const Icon(Icons.skip_next_outlined, size: 16),
-                            label: Text(l10n.skipAdCost),
-                          ),
-                      ],
+                  // Watch Ad button (tabletop mode)
+                  if (widget.onWatchAd != null)
+                    TextButton.icon(
+                      onPressed: _waitingForAd ? null : _watchAd,
+                      icon: _waitingForAd
+                          ? const SizedBox.square(
+                              dimension: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.play_circle_outline, size: 16),
+                      label: Text(l10n.watchAdFree),
                     ),
                   const SizedBox(height: 16),
                   // Loading bar

@@ -7,8 +7,11 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/one_line.dart';
 import '../../../core/constants/route_names.dart';
 import '../../../features/auth/auth_providers.dart';
+import '../../../features/game_mode_selection/game_mode_providers.dart';
 import '../../../core/widgets/ticket_badge.dart';
 import '../../../core/widgets/title_with_badge.dart';
+import '../../../features/scenario_selection/scenario_providers.dart';
+import '../../../models/scenario_model.dart';
 
 class BattleTypeSelectionScreen extends ConsumerWidget {
   const BattleTypeSelectionScreen({super.key});
@@ -21,6 +24,8 @@ class BattleTypeSelectionScreen extends ConsumerWidget {
       data: (u) => u?.ticketCount ?? 0,
       orElse: () => 0,
     );
+
+    final types = ref.watch(playableBattleTypesProvider);
 
     // Reached with context.go (after creating a race, or "Play again" on the
     // result screen), this screen is alone on the stack: there was no back
@@ -56,58 +61,75 @@ class BattleTypeSelectionScreen extends ConsumerWidget {
             const SizedBox(height: 24),
 
             // Standard Battle
-            _BattleTypeCard(
-              title: l10n.battleTypeStandard,
-              description: l10n.battleTypeStandardDesc,
-              icon: Icons.military_tech_outlined,
-              gradient: const LinearGradient(
-                colors: [Color(0xFF0A1E36), Color(0xFF1A3A6A), Color(0xFF2C5FA8)],
-                stops: [0.0, 0.5, 1.0],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+            if (types.contains(BattleType.standard)) ...[
+              _BattleTypeCard(
+                title: l10n.battleTypeStandard,
+                description: l10n.battleTypeStandardDesc,
+                icon: Icons.military_tech_outlined,
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF0A1E36), Color(0xFF1A3A6A), Color(0xFF2C5FA8)],
+                  stops: [0.0, 0.5, 1.0],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                glowColor: Color(0xFF2C5FA8),
+                badgeLabel: l10n.battleTypeSubModeBadge,
+                badgeColor: AppColors.blue,
+                onTap: () => context.push('${RouteNames.scenarios}/standard'),
               ),
-              glowColor: Color(0xFF2C5FA8),
-              badgeLabel: l10n.battleTypeSubModeBadge,
-              badgeColor: AppColors.blue,
-              onTap: () => context.push('${RouteNames.scenarios}/standard'),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
+            ],
 
             // Boss Battle
-            _BattleTypeCard(
-              title: l10n.battleTypeBoss,
-              description: l10n.battleTypeBossDesc,
-              icon: Icons.local_fire_department_outlined,
-              gradient: const LinearGradient(
-                colors: [Color(0xFF2A0808), Color(0xFF6B1010), Color(0xFFB81818)],
-                stops: [0.0, 0.5, 1.0],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+            if (types.contains(BattleType.boss)) ...[
+              _BattleTypeCard(
+                title: l10n.battleTypeBoss,
+                description: l10n.battleTypeBossDesc,
+                icon: Icons.local_fire_department_outlined,
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF2A0808), Color(0xFF6B1010), Color(0xFFB81818)],
+                  stops: [0.0, 0.5, 1.0],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                glowColor: Color(0xFFB81818),
+                badgeLabel: l10n.battleTypeBossBadge,
+                badgeColor: AppColors.warRedBright,
+                // Without them the player heard about the plan only after writing
+                // and sending a strategy.
+                requiredPlan: userAsync.valueOrNull?.isBossEnabled ?? false
+                    ? null
+                    : l10n.gameModeBossRequires,
+                ticketCost: battleTicketCost(
+                  'boss',
+                  ref.watch(selectedModelProvider),
+                  ref.watch(ticketCostsProvider),
+                ),
+                onTap: () => context.push('${RouteNames.scenarios}/boss'),
               ),
-              glowColor: Color(0xFFB81818),
-              badgeLabel: l10n.battleTypeBossBadge,
-              badgeColor: AppColors.warRedBright,
-              onTap: () => context.push('${RouteNames.scenarios}/boss'),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
+            ],
 
             // History Puzzle
-            _BattleTypeCard(
-              title: l10n.battleTypeHistory,
-              description: l10n.battleTypeHistoryDesc,
-              icon: Icons.history_edu_outlined,
-              gradient: const LinearGradient(
-                colors: [Color(0xFF160A30), Color(0xFF3A1878), Color(0xFF6A30C8)],
-                stops: [0.0, 0.5, 1.0],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+            if (types.contains(BattleType.history)) ...[
+              _BattleTypeCard(
+                title: l10n.battleTypeHistory,
+                description: l10n.battleTypeHistoryDesc,
+                icon: Icons.history_edu_outlined,
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF160A30), Color(0xFF3A1878), Color(0xFF6A30C8)],
+                  stops: [0.0, 0.5, 1.0],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                glowColor: Color(0xFF6A30C8),
+                badgeLabel: l10n.battleTypeHistoryBadge,
+                badgeColor: AppColors.purple,
+                onTap: () => context.push('${RouteNames.scenarios}/history'),
               ),
-              glowColor: Color(0xFF6A30C8),
-              badgeLabel: l10n.battleTypeHistoryBadge,
-              badgeColor: AppColors.purple,
-              onTap: () => context.push('${RouteNames.scenarios}/history'),
-            ),
-            const SizedBox(height: 32),
+              const SizedBox(height: 16),
+            ],
+            const SizedBox(height: 16),
           ],
         ),
       ),
@@ -124,6 +146,12 @@ class _BattleTypeCard extends StatelessWidget {
   final Color glowColor;
   final String badgeLabel;
   final Color badgeColor;
+
+  /// The plan that opens these battles, for a player who doesn't have it.
+  final String? requiredPlan;
+
+  /// The tickets of a battle, where all battles of the type cost the same.
+  final int ticketCost;
   final VoidCallback onTap;
 
   const _BattleTypeCard({
@@ -134,6 +162,8 @@ class _BattleTypeCard extends StatelessWidget {
     required this.glowColor,
     required this.badgeLabel,
     required this.badgeColor,
+    this.requiredPlan,
+    this.ticketCost = 0,
     required this.onTap,
   });
 
@@ -219,8 +249,50 @@ class _BattleTypeCard extends StatelessWidget {
           ],
             ),
             ),
+            if (requiredPlan != null || ticketCost > 0)
+              _Needs(plan: requiredPlan, tickets: ticketCost),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The last line of a card: what a battle of this type needs. It has the whole
+/// width of the card, so that the plan's name stays in one line.
+class _Needs extends StatelessWidget {
+  final String? plan;
+  final int tickets;
+
+  const _Needs({required this.plan, required this.tickets});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Colors.white.withValues(alpha: 0.85);
+    final style = TextStyle(color: color, fontSize: 12, height: 1.4);
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+        ),
+      ),
+      child: Row(
+        children: [
+          if (plan != null) ...[
+            Icon(Icons.lock, color: color, size: 14),
+            const SizedBox(width: 6),
+            Expanded(child: Text(plan!, style: style)),
+          ] else
+            const Spacer(),
+          if (tickets > 0) ...[
+            const SizedBox(width: 12),
+            Icon(Icons.confirmation_number, color: color, size: 14),
+            const SizedBox(width: 4),
+            Text('$tickets', style: style),
+          ],
+        ],
       ),
     );
   }

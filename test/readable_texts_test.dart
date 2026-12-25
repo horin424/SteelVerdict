@@ -63,6 +63,13 @@ void main() {
       true,
     ),
     (
+      'battle types',
+      [RouteNames.home, RouteNames.battleType],
+      ['伝説的な敵との極限の戦い。', '覇王サブスクリプションが必要', '5'],
+      true,
+      true,
+    ),
+    (
       'battle',
       [RouteNames.home, '${RouteNames.battle}/scenario_001/normal'],
       ['敵: 盗賊の大群', 'モード: ノーマル', '力', '0 / 2000'],
@@ -85,6 +92,7 @@ void main() {
         size: const Size(390, 2600),
         signedIn: signedIn,
         hasRace: hasRace,
+        config: name == 'battle types' ? gameWithEveryType() : null,
       );
       final faint = <String, String>{};
       for (final text in texts) {

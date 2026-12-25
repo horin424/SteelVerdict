@@ -205,6 +205,7 @@
   "savedStrategiesTitle": "保存した戦略",
   "savedStrategiesCount": "{count}件保存",
   "savedStrategiesEmpty": "保存した戦略はまだありません",
+  "savedStrategyDeleteConfirm": "この戦略を削除しますか？",
 
   "pvpLobbyTitle": "PvPロビー",
   "pvpSubtitle": "別の司令官にバトルを挑もう！",

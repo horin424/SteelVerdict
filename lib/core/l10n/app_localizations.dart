@@ -1196,6 +1196,12 @@ abstract class AppLocalizations {
   /// **'No saved strategies yet'**
   String get savedStrategiesEmpty;
 
+  /// Title of the window before a saved strategy is deleted; its name stands below
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this strategy?'**
+  String get savedStrategyDeleteConfirm;
+
   /// PvP lobby screen title
   ///
   /// In en, this message translates to:

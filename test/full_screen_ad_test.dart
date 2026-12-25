@@ -438,14 +438,92 @@ void main() {
     });
   });
 
+  group('the choice before practice battles', () {
+    Finder choice() => find.byType(AlertDialog);
+
+    // It came before the third, the fifth, the seventh battle: the battle that
+    // goes on after the choice was counted a second time.
+    for (final button in [_watch, _skip]) {
+      testWidgets('comes before every third one ($button)', (tester) async {
+        await server.start();
+        final judge = await battle(tester, 'practice');
+        final before = <int>[];
+        var ads = 0;
+        for (var number = 1; number <= 9; number++) {
+          if (number > 1) await sendAgain(tester);
+          if (choice().evaluate().isNotEmpty) {
+            before.add(number);
+            await tester.tap(find.text(button));
+            await settle(tester);
+            if (button == _watch) {
+              await google.says(
+                tester,
+                'onAdDismissedFullScreenContent',
+                google.shown.last,
+              );
+            }
+          }
+          expect(judge.battles, number);
+          if (google.asked.length > ads) {
+            await google.sendsAd(tester);
+            ads++;
+          }
+          await judge.fails(tester);
+        }
+        expect(before, [3, 6, 9]);
+        expect(google.shown, hasLength(button == _watch ? 3 : 0));
+        expect(server.calls, hasLength(button == _skip ? 3 : 0));
+        await close(tester);
+      });
+    }
+
+    testWidgets('closed with Back on Android: no battle, it comes again', (
+      tester,
+    ) async {
+      final judge = await battle(tester, 'practice', practiceBattlesBefore: 2);
+      expect(choice(), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(choice(), findsNothing);
+      await sendAgain(tester);
+      expect(choice(), findsOneWidget);
+      expect(judge.battles, 0);
+      await close(tester);
+    });
+
+    testWidgets('the page left while the ad is on its way: it comes again on '
+        'the next page', (tester) async {
+      final judge = await battle(tester, 'practice', practiceBattlesBefore: 2);
+      await tester.tap(find.text(_watch));
+      await settle(tester);
+      await leavePage(tester);
+      await google.sendsAd(tester);
+      expect(google.shown, isEmpty);
+      tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  const BattleScreen(scenarioId: 's2', gameMode: 'practice'),
+            ),
+          );
+      await settle(tester);
+      await tester.enterText(find.byType(TextField).first, 'Hold the ridge.');
+      await sendAgain(tester);
+      expect(choice(), findsOneWidget);
+      expect(judge.battles, 0);
+      await close(tester);
+    });
+  });
+
   group('while a tabletop battle is judged', () {
-    Finder choices() => find.descendant(
+    /// The only button there: a skip would cost a ticket and change nothing.
+    Finder watch() => find.descendant(
       of: find.byType(GeneralStaffOverlay),
       matching: find.bySubtype<TextButton>(),
     );
-    Iterable<bool> canBeTapped(WidgetTester tester) => tester
-        .widgetList<TextButton>(choices())
-        .map((button) => button.onPressed != null);
+    bool canBeTapped(WidgetTester tester) =>
+        tester.widget<TextButton>(watch()).onPressed != null;
 
     testWidgets('it is asked for when the battle starts, and the tap shows it '
         'at once', (tester) async {
@@ -465,22 +543,22 @@ void main() {
       tester,
     ) async {
       await battle(tester, 'tabletop');
-      expect(canBeTapped(tester), [true, true]);
+      expect(canBeTapped(tester), isTrue);
       final wheel = find.descendant(
-        of: choices(),
+        of: watch(),
         matching: find.byType(CircularProgressIndicator),
       );
       expect(wheel, findsNothing);
       await tester.tap(find.text(_watch));
       await settle(tester);
       expect(wheel, findsOneWidget);
-      expect(canBeTapped(tester), [false, false]);
+      expect(canBeTapped(tester), isFalse);
 
       await google.sendsAd(tester);
       expect(google.shown, google.asked);
       await settle(tester);
       expect(wheel, findsNothing);
-      expect(canBeTapped(tester), [true, true]);
+      expect(canBeTapped(tester), isTrue);
       await close(tester);
     });
 

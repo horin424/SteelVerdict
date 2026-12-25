@@ -611,6 +611,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedStrategiesEmpty => 'No saved strategies yet';
 
   @override
+  String get savedStrategyDeleteConfirm => 'Delete this strategy?';
+
+  @override
   String get pvpLobbyTitle => 'PvP Lobby';
 
   @override

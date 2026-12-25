@@ -165,6 +165,8 @@ class _Saved extends HiveStorageService {
   Future<void> saveStrategy(String name, String text) async =>
       strategies[name] = text;
   @override
+  Future<void> deleteStrategy(String name) async => strategies.remove(name);
+  @override
   Future<void> clearAll() async => deleted.add('all saved data');
   @override
   Future<void> deleteRace(String worldviewKey) async =>
@@ -247,7 +249,7 @@ Future<void> loadAppFonts() async {
 /// answers with the prices, [claimDaily] is the server's answer to the daily
 /// ticket. [world] is the world the player chose last time, [chronicle] the
 /// text of a chronicle of the first battle. What the app deletes is noted in
-/// [deleted].
+/// [deleted]. A test can bring [more] stand-ins.
 Future<void> openApp(
   WidgetTester tester,
   List<String> path, {
@@ -264,6 +266,7 @@ Future<void> openApp(
   Future<Map<String, dynamic>> Function()? claimDaily,
   List<String>? deleted,
   GameConfigModel? config,
+  List<Override> more = const [],
 }) async {
   deleted ??= [];
   tester.view.devicePixelRatio = 1;
@@ -309,6 +312,7 @@ Future<void> openApp(
         ),
         analyticsServiceProvider.overrideWithValue(_Analytics()),
         soundServiceProvider.overrideWithValue(_Silence()),
+        ...more,
       ],
       child: const App(),
     ),
@@ -324,6 +328,32 @@ Future<void> openApp(
 GoRouter _router(WidgetTester tester) => ProviderScope.containerOf(
   tester.element(find.byType(App)),
 ).read(routerProvider);
+
+/// A game with a scenario for every type of battle, as the server has it. (What
+/// the app knows before that arrives has only standard ones.) [tickets] is what
+/// the battles cost.
+GameConfigModel gameWithEveryType({
+  Map<String, int> tickets = const {
+    'practice': 0,
+    'normal': 1,
+    'epic': 3,
+    'boss': 5,
+    'claude': 3,
+  },
+}) => GameConfigModel.fromJson({
+  'scenarios': {
+    for (final type in ['standard', 'boss', 'history'])
+      '${type}_001': {
+        'title': 'A $type battle',
+        'worldviewKey': '1830_fantasy',
+        'battleType': type,
+        'difficulty': 1,
+        'isFree': true,
+        'isUnlocked': true,
+      },
+  },
+  'ticketCosts': tickets,
+});
 
 /// What the page with the result of a battle is opened with.
 const battleWon = {

@@ -55,8 +55,6 @@ String localizedError(String raw, AppLocalizations l10n) {
       return l10n.errNoRaceFound;
     case 'err_race_incomplete':
       return l10n.errRaceIncomplete;
-    case 'err_skip_no_tickets':
-      return l10n.skipAdNoTickets;
     case 'err_ai_app_limit':
       return l10n.errAiAppLimit;
 
