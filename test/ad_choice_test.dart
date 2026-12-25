@@ -1,7 +1,8 @@
-// An ad or a ticket: before every third practice battle and while a tabletop
-// battle is being judged, the player chooses to watch an ad or to skip it for
-// one ticket. Both choices have to be readable; the second was very faint
-// (2.1 to 1).
+// An ad or a ticket: before every third practice battle the player chooses to
+// watch an ad or to skip it for one ticket. Both choices have to be readable;
+// the second was very faint (2.1 to 1). While a tabletop battle is being judged
+// there is only the ad: the battle goes on by itself, so a skip there cost a
+// ticket for nothing (until 25 Dec 2026).
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,8 +27,12 @@ Widget _app(String lang, Widget screen) => MaterialApp(
   home: screen,
 );
 
-void _expectReadable(WidgetTester tester, String lang, Color behind) {
-  for (final choice in _choices[lang]!) {
+void _expectReadable(
+  WidgetTester tester,
+  Iterable<String> choices,
+  Color behind,
+) {
+  for (final choice in choices) {
     final style = tester
         .renderObject<RenderParagraph>(find.text(choice))
         .text
@@ -38,11 +43,11 @@ void _expectReadable(WidgetTester tester, String lang, Color behind) {
 }
 
 void main() {
-  for (final lang in _choices.keys) {
+  for (final MapEntry(key: lang, value: choices) in _choices.entries) {
     testWidgets('before a practice battle ($lang)', (tester) async {
       await sendStrategy(tester, lang, 'practice', practiceBattlesBefore: 2);
       final dialog = tester.widget<AlertDialog>(find.byType(AlertDialog));
-      _expectReadable(tester, lang, dialog.backgroundColor!);
+      _expectReadable(tester, choices, dialog.backgroundColor!);
     });
 
     for (final size in const [Size(390, 844), Size(320, 568)]) {
@@ -52,24 +57,23 @@ void main() {
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
-          final chosen = <int>[];
+          var watched = 0;
           await tester.pumpWidget(
             _app(
               lang,
               GeneralStaffOverlay(
                 isVisible: true,
-                onWatchAd: () async => chosen.add(0),
-                onSkip: () => chosen.add(1),
+                onWatchAd: () async => watched++,
               ),
             ),
           );
           await settle(tester);
 
-          _expectReadable(tester, lang, AppColors.darkBackground);
-          for (final choice in _choices[lang]!) {
-            await tester.tap(find.text(choice));
-          }
-          expect(chosen, [0, 1]);
+          final [watch, skip] = choices;
+          _expectReadable(tester, [watch], AppColors.darkBackground);
+          expect(find.text(skip), findsNothing);
+          await tester.tap(find.text(watch));
+          expect(watched, 1);
 
           await closeBattle(tester);
         },

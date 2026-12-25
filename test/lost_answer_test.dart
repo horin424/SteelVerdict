@@ -15,7 +15,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:strategy_game/features/auth/auth_providers.dart';
 import 'package:strategy_game/features/battle/screens/battle_screen.dart';
-import 'package:strategy_game/features/battle/widgets/general_staff_overlay.dart';
 import 'package:strategy_game/features/home/home_providers.dart';
 import 'package:strategy_game/features/pvp/pvp_providers.dart';
 import 'package:strategy_game/features/reports/ai_report_sheet.dart';
@@ -432,30 +431,6 @@ void main() {
       expect(judge.battles, 0);
       await tester.pump(const Duration(seconds: 1));
       expect(judge.battles, 1);
-      await close(tester);
-    });
-
-    testWidgets('for the skip while it is judged: the battle goes on', (
-      tester,
-    ) async {
-      final judge = await sendStrategy(
-        tester,
-        'ja',
-        'tabletop',
-        more: [adServiceProvider.overrideWithValue(_NoAds())],
-      );
-      await tester.tap(
-        find.descendant(
-          of: find.byType(GeneralStaffOverlay),
-          matching: find.text('スキップ（チケット-1）'),
-        ),
-      );
-      await settle(tester);
-      expect(_server.calls.single.name, 'skipAd');
-      await tester.pump(const Duration(seconds: 70));
-      expect(find.byType(SnackBar), findsNothing);
-      expect(judge.battles, 1);
-      expect(find.text('スキップ（チケット-1）'), findsOneWidget);
       await close(tester);
     });
   });

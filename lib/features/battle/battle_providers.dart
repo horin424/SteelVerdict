@@ -114,22 +114,6 @@ class BattleController extends StateNotifier<BattleControllerState> {
     } catch (_) {}
   }
 
-  // Called by tabletop overlay skip button
-  Future<bool> skipTabletopAd() async {
-    try {
-      await callServer('skipAd');
-      _ref.invalidate(currentUserModelProvider);
-      return true;
-    } on FirebaseFunctionsException catch (e) {
-      if (e.code == 'failed-precondition') {
-        state = state.copyWith(errorMessage: 'err_skip_no_tickets');
-      }
-      return false;
-    } catch (_) {
-      return false;
-    }
-  }
-
   Future<BattleResponse?> submitBattle({
     required String scenarioId,
     required String gameMode,

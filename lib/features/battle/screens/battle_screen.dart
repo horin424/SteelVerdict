@@ -299,16 +299,11 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
             ),
           ),
         ),
-        // Animated overlay for tabletop mode with Watch Ad / Skip buttons
+        // Animated overlay for tabletop mode with the Watch Ad button
         GeneralStaffOverlay(
           isVisible: battleState.isSubmitting && widget.gameMode == 'tabletop',
           onWatchAd: widget.gameMode == 'tabletop'
               ? () => ref.read(battleControllerProvider.notifier).watchTabletopAd()
-              : null,
-          onSkip: widget.gameMode == 'tabletop'
-              ? () async {
-                  await ref.read(battleControllerProvider.notifier).skipTabletopAd();
-                }
               : null,
         ),
       ],

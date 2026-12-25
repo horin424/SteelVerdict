@@ -439,13 +439,13 @@ void main() {
   });
 
   group('while a tabletop battle is judged', () {
-    Finder choices() => find.descendant(
+    /// The only button there: a skip would cost a ticket and change nothing.
+    Finder watch() => find.descendant(
       of: find.byType(GeneralStaffOverlay),
       matching: find.bySubtype<TextButton>(),
     );
-    Iterable<bool> canBeTapped(WidgetTester tester) => tester
-        .widgetList<TextButton>(choices())
-        .map((button) => button.onPressed != null);
+    bool canBeTapped(WidgetTester tester) =>
+        tester.widget<TextButton>(watch()).onPressed != null;
 
     testWidgets('it is asked for when the battle starts, and the tap shows it '
         'at once', (tester) async {
@@ -465,22 +465,22 @@ void main() {
       tester,
     ) async {
       await battle(tester, 'tabletop');
-      expect(canBeTapped(tester), [true, true]);
+      expect(canBeTapped(tester), isTrue);
       final wheel = find.descendant(
-        of: choices(),
+        of: watch(),
         matching: find.byType(CircularProgressIndicator),
       );
       expect(wheel, findsNothing);
       await tester.tap(find.text(_watch));
       await settle(tester);
       expect(wheel, findsOneWidget);
-      expect(canBeTapped(tester), [false, false]);
+      expect(canBeTapped(tester), isFalse);
 
       await google.sendsAd(tester);
       expect(google.shown, google.asked);
       await settle(tester);
       expect(wheel, findsNothing);
-      expect(canBeTapped(tester), [true, true]);
+      expect(canBeTapped(tester), isTrue);
       await close(tester);
     });
 
