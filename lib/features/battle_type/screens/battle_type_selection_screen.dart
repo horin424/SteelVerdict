@@ -7,6 +7,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/one_line.dart';
 import '../../../core/constants/route_names.dart';
 import '../../../features/auth/auth_providers.dart';
+import '../../../features/game_mode_selection/game_mode_providers.dart';
 import '../../../core/widgets/ticket_badge.dart';
 import '../../../core/widgets/title_with_badge.dart';
 
@@ -87,6 +88,16 @@ class BattleTypeSelectionScreen extends ConsumerWidget {
               glowColor: Color(0xFFB81818),
               badgeLabel: l10n.battleTypeBossBadge,
               badgeColor: AppColors.warRedBright,
+              // Without them the player heard about the plan only after writing
+              // and sending a strategy.
+              requiredPlan: userAsync.valueOrNull?.isBossEnabled ?? false
+                  ? null
+                  : l10n.gameModeBossRequires,
+              ticketCost: battleTicketCost(
+                'boss',
+                ref.watch(selectedModelProvider),
+                ref.watch(ticketCostsProvider),
+              ),
               onTap: () => context.push('${RouteNames.scenarios}/boss'),
             ),
             const SizedBox(height: 16),
@@ -124,6 +135,12 @@ class _BattleTypeCard extends StatelessWidget {
   final Color glowColor;
   final String badgeLabel;
   final Color badgeColor;
+
+  /// The plan that opens these battles, for a player who doesn't have it.
+  final String? requiredPlan;
+
+  /// The tickets of a battle, where all battles of the type cost the same.
+  final int ticketCost;
   final VoidCallback onTap;
 
   const _BattleTypeCard({
@@ -134,6 +151,8 @@ class _BattleTypeCard extends StatelessWidget {
     required this.glowColor,
     required this.badgeLabel,
     required this.badgeColor,
+    this.requiredPlan,
+    this.ticketCost = 0,
     required this.onTap,
   });
 
@@ -219,8 +238,50 @@ class _BattleTypeCard extends StatelessWidget {
           ],
             ),
             ),
+            if (requiredPlan != null || ticketCost > 0)
+              _Needs(plan: requiredPlan, tickets: ticketCost),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The last line of a card: what a battle of this type needs. It has the whole
+/// width of the card, so that the plan's name stays in one line.
+class _Needs extends StatelessWidget {
+  final String? plan;
+  final int tickets;
+
+  const _Needs({required this.plan, required this.tickets});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Colors.white.withValues(alpha: 0.85);
+    final style = TextStyle(color: color, fontSize: 12, height: 1.4);
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+        ),
+      ),
+      child: Row(
+        children: [
+          if (plan != null) ...[
+            Icon(Icons.lock, color: color, size: 14),
+            const SizedBox(width: 6),
+            Expanded(child: Text(plan!, style: style)),
+          ] else
+            const Spacer(),
+          if (tickets > 0) ...[
+            const SizedBox(width: 12),
+            Icon(Icons.confirmation_number, color: color, size: 14),
+            const SizedBox(width: 4),
+            Text('$tickets', style: style),
+          ],
+        ],
       ),
     );
   }

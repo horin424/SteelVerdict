@@ -325,6 +325,32 @@ GoRouter _router(WidgetTester tester) => ProviderScope.containerOf(
   tester.element(find.byType(App)),
 ).read(routerProvider);
 
+/// A game with a scenario for every type of battle, as the server has it. (What
+/// the app knows before that arrives has only standard ones.) [tickets] is what
+/// the battles cost.
+GameConfigModel gameWithEveryType({
+  Map<String, int> tickets = const {
+    'practice': 0,
+    'normal': 1,
+    'epic': 3,
+    'boss': 5,
+    'claude': 3,
+  },
+}) => GameConfigModel.fromJson({
+  'scenarios': {
+    for (final type in ['standard', 'boss', 'history'])
+      '${type}_001': {
+        'title': 'A $type battle',
+        'worldviewKey': '1830_fantasy',
+        'battleType': type,
+        'difficulty': 1,
+        'isFree': true,
+        'isUnlocked': true,
+      },
+  },
+  'ticketCosts': tickets,
+});
+
 /// What the page with the result of a battle is opened with.
 const battleWon = {
   'reportText': 'The ridge held until dawn.',

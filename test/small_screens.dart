@@ -144,8 +144,15 @@ void testSmallScreens(String lang) {
   testPage('profile of a subscriber', [
     RouteNames.settings,
   ], account: subscriber);
+  testPage(
+    'battle types',
+    [RouteNames.home, RouteNames.battleType],
+    config: gameWithEveryType(),
+    // The card with the most on it is there.
+    then: (tester) async =>
+        expect(find.text(l10n.gameModeBossRequires), findsOneWidget),
+  );
   for (final (name, page) in [
-    ('battle types', RouteNames.battleType),
     ('scenarios', '${RouteNames.scenarios}/standard'),
     ('modes', '${RouteNames.gameModeSelection}/scenario_001'),
     ('battle', '${RouteNames.battle}/scenario_001/normal'),
