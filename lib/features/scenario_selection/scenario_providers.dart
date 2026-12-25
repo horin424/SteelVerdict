@@ -10,6 +10,7 @@ import '../auth/auth_providers.dart';
 import '../splash/splash_providers.dart';
 import '../home/home_providers.dart';
 import '../shop/shop_providers.dart';
+import '../world_setting/world_setting_providers.dart';
 
 const _kUnlockedKey = 'unlocked_scenarios';
 
@@ -91,6 +92,27 @@ final scenariosByWorldviewAndTypeProvider =
           .where((s) => s.battleType == type && s.worldviewKey == worldviewKey)
           .toList();
     });
+
+/// The types of battle the chosen world has a scenario for, locked or not. The
+/// others led to an empty page. A type is there again as soon as an admin adds
+/// a scenario to it, with no app update.
+///
+/// Every type until the real config has arrived (the app's own has only
+/// standard scenarios) and in a world without any scenario, so that the player
+/// is never left with nothing to pick.
+final playableBattleTypesProvider = Provider<Set<BattleType>>((ref) {
+  final all = BattleType.values.toSet();
+  if (!ref.watch(gameConfigLoadedProvider)) return all;
+  final world = ref.watch(selectedWorldviewKeyProvider);
+  final playable = {
+    for (final type in all)
+      if (ref
+          .watch(scenariosByWorldviewAndTypeProvider((world, type)))
+          .isNotEmpty)
+        type,
+  };
+  return playable.isEmpty ? all : playable;
+});
 
 // Scenario unlock controller
 class ScenarioUnlockState {

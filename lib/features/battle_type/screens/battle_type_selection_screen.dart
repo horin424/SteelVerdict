@@ -10,6 +10,8 @@ import '../../../features/auth/auth_providers.dart';
 import '../../../features/game_mode_selection/game_mode_providers.dart';
 import '../../../core/widgets/ticket_badge.dart';
 import '../../../core/widgets/title_with_badge.dart';
+import '../../../features/scenario_selection/scenario_providers.dart';
+import '../../../models/scenario_model.dart';
 
 class BattleTypeSelectionScreen extends ConsumerWidget {
   const BattleTypeSelectionScreen({super.key});
@@ -22,6 +24,8 @@ class BattleTypeSelectionScreen extends ConsumerWidget {
       data: (u) => u?.ticketCount ?? 0,
       orElse: () => 0,
     );
+
+    final types = ref.watch(playableBattleTypesProvider);
 
     // Reached with context.go (after creating a race, or "Play again" on the
     // result screen), this screen is alone on the stack: there was no back
@@ -57,68 +61,75 @@ class BattleTypeSelectionScreen extends ConsumerWidget {
             const SizedBox(height: 24),
 
             // Standard Battle
-            _BattleTypeCard(
-              title: l10n.battleTypeStandard,
-              description: l10n.battleTypeStandardDesc,
-              icon: Icons.military_tech_outlined,
-              gradient: const LinearGradient(
-                colors: [Color(0xFF0A1E36), Color(0xFF1A3A6A), Color(0xFF2C5FA8)],
-                stops: [0.0, 0.5, 1.0],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+            if (types.contains(BattleType.standard)) ...[
+              _BattleTypeCard(
+                title: l10n.battleTypeStandard,
+                description: l10n.battleTypeStandardDesc,
+                icon: Icons.military_tech_outlined,
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF0A1E36), Color(0xFF1A3A6A), Color(0xFF2C5FA8)],
+                  stops: [0.0, 0.5, 1.0],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                glowColor: Color(0xFF2C5FA8),
+                badgeLabel: l10n.battleTypeSubModeBadge,
+                badgeColor: AppColors.blue,
+                onTap: () => context.push('${RouteNames.scenarios}/standard'),
               ),
-              glowColor: Color(0xFF2C5FA8),
-              badgeLabel: l10n.battleTypeSubModeBadge,
-              badgeColor: AppColors.blue,
-              onTap: () => context.push('${RouteNames.scenarios}/standard'),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
+            ],
 
             // Boss Battle
-            _BattleTypeCard(
-              title: l10n.battleTypeBoss,
-              description: l10n.battleTypeBossDesc,
-              icon: Icons.local_fire_department_outlined,
-              gradient: const LinearGradient(
-                colors: [Color(0xFF2A0808), Color(0xFF6B1010), Color(0xFFB81818)],
-                stops: [0.0, 0.5, 1.0],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+            if (types.contains(BattleType.boss)) ...[
+              _BattleTypeCard(
+                title: l10n.battleTypeBoss,
+                description: l10n.battleTypeBossDesc,
+                icon: Icons.local_fire_department_outlined,
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF2A0808), Color(0xFF6B1010), Color(0xFFB81818)],
+                  stops: [0.0, 0.5, 1.0],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                glowColor: Color(0xFFB81818),
+                badgeLabel: l10n.battleTypeBossBadge,
+                badgeColor: AppColors.warRedBright,
+                // Without them the player heard about the plan only after writing
+                // and sending a strategy.
+                requiredPlan: userAsync.valueOrNull?.isBossEnabled ?? false
+                    ? null
+                    : l10n.gameModeBossRequires,
+                ticketCost: battleTicketCost(
+                  'boss',
+                  ref.watch(selectedModelProvider),
+                  ref.watch(ticketCostsProvider),
+                ),
+                onTap: () => context.push('${RouteNames.scenarios}/boss'),
               ),
-              glowColor: Color(0xFFB81818),
-              badgeLabel: l10n.battleTypeBossBadge,
-              badgeColor: AppColors.warRedBright,
-              // Without them the player heard about the plan only after writing
-              // and sending a strategy.
-              requiredPlan: userAsync.valueOrNull?.isBossEnabled ?? false
-                  ? null
-                  : l10n.gameModeBossRequires,
-              ticketCost: battleTicketCost(
-                'boss',
-                ref.watch(selectedModelProvider),
-                ref.watch(ticketCostsProvider),
-              ),
-              onTap: () => context.push('${RouteNames.scenarios}/boss'),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
+            ],
 
             // History Puzzle
-            _BattleTypeCard(
-              title: l10n.battleTypeHistory,
-              description: l10n.battleTypeHistoryDesc,
-              icon: Icons.history_edu_outlined,
-              gradient: const LinearGradient(
-                colors: [Color(0xFF160A30), Color(0xFF3A1878), Color(0xFF6A30C8)],
-                stops: [0.0, 0.5, 1.0],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+            if (types.contains(BattleType.history)) ...[
+              _BattleTypeCard(
+                title: l10n.battleTypeHistory,
+                description: l10n.battleTypeHistoryDesc,
+                icon: Icons.history_edu_outlined,
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF160A30), Color(0xFF3A1878), Color(0xFF6A30C8)],
+                  stops: [0.0, 0.5, 1.0],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                glowColor: Color(0xFF6A30C8),
+                badgeLabel: l10n.battleTypeHistoryBadge,
+                badgeColor: AppColors.purple,
+                onTap: () => context.push('${RouteNames.scenarios}/history'),
               ),
-              glowColor: Color(0xFF6A30C8),
-              badgeLabel: l10n.battleTypeHistoryBadge,
-              badgeColor: AppColors.purple,
-              onTap: () => context.push('${RouteNames.scenarios}/history'),
-            ),
-            const SizedBox(height: 32),
+              const SizedBox(height: 16),
+            ],
+            const SizedBox(height: 16),
           ],
         ),
       ),

@@ -249,7 +249,7 @@ Future<void> loadAppFonts() async {
 /// answers with the prices, [claimDaily] is the server's answer to the daily
 /// ticket. [world] is the world the player chose last time, [chronicle] the
 /// text of a chronicle of the first battle. What the app deletes is noted in
-/// [deleted].
+/// [deleted]. A test can bring [more] stand-ins.
 Future<void> openApp(
   WidgetTester tester,
   List<String> path, {
@@ -266,6 +266,7 @@ Future<void> openApp(
   Future<Map<String, dynamic>> Function()? claimDaily,
   List<String>? deleted,
   GameConfigModel? config,
+  List<Override> more = const [],
 }) async {
   deleted ??= [];
   tester.view.devicePixelRatio = 1;
@@ -311,6 +312,7 @@ Future<void> openApp(
         ),
         analyticsServiceProvider.overrideWithValue(_Analytics()),
         soundServiceProvider.overrideWithValue(_Silence()),
+        ...more,
       ],
       child: const App(),
     ),
