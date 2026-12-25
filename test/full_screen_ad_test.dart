@@ -438,6 +438,84 @@ void main() {
     });
   });
 
+  group('the choice before practice battles', () {
+    Finder choice() => find.byType(AlertDialog);
+
+    // It came before the third, the fifth, the seventh battle: the battle that
+    // goes on after the choice was counted a second time.
+    for (final button in [_watch, _skip]) {
+      testWidgets('comes before every third one ($button)', (tester) async {
+        await server.start();
+        final judge = await battle(tester, 'practice');
+        final before = <int>[];
+        var ads = 0;
+        for (var number = 1; number <= 9; number++) {
+          if (number > 1) await sendAgain(tester);
+          if (choice().evaluate().isNotEmpty) {
+            before.add(number);
+            await tester.tap(find.text(button));
+            await settle(tester);
+            if (button == _watch) {
+              await google.says(
+                tester,
+                'onAdDismissedFullScreenContent',
+                google.shown.last,
+              );
+            }
+          }
+          expect(judge.battles, number);
+          if (google.asked.length > ads) {
+            await google.sendsAd(tester);
+            ads++;
+          }
+          await judge.fails(tester);
+        }
+        expect(before, [3, 6, 9]);
+        expect(google.shown, hasLength(button == _watch ? 3 : 0));
+        expect(server.calls, hasLength(button == _skip ? 3 : 0));
+        await close(tester);
+      });
+    }
+
+    testWidgets('closed with Back on Android: no battle, it comes again', (
+      tester,
+    ) async {
+      final judge = await battle(tester, 'practice', practiceBattlesBefore: 2);
+      expect(choice(), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(choice(), findsNothing);
+      await sendAgain(tester);
+      expect(choice(), findsOneWidget);
+      expect(judge.battles, 0);
+      await close(tester);
+    });
+
+    testWidgets('the page left while the ad is on its way: it comes again on '
+        'the next page', (tester) async {
+      final judge = await battle(tester, 'practice', practiceBattlesBefore: 2);
+      await tester.tap(find.text(_watch));
+      await settle(tester);
+      await leavePage(tester);
+      await google.sendsAd(tester);
+      expect(google.shown, isEmpty);
+      tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  const BattleScreen(scenarioId: 's2', gameMode: 'practice'),
+            ),
+          );
+      await settle(tester);
+      await tester.enterText(find.byType(TextField).first, 'Hold the ridge.');
+      await sendAgain(tester);
+      expect(choice(), findsOneWidget);
+      expect(judge.battles, 0);
+      await close(tester);
+    });
+  });
+
   group('while a tabletop battle is judged', () {
     /// The only button there: a skip would cost a ticket and change nothing.
     Finder watch() => find.descendant(

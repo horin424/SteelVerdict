@@ -21,7 +21,7 @@ final battleApiServiceProvider = Provider<BattleApiService>((ref) {
   return CloudFunctionsBattleService();
 });
 
-// Practice play count provider
+/// The practice battles started since the app was opened.
 final practicePlayCountProvider = StateProvider<int>((ref) => 0);
 
 // Battle result provider (holds the last result)
@@ -63,6 +63,10 @@ class BattleControllerState {
 class BattleController extends StateNotifier<BattleControllerState> {
   final Ref _ref;
 
+  /// The player has watched the ad before the next practice battle, or paid
+  /// the ticket: that battle starts without another choice.
+  bool _adChoiceMade = false;
+
   BattleController(this._ref) : super(const BattleControllerState());
 
   void updateCharCount(int count) {
@@ -75,6 +79,7 @@ class BattleController extends StateNotifier<BattleControllerState> {
     // can't be sent a second time meanwhile.
     state = state.copyWith(showAdChoice: false, isSubmitting: true);
     await _showAd(stillWanted: () => mounted);
+    _adChoiceMade = true;
   }
 
   // Called by the UI when user picks "Skip (-1 ticket)" during practice ad
@@ -86,11 +91,11 @@ class BattleController extends StateNotifier<BattleControllerState> {
       _ref.invalidate(currentUserModelProvider);
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'failed-precondition') {
-        _ref.read(practicePlayCountProvider.notifier).state--;
         if (mounted) state = state.copyWith(isSubmitting: false);
         return false;
       }
     } catch (_) {}
+    _adChoiceMade = true;
     return true;
   }
 
@@ -157,16 +162,17 @@ class BattleController extends StateNotifier<BattleControllerState> {
 
       // For practice mode: show ad choice every 3rd play
       if (gameMode == 'practice') {
-        final playCount = _ref.read(practicePlayCountProvider);
-        final newCount = playCount + 1;
-        _ref.read(practicePlayCountProvider.notifier).state = newCount;
-        if (newCount % 3 == 0) {
+        final play = _ref.read(practicePlayCountProvider) + 1;
+        if (play % 3 == 0 && !_adChoiceMade) {
           // Signal UI to show Watch Ad / Skip choice
           state = state.copyWith(isSubmitting: false, showAdChoice: true);
           return null; // Battle will resume after user makes a choice
         }
+        // Counted when it starts, so that the choice doesn't count as a play.
+        _adChoiceMade = false;
+        _ref.read(practicePlayCountProvider.notifier).state = play;
         // The prompt says that an ad is ready, so it is asked for one play ahead.
-        if (newCount % 3 == 2) _askForAd();
+        if (play % 3 == 2) _askForAd();
       } else if (gameMode == 'tabletop') {
         _askForAd(); // The overlay offers it.
       }
