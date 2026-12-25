@@ -592,6 +592,8 @@
 
   "savedStrategiesEmpty": "No saved strategies yet",
   "@savedStrategiesEmpty": { "description": "No saved strategies placeholder" },
+  "savedStrategyDeleteConfirm": "Delete this strategy?",
+  "@savedStrategyDeleteConfirm": { "description": "Title of the window before a saved strategy is deleted; its name stands below" },
 
   "pvpLobbyTitle": "PvP Lobby",
   "@pvpLobbyTitle": { "description": "PvP lobby screen title" },

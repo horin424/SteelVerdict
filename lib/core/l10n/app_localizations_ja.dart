@@ -589,6 +589,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get savedStrategiesEmpty => '保存した戦略はまだありません';
 
   @override
+  String get savedStrategyDeleteConfirm => 'この戦略を削除しますか？';
+
+  @override
   String get pvpLobbyTitle => 'PvPロビー';
 
   @override

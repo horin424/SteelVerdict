@@ -165,6 +165,8 @@ class _Saved extends HiveStorageService {
   Future<void> saveStrategy(String name, String text) async =>
       strategies[name] = text;
   @override
+  Future<void> deleteStrategy(String name) async => strategies.remove(name);
+  @override
   Future<void> clearAll() async => deleted.add('all saved data');
   @override
   Future<void> deleteRace(String worldviewKey) async =>

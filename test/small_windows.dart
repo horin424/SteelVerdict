@@ -191,6 +191,39 @@ void testSmallWindows(String lang) {
       ]) {
         expectInSight(tester, find.text(text), where);
       }
+      expectInSight(tester, find.byTooltip(l10n.delete).first, where);
+    });
+    await closeApp(tester);
+  });
+
+  testWidgets('delete a saved strategy ($lang)', (tester) async {
+    // As long as a name may be.
+    final name = lang == 'ja'
+        ? '黄昏の山脈を守る作戦' * 4
+        : 'Hold the ridge at' * 2 + ' dawn';
+    await openApp(
+      tester,
+      [RouteNames.home, '${RouteNames.battle}/scenario_001/normal'],
+      lang: lang,
+      strategies: {name: 'Hold the ridge.'},
+    );
+    await scrollToAndTap(tester, find.text(l10n.battleLoadSaved));
+    await tester.tap(find.byTooltip(l10n.delete));
+    await settle(tester);
+    Finder inWindow(String text) => find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.text(text),
+    );
+    await onEveryPhone(tester, (where) async {
+      for (final text in [
+        l10n.savedStrategyDeleteConfirm,
+        name,
+        l10n.cancel,
+        l10n.delete,
+      ]) {
+        expectInSight(tester, inWindow(text), where);
+      }
+      expectNothingCut(tester, where);
     });
     await closeApp(tester);
   });
