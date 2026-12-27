@@ -3,6 +3,7 @@
 // 1.2 to 2.5: dark brown on navy, dark red on navy, green on blue.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:strategy_game/core/constants/app_constants.dart';
 import 'package:strategy_game/core/constants/route_names.dart';
 import 'package:strategy_game/core/theme/app_colors.dart';
 import 'package:strategy_game/core/theme/app_text_styles.dart';
@@ -37,7 +38,14 @@ void main() {
     (
       'profile',
       [RouteNames.settings],
-      ['ショップ', 'アカウント', '種族', '設定', 'サポート', 'Steel Verdict v1.0.0'],
+      [
+        'ショップ',
+        'アカウント',
+        '種族',
+        '設定',
+        'サポート',
+        'Steel Verdict v${AppConstants.appVersion}',
+      ],
       true,
       true,
     ),

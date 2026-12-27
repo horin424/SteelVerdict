@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:strategy_game/core/constants/app_constants.dart';
+import 'package:strategy_game/core/l10n/app_localizations.dart';
 import 'package:strategy_game/features/splash/startup_gate.dart';
 
 /// Remote Config's maintenance_mode and min_app_version stop the app at the
@@ -57,5 +58,12 @@ void main() {
         .firstWhere((l) => l.startsWith('version:'));
     final version = line.substring('version:'.length).trim().split('+').first;
     expect(AppConstants.appVersion, version);
+  });
+
+  test('The profile shows this version in every language', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      expect(lookupAppLocalizations(locale).settingsVersion,
+          'Steel Verdict v${AppConstants.appVersion}');
+    }
   });
 }
