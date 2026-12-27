@@ -61,15 +61,15 @@ class _Auth implements AuthService {
 
 /// What the server has about the player, as a phone sees it through Firestore.
 /// A test may [change] it while the app runs, as the server does, and take the
-/// phone's [connection] away: the phone goes on with what it saw last then. The
-/// first answer takes until [arrives].
+/// phone's [connection] away: the phone goes on with what it saw last then. An
+/// answer takes until [arrives].
 class ServerAccount implements FirestoreService {
   ServerAccount([Map<String, dynamic>? data = const {}, this.arrives])
     : _server = data,
       _phone = data;
   Map<String, dynamic>? _server;
   Map<String, dynamic>? _phone;
-  final Future<void>? arrives;
+  Future<void>? arrives;
   final _listeners = <StreamController<UserModel?>, String>{};
   bool _connection = true;
 
@@ -443,6 +443,20 @@ Future<void> openPage(WidgetTester tester, String page, {Object? extra}) async {
   _router(tester).push<void>(page, extra: extra);
   await settle(tester);
 }
+
+/// Another app comes in front of the game, or the phone is locked.
+void leave(WidgetTester tester) => const [
+  AppLifecycleState.inactive,
+  AppLifecycleState.hidden,
+  AppLifecycleState.paused,
+].forEach(tester.binding.handleAppLifecycleStateChanged);
+
+/// The game is in front again.
+void comeBack(WidgetTester tester) => const [
+  AppLifecycleState.hidden,
+  AppLifecycleState.inactive,
+  AppLifecycleState.resumed,
+].forEach(tester.binding.handleAppLifecycleStateChanged);
 
 /// Lets everything move into place. (Not pumpAndSettle: some screens have an
 /// animation without an end.)

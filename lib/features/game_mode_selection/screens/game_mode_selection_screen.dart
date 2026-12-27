@@ -29,10 +29,9 @@ class GameModeSelectionScreen extends ConsumerWidget {
     final selectedWorldviewKey = ref.watch(selectedWorldviewKeyProvider);
     final worldviews = ref.watch(availableWorldviewsProvider);
 
-    final availability = modeAvailabilityAsync.maybeWhen(
-      data: (v) => v,
-      orElse: () => const ModeAvailability(),
-    );
+    // Not maybeWhen: the locks would blink whenever the account is read again.
+    final availability =
+        modeAvailabilityAsync.valueOrNull ?? const ModeAvailability();
 
     final geminiOnly = geminiOnlyModes.contains(selectedMode);
 

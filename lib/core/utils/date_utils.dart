@@ -22,6 +22,11 @@ class GameDateUtils {
     return '${day.year.toString().padLeft(4, '0')}-${two(day.month)}-${two(day.day)}';
   }
 
+  /// How long the game's day goes on after [moment]: until midnight in Japan,
+  /// which is 15:00 UTC.
+  static Duration leftOfJapanDay(DateTime moment) =>
+      japanDate(moment).add(const Duration(hours: 15)).difference(moment);
+
   /// Returns true if [moment] falls on the current game day (Japan time).
   static bool isTodayInJapan(DateTime moment, {DateTime? now}) =>
       japanDate(moment) == japanDate(now ?? DateTime.now());

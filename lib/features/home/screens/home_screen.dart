@@ -65,7 +65,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final userAsync = ref.watch(currentUserModelProvider);
-    final dailyRewardAsync = ref.watch(dailyRewardAvailableProvider);
+    final isDailyAvailable = ref.watch(dailyRewardAvailableProvider);
     final homeState = ref.watch(homeControllerProvider);
     final authState = ref.watch(authStateChangesProvider);
     final user = authState.valueOrNull;
@@ -74,10 +74,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // anonymous name made a signed-in player look like a lost account.
     final userData = userAsync.valueOrNull;
     final ticketCount = userData?.ticketCount;
-    final isDailyAvailable = dailyRewardAsync.maybeWhen(
-      data: (v) => v,
-      orElse: () => false,
-    );
     final displayName = userAsync.hasValue
         ? userData?.nameOrNull ?? l10n.anonymousCommander
         : '…';

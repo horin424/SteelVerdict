@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/auth/auth_providers.dart';
 import 'ad_tickets.dart';
@@ -32,13 +35,31 @@ final ticketCountProvider = FutureProvider<int>((ref) async {
   return userModel?.ticketCount ?? 0;
 });
 
-// Daily reward provider - checks if daily reward is available
-final dailyRewardAvailableProvider = FutureProvider<bool>((ref) async {
-  final userModel = await ref.watch(currentUserModelProvider.future);
-  if (userModel == null) return false;
-  // lastDailyRewardAt is null = never claimed = available
-  if (userModel.lastDailyRewardAt == null) return true;
-  return !GameDateUtils.isTodayInJapan(userModel.lastDailyRewardAt!);
+/// The phone's clock. Tests replace it.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// Today's date in Japan, which the daily tickets go by. It changes at midnight
+/// there while the game is open, and when the player comes back to the game: a
+/// timer stands still while the phone sleeps.
+final japanDayProvider = Provider<DateTime>((ref) {
+  final now = ref.watch(clockProvider)();
+  final midnight = Timer(GameDateUtils.leftOfJapanDay(now), ref.invalidateSelf);
+  final listener = AppLifecycleListener(onShow: ref.invalidateSelf);
+  ref.onDispose(() {
+    midnight.cancel();
+    listener.dispose();
+  });
+  return GameDateUtils.japanDate(now);
+});
+
+/// Whether today's tickets are waiting: the label on the daily mission.
+final dailyRewardAvailableProvider = Provider<bool>((ref) {
+  final today = ref.watch(japanDayProvider);
+  final user = ref.watch(currentUserModelProvider).valueOrNull;
+  if (user == null) return false;
+  // Null: never claimed.
+  final last = user.lastDailyRewardAt;
+  return last == null || GameDateUtils.japanDate(last) != today;
 });
 
 // Home controller state
@@ -80,10 +101,11 @@ class HomeController extends StateNotifier<HomeControllerState> {
   /// the plan: 1, 10, 15 or 50; 0 if today's were claimed before), or null if
   /// that failed, for example without a connection.
   Future<int?> claimDailyReward() async {
-    // Not from dailyRewardAvailableProvider: in an app left open since
-    // yesterday it still says "claimed".
+    // Not from dailyRewardAvailableProvider: it says no as well while the
+    // account is on its way. The server decides then.
     final last = _ref.read(currentUserModelProvider).valueOrNull?.lastDailyRewardAt;
-    if (last != null && GameDateUtils.isTodayInJapan(last)) return 0;
+    final now = _ref.read(clockProvider)();
+    if (last != null && GameDateUtils.isTodayInJapan(last, now: now)) return 0;
 
     state = state.copyWith(isClaimingReward: true);
     try {

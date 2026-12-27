@@ -44,20 +44,6 @@ bool epicLocked(WidgetTester tester) => tester
     .singleWhere((card) => card.modeKey == 'epic')
     .isLocked;
 
-/// Another app comes in front of the game.
-void leave(WidgetTester tester) => const [
-  AppLifecycleState.inactive,
-  AppLifecycleState.hidden,
-  AppLifecycleState.paused,
-].forEach(tester.binding.handleAppLifecycleStateChanged);
-
-/// The game is in front again.
-void comeBack(WidgetTester tester) => const [
-  AppLifecycleState.hidden,
-  AppLifecycleState.inactive,
-  AppLifecycleState.resumed,
-].forEach(tester.binding.handleAppLifecycleStateChanged);
-
 class _User implements User {
   _User(this.uid);
   @override
@@ -219,6 +205,38 @@ void main() {
         expect(find.text(ja.homeReady), findsOneWidget, reason: 'frame $i');
       }
       expect(server.reads, 1);
+      await closeApp(tester);
+    });
+
+    testWidgets('something new: nothing else blinks', (tester) async {
+      final server = ServerAccount({'subscriptionTier': 'sub500'});
+      await openApp(
+        tester,
+        [RouteNames.home],
+        config: gameWithEveryType(),
+        server: server,
+      );
+      // Tickets arrive, and reading the account takes half a second.
+      Future<void> tickets(int count, void Function(String when) look) async {
+        final answer = Completer<void>();
+        server
+          ..arrives = answer.future
+          ..change({'subscriptionTier': 'sub500', 'ticketCount': count});
+        for (var i = 0; i < 40; i++) {
+          if (i == 25) answer.complete();
+          await tester.pump(const Duration(milliseconds: 20));
+          look('$count tickets, frame $i');
+        }
+      }
+
+      await tickets(27, (when) {
+        expect(find.text(ja.homeReady), findsOneWidget, reason: when);
+      });
+      expect(find.text('27'), findsOneWidget);
+      await openPage(tester, _modes);
+      await tickets(28, (when) {
+        expect(epicLocked(tester), isFalse, reason: when);
+      });
       await closeApp(tester);
     });
 

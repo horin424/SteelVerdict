@@ -26,6 +26,18 @@ void main() {
     expect(GameDateUtils.japanDate(moment.toLocal()), GameDateUtils.japanDate(moment));
   });
 
+  test('how long the day in Japan goes on', () {
+    for (final (moment, left) in [
+      ('2026-10-13T14:59:59Z', const Duration(seconds: 1)),
+      ('2026-10-13T15:00:00Z', const Duration(hours: 24)),
+      ('2026-10-13T23:59:00Z', const Duration(hours: 15, minutes: 1)),
+      ('2026-12-31T14:59:59.999Z', const Duration(milliseconds: 1)),
+    ]) {
+      expect(GameDateUtils.leftOfJapanDay(utc(moment)), left, reason: moment);
+      expect(GameDateUtils.leftOfJapanDay(utc(moment).toLocal()), left, reason: '$moment, local');
+    }
+  });
+
   group('daily reward available again', () {
     final claimedAt = utc('2026-10-13T14:30:00Z'); // 23:30 in Japan
 
