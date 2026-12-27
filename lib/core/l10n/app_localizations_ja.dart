@@ -808,7 +808,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsPrivacyPolicy => 'プライバシーポリシー';
 
   @override
-  String get settingsVersion => 'Steel Verdict v1.0.0';
+  String get settingsVersion => 'Steel Verdict v1.0.1';
 
   @override
   String get settingsSelectLanguage => '言語を選択';

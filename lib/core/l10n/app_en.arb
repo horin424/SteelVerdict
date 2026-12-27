@@ -812,7 +812,7 @@
   "settingsPrivacyPolicy": "Privacy Policy",
   "@settingsPrivacyPolicy": { "description": "Privacy policy link label" },
 
-  "settingsVersion": "Steel Verdict v1.0.0",
+  "settingsVersion": "Steel Verdict v1.0.1",
   "@settingsVersion": { "description": "App version label" },
 
   "settingsSelectLanguage": "Select Language",

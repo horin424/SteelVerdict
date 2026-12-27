@@ -3,7 +3,7 @@ class AppConstants {
 
   // The app's version, the same as pubspec.yaml's (test/startup_gate_test.dart
   // checks). Compared at start-up with Remote Config's min_app_version.
-  static const String appVersion = '1.0.0';
+  static const String appVersion = '1.0.1';
 
   // Gameplay
   static const int maxStatPoints = 30;

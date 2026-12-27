@@ -1625,7 +1625,7 @@ abstract class AppLocalizations {
   /// App version label
   ///
   /// In en, this message translates to:
-  /// **'Steel Verdict v1.0.0'**
+  /// **'Steel Verdict v1.0.1'**
   String get settingsVersion;
 
   /// Select language dialog title
