@@ -256,14 +256,6 @@ class GameModeSelectionScreen extends ConsumerWidget {
               children: [
                 ...modes.map(
                   (mode) {
-                    final int cardCost;
-                    if (mode.key == 'practice') {
-                      cardCost = 0;
-                    } else if (selectedModel == ModelChoice.claude) {
-                      cardCost = ticketCosts['claude'] ?? 3;
-                    } else {
-                      cardCost = ticketCosts[mode.key] ?? 1;
-                    }
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: GameModeCard(
@@ -271,7 +263,11 @@ class GameModeSelectionScreen extends ConsumerWidget {
                         title: mode.title,
                         description: mode.desc,
                         icon: mode.icon,
-                        ticketCost: cardCost,
+                        ticketCost: battleTicketCost(
+                          mode.key,
+                          selectedModel,
+                          ticketCosts,
+                        ),
                         isSelected: selectedMode == mode.key,
                         isLocked: !mode.available,
                         lockReason: mode.lockReason,
