@@ -202,6 +202,9 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
             title: OneLine.pageTitle(scenario?.localizedTitle(lang) ?? l10n.battleTitle),
           ),
           body: SingleChildScrollView(
+            // An iPhone's keyboard has no key that closes it for a text of several
+            // lines, and it covers the button below. So a slide closes it.
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

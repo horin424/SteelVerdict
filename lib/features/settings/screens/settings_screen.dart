@@ -567,12 +567,10 @@ class _ProfileHeader extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        isAnonymous
-                            ? AppLocalizations.of(context)!.subscriptionFree
-                            : tierDisplayName(
-                                user?.subscriptionTier ?? SubscriptionTier.free,
-                                AppLocalizations.of(context)!,
-                              ),
+                        tierDisplayName(
+                          user?.subscriptionTier ?? SubscriptionTier.free,
+                          AppLocalizations.of(context)!,
+                        ),
                         style: TextStyle(
                           color: AppColors.orange,
                           fontSize: 10,

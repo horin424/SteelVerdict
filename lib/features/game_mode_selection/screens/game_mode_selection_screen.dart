@@ -29,10 +29,9 @@ class GameModeSelectionScreen extends ConsumerWidget {
     final selectedWorldviewKey = ref.watch(selectedWorldviewKeyProvider);
     final worldviews = ref.watch(availableWorldviewsProvider);
 
-    final availability = modeAvailabilityAsync.maybeWhen(
-      data: (v) => v,
-      orElse: () => const ModeAvailability(),
-    );
+    // Not maybeWhen: the locks would blink whenever the account is read again.
+    final availability =
+        modeAvailabilityAsync.valueOrNull ?? const ModeAvailability();
 
     final geminiOnly = geminiOnlyModes.contains(selectedMode);
 
@@ -256,14 +255,6 @@ class GameModeSelectionScreen extends ConsumerWidget {
               children: [
                 ...modes.map(
                   (mode) {
-                    final int cardCost;
-                    if (mode.key == 'practice') {
-                      cardCost = 0;
-                    } else if (selectedModel == ModelChoice.claude) {
-                      cardCost = ticketCosts['claude'] ?? 3;
-                    } else {
-                      cardCost = ticketCosts[mode.key] ?? 1;
-                    }
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: GameModeCard(
@@ -271,7 +262,11 @@ class GameModeSelectionScreen extends ConsumerWidget {
                         title: mode.title,
                         description: mode.desc,
                         icon: mode.icon,
-                        ticketCost: cardCost,
+                        ticketCost: battleTicketCost(
+                          mode.key,
+                          selectedModel,
+                          ticketCosts,
+                        ),
                         isSelected: selectedMode == mode.key,
                         isLocked: !mode.available,
                         lockReason: mode.lockReason,

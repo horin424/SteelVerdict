@@ -35,6 +35,9 @@ class RaceCreationScreen extends ConsumerWidget {
         title: OneLine.pageTitle(l10n.raceCreationTitle),
       ),
       body: SingleChildScrollView(
+        // As on the strategy page: an iPhone's keyboard has no key that closes it
+        // for a text of several lines.
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

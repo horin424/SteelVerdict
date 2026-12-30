@@ -1,6 +1,7 @@
 // The whole app on a phone of any size, for tests that look at its real
 // screens. The player's account and saved data, the store and the server are
 // stand-ins.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -27,6 +28,7 @@ import 'package:strategy_game/models/user_model.dart';
 import 'package:strategy_game/models/war_history_model.dart';
 import 'package:strategy_game/services/analytics/analytics_service.dart';
 import 'package:strategy_game/services/auth/auth_service.dart';
+import 'package:strategy_game/services/firestore/firestore_service.dart';
 import 'package:strategy_game/services/game_config/game_config_providers.dart';
 import 'package:strategy_game/services/local_storage/hive_storage_service.dart';
 import 'package:strategy_game/services/purchase/iap_purchase_service.dart';
@@ -35,11 +37,12 @@ import 'package:strategy_game/services/remote_config/remote_config_service.dart'
 import 'package:strategy_game/services/sound/sound_service.dart';
 import 'package:strategy_game/services/sound/sound_service_provider.dart';
 
-class _Guest implements User {
+class _Player implements User {
+  _Player({required this.isAnonymous});
+  @override
+  final bool isAnonymous;
   @override
   String get uid => 'u1';
-  @override
-  bool get isAnonymous => true;
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
@@ -49,9 +52,81 @@ class _Auth implements AuthService {
   @override
   final User? currentUser;
   @override
-  bool get isAnonymous => true;
+  bool get isAnonymous => currentUser?.isAnonymous ?? false;
   @override
   Stream<User?> get authStateChanges => Stream.value(currentUser);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+/// What the server has about the player, as a phone sees it through Firestore.
+/// A test may [change] it while the app runs, as the server does, and take the
+/// phone's [connection] away: the phone goes on with what it saw last then. An
+/// answer takes until [arrives].
+class ServerAccount implements FirestoreService {
+  ServerAccount([Map<String, dynamic>? data = const {}, this.arrives])
+    : _server = data,
+      _phone = data;
+  Map<String, dynamic>? _server;
+  Map<String, dynamic>? _phone;
+  Future<void>? arrives;
+  final _listeners = <StreamController<UserModel?>, String>{};
+  bool _connection = true;
+
+  /// How often the app has read the account.
+  int reads = 0;
+
+  /// Whose accounts the app listens to.
+  List<String> get heard => [..._listeners.values];
+
+  /// Null: there is no account, not yet or no more.
+  void change(Map<String, dynamic>? data) {
+    _server = data;
+    _tell();
+  }
+
+  /// A phone that has a connection again hears what it missed.
+  set connection(bool connection) {
+    _connection = connection;
+    _tell();
+  }
+
+  /// The server doesn't let the phone listen any longer.
+  void refuse() => _listeners.keys.toList().forEach(
+    (listener) => listener.addError(StateError('permission-denied')),
+  );
+
+  void _tell() {
+    if (!_connection || identical(_phone, _server)) return;
+    _phone = _server;
+    _listeners.forEach((listener, uid) => listener.add(_user(uid)));
+  }
+
+  UserModel? _user(String uid) => _phone == null
+      ? null
+      : UserModel.fromJson({'uid': uid, 'ticketCount': 3, ..._phone!});
+
+  @override
+  Future<UserModel?> getUserData(String uid) async {
+    reads++;
+    await arrives;
+    return _user(uid);
+  }
+
+  @override
+  Stream<UserModel?> watchUser(String uid) {
+    final listener = StreamController<UserModel?>();
+    listener
+      ..onListen = () async {
+        await arrives;
+        if (!listener.hasListener) return;
+        _listeners[listener] = uid;
+        listener.add(_user(uid));
+      }
+      ..onCancel = () => _listeners.remove(listener);
+    return listener.stream;
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
 }
@@ -244,23 +319,26 @@ Future<void> loadAppFonts() async {
 }
 
 /// Starts the app on a phone of [size] and opens the pages of [path] one after
-/// another. [account] is what the server has about the player: it is read again
-/// whenever the app asks, and the first time once [accountArrives]. [store]
-/// answers with the prices, [claimDaily] is the server's answer to the daily
-/// ticket. [world] is the world the player chose last time, [chronicle] the
-/// text of a chronicle of the first battle. What the app deletes is noted in
-/// [deleted]. A test can bring [more] stand-ins.
+/// another. The player is a guest or has an [email] account. [account] is what
+/// the server has about the player: it is read again whenever the app asks, and
+/// the first time once [accountArrives]. A test that changes it later brings its
+/// own [server]. [store] answers with the prices, [claimDaily] is the server's
+/// answer to the daily ticket. [world] is the world the player chose last time,
+/// [chronicle] the text of a chronicle of the first battle. What the app deletes
+/// is noted in [deleted]. A test can bring [more] stand-ins.
 Future<void> openApp(
   WidgetTester tester,
   List<String> path, {
   Size size = const Size(390, 844),
   String lang = 'ja',
   bool signedIn = true,
+  bool email = false,
   bool hasRace = true,
   String? world,
   String? chronicle,
   Map<String, dynamic> account = const {},
   Future<void>? accountArrives,
+  ServerAccount? server,
   Map<String, String> strategies = const {},
   Future<List<ProductDetails>> Function()? store,
   Future<Map<String, dynamic>> Function()? claimDaily,
@@ -277,16 +355,11 @@ Future<void> openApp(
     ProviderScope(
       overrides: [
         authServiceProvider.overrideWithValue(
-          _Auth(signedIn ? _Guest() : null),
+          _Auth(signedIn ? _Player(isAnonymous: !email) : null),
         ),
-        currentUserModelProvider.overrideWith((ref) async {
-          await accountArrives;
-          return UserModel.fromJson({
-            'uid': 'u1',
-            'ticketCount': 3,
-            ...account,
-          });
-        }),
+        firestoreServiceProvider.overrideWithValue(
+          server ?? ServerAccount(account, accountArrives),
+        ),
         hiveStorageServiceProvider.overrideWithValue(
           _Saved(
             hasRace: hasRace,
@@ -370,6 +443,20 @@ Future<void> openPage(WidgetTester tester, String page, {Object? extra}) async {
   _router(tester).push<void>(page, extra: extra);
   await settle(tester);
 }
+
+/// Another app comes in front of the game, or the phone is locked.
+void leave(WidgetTester tester) => const [
+  AppLifecycleState.inactive,
+  AppLifecycleState.hidden,
+  AppLifecycleState.paused,
+].forEach(tester.binding.handleAppLifecycleStateChanged);
+
+/// The game is in front again.
+void comeBack(WidgetTester tester) => const [
+  AppLifecycleState.hidden,
+  AppLifecycleState.inactive,
+  AppLifecycleState.resumed,
+].forEach(tester.binding.handleAppLifecycleStateChanged);
 
 /// Lets everything move into place. (Not pumpAndSettle: some screens have an
 /// animation without an end.)
